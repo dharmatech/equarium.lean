@@ -1,0 +1,102 @@
+# Implementation series
+
+One folder per series of changes, numbered in the order the work happens, so the history reads
+top to bottom. This follows equarium.py's
+[implementation series](../../../../equarium.py/docs/design/implementation/README.md).
+
+Each series is as light as its work allows:
+
+- **A README** when the work is done in one conversation. It records the status, why, decisions,
+  what changed, what was checked, and what's next.
+- **One checkpoint** when the work is a settled task for a fresh conversation. The checkpoint is
+  the whole assignment.
+- **A charter, a spec and checkpoints** only when there is real design to settle first. The
+  charter is the handoff, the spec is what was decided, and the checkpoints come one at a time,
+  each after the previous one has landed and been reviewed.
+
+Every document carries what the next conversation needs, since that conversation won't have the
+transcript. That way no conversation grows long enough to be compacted. Each series is reviewed
+by the user, and committed, before the next one starts.
+
+## The goal
+
+An incremental Example 2.4 in Lean, like equarium.py's
+[`main_incremental_watch.py`](../../../../equarium.py/examples/up_15e/ch02/examples/n04/main_incremental_watch.py):
+the problem built up a step at a time on the physics layer, each step's value shown under it with
+what it changed marked, and the book's answers checked. Series 001 to 007 build what it needs,
+from the most basic up, and 008 writes it.
+
+equarium.py is the reference for what each feature does: its code under `src/equarium/`, its
+docs under `docs/`, and its series records. The Lean version keeps its behavior and its names
+where Lean allows, and says so where it differs.
+
+## Series
+
+| # | Series | Form | Builds on | Status |
+|---|---|---|---|---|
+| 000 | [project setup](000-project-setup/README.md) | README | | Done (2026-11-30), `47cdabd` |
+| 001 | core | README | 000 | Planned |
+| 002 | display | charter, spec, checkpoints | 001 | Planned |
+| 003 | speed | README | | Planned |
+| 004 | book answers | README | 002 | Planned |
+| 005 | physics, 1-D | charter, spec, checkpoints | 001, 002 | Planned |
+| 006 | worksheet steps | charter, spec, checkpoints | 002, 003 | Planned |
+| 007 | transcript mode | charter, spec, checkpoints | 006 | Planned |
+| 008 | incremental 2.4 | README | 001 to 007 | Planned |
+
+The forms are a first guess, and a series can change its own when it starts. The order can move
+where the "builds on" column allows: 003 can go anywhere before 006, and 005 is independent of
+003, 004 and 006.
+
+- **000 project setup:** the Lake package on SymLean 1.0, required by path; `isolate`, which
+  solves one equation for one symbol with the other symbols as parameters, the piece SymLean
+  lacks; `solve`, Equarium's elimination on it; and Example 2.4 as `main_handwritten.py` has it,
+  with its book answers checked by `#guard`s.
+- **001 core:** the rest of equarium.py's problem state that the incremental 2.4 uses. `add`
+  takes several equations, each labeled with the next number not in use, as
+  `motorcycle.add(*m.kinematics())` labels (1) to (3). `analyze` gives the knowns, the wants, the
+  unknowns connected to the wants, and the equations ready to solve, those with one unknown.
+  Errors are reported as equarium.py reports them, or the difference is decided and recorded.
+  Reference: `src/equarium/system.py`, `analysis.py`, `errors.py`. No display; that's 002.
+- **002 display:** what a value looks like. Expressions printed close to SymPy's `str`
+  (`a*t1**2/2`, `-m0.t + m1.t`), and numbers as `43.0`. A system as equarium.py shows it:
+  one line per equation, labels right-aligned and the `=` signs lined up, then `knowns:`,
+  `wants:`, `connected:` with "4 unknowns in 4 equations", and `ready:`, each list wrapped. A
+  solution as it shows it: each want's formula, then its number, plus the conditions, which
+  equarium.py doesn't have. `#eval` shows each. The design question for the charter is how
+  closely to follow SymPy's printing. Reference: `src/equarium/display.py`.
+- **003 speed:** `EquariumExamples/UP15e/Ch02/Examples/N04.lean` takes about 21 s to build, and
+  `EquariumExamples/Isolate.lean` about 3 s. Find where the time goes; the guess is that `#eval`
+  interprets Equarium's and SymLean's code rather than running it compiled. Fix it before
+  anything runs on every save, in 006 and 007.
+- **004 book answers:** equarium.py's `Answer` and `Formula` (`examples/answers.py`): a list of
+  the book's answers for a problem that shows `✓ m1.pos.x: book 43 meter, found 43.0*meter`, and
+  fails the build on a ✗, replacing the bare `#guard`s.
+- **005 physics, 1-D:** equarium.py's physics layer for one axis, `X`: `Particle("m", 2, X)`,
+  its states `m0` and `m1`, the edge `m01`, `m.kinematics()` and `m01.constant_acceleration()`,
+  symbols named by their access path (`m0.pos.x`, `m01.v_av.x`), and their displays
+  (`particle m (x): m0, m1`, `m01: m0 → m1`). The design question is whether a symbol's name
+  stays a string or becomes a structure, as equarium.py's `Var` is. Reference:
+  `src/equarium/physics/` (`particles.py`, `kinematics.py`, `symbols.py`, `axes.py`) and
+  equarium.py's series 004 and 005.
+- **006 worksheet steps:** Lean can't rebind a top-level name, and a `def` shows nothing, so
+  `motorcycle = motorcycle.known(...)` needs a form of its own: a block whose steps can rebind a
+  name, each step's value logged at its own line, for the infoview, and marked against the
+  name's previous value (`* ` new or different, `- ` gone, as `docs/transcripts/step-effects.md`
+  describes). The marks come from Lean, so the infoview shows them too.
+- **007 transcript mode:** each step's results written into the file as comments under it, once
+  or on every save, and a check that fails when they're stale, as equarium.py's worksheet test
+  does. Lean reports each message with its position (`lake env lean --json`, checked
+  2026-11-30), so the writer only places them; Lean evaluates. The charter decides whether the
+  writer is written in Lean or adapted from `transcript.py`, which already writes in place,
+  watches and keeps the code safe, and weighs Lean's own `#guard_msgs`, which keeps the
+  output above a command and checks it on every build. Reference: `src/equarium/transcript.py`
+  and `docs/transcripts/`.
+- **008 incremental 2.4:** the Lean `main_incremental_watch`, without units, as a transcript.
+
+## Left for later
+
+Units; the step history (`show_history`, equations' origins); `eliminate` and `isolate` as steps
+of a system; the `eliminating` strategy; the physics layer's `XY` vectors, polar form,
+projectiles, events and Newton's laws; the book notation and the sketches; numbers from SymLean's
+certified digits; and proofs, each solution a theorem that Lean's kernel checks.

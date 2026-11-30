@@ -77,6 +77,12 @@ Its `#guard`s check the book's answers.
 Not here yet: Equarium's step history and display, `eliminate` and `isolate` as steps,
 strategies, units, the physics layer, and the proofs.
 
+## Docs
+
+- [Implementation series](docs/design/implementation/README.md): one numbered folder per series
+  of changes, from the [project setup](docs/design/implementation/000-project-setup/README.md)
+  on, and the plan up to an incremental Example 2.4.
+
 ## Building
 
 Needs SymLean 1.0 at `~/src/SymLean`, built (`lake exe cache get && lake build` there). The
