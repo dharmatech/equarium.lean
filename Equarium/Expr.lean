@@ -11,6 +11,7 @@ adds what Equarium needs on top of them.
 ## Main definitions
 
 * `E`, `sym`: expressions and their symbols.
+* `E.name?`: the name of a symbol.
 * `E.vars`, `E.size`: the symbols of an expression, with repeats, and its number of nodes.
 * `E.subst`: one symbol replaced by an expression.
 * `E.tidy`: SymLean's rational normal form, as displayed. It drops the conditions the normal form
@@ -32,6 +33,11 @@ abbrev E := Expr String
 def sym (name : String) : E := .var name
 
 namespace E
+
+/-- The name of a symbol, or `none` for any other expression. -/
+def name? : E → Option String
+  | .var s => some s
+  | _ => none
 
 /-- The symbols of an expression, in order of occurrence, with repeats. -/
 def vars : E → List String

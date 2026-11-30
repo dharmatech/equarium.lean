@@ -1,81 +1,150 @@
+import Equarium.Error
 import Equarium.Isolate
 
 /-!
-# Systems, and solving them
+# Systems
 
-A `System` holds labeled equations, knowns and wants, as in Equarium. It is built one call at a
-time, `System.empty |>.add "2.2" v_av ((x1 - x0) / (t1 - t0)) |>.known x0 5 |>.want [x1]`, and
-each call returns a new system. A known has a number, or none when it stays a symbol
-(`knownSymbol`).
+A `System` holds labeled equations, knowns and wants, as equarium.py's `system.py` has it. It is
+built one call at a time, and each call returns a new system:
 
-`solve` is Equarium's elimination with SymLean's normal form. It takes the unknowns connected to
-the wants, isolates one of them in one equation, substitutes its root into the other equations,
-and repeats until none is left, then substitutes back. It prefers an unknown that isn't a want
-and the equation with the fewest roots, then the smallest; a quadratic gives two branches. Each
-root of the solution has a formula for every want in terms of the knowns, its number when every
-known in it has one, and the conditions met on the way: the expressions that must be nonzero
-(denominators, leading coefficients) and those that must be nonnegative (discriminants).
+```lean
+System.empty
+|>.add [dt ≐ t1 - t0, v_av ≐ (x1 - x0) / dt]   -- labeled (1) and (2)
+|>.addAs "2.10" (v_av ≐ (v0 + v1) / 2)
+|>.known x0 5
+|>.want [x1]
+```
 
-The search proves nothing yet, and the numbers are floating point, not certified.
+`lhs ≐ rhs` is an equation with no label, as SymPy's `Eq(lhs, rhs)` is in equarium.py. `add`
+labels each equation with the next number not in use, and `addAs` takes one equation with a
+label of its own. A known has a number, or none when it stays a symbol (`knownSymbol`).
+`eliminateZeros` substitutes the knowns that are zero into the equations, and fixes them.
+
+A misuse or a contradiction is an `Error`. The system keeps the first, and the steps after it
+change nothing, as an exception stops a chain in Python. See `Equarium/Error.lean`.
+
+`analyze` (`Equarium/Analysis.lean`) and `solve` (`Equarium/Solve.lean`) work on a system.
 
 ## Not yet here
 
-Equarium's step history and display, `eliminate` and `isolate` as steps of a system, its
-strategies, units, and the physics layer.
+The history of steps and the equations' origins, the display (series 002), `eliminate` and
+`isolate` as steps of a system, and `known` with several symbols at once.
 -/
 
 namespace Equarium
 
-/-- An equation with its label. -/
+/-- An equation with no label, `lhs ≐ rhs`: what `add` takes, as SymPy's `Eq` in equarium.py. -/
+structure Equality where
+  lhs : E
+  rhs : E
+
+@[inherit_doc Equality] scoped infix:50 " ≐ " => Equality.mk
+
+open CAS.Verified.Expr.Alg CAS.Verified.Expr.Alg.Canonical in
+/-- Whether an equation always holds (`some true`), never holds (`some false`), or depends on
+its symbols (`none`). `lhs - rhs` is compiled to one fraction over its atoms, as `isolate` does:
+it holds when the numerator is zero, and never holds when the numerator is a constant multiple
+of the denominator, so that the fraction is a nonzero constant. `compile` is much faster than
+`E.tidy`, whose normal form also cancels common factors, and this check runs on every equation
+`add` takes. -/
+def Equality.truth (eq : Equality) : Option Bool :=
+  let d := eq.lhs - eq.rhs
+  let f := compile (atoms d) d
+  let num := mvNormalize f.num
+  let den := mvNormalize f.den
+  match num.head?, den.head? with
+  | none, _ => some true
+  | some (cn, _), some (cd, _) =>
+    -- The leading terms give the constant, if there is one.
+    if (mvSub num (den.map fun (c, m) => (cn / cd * c, m))).isEmpty then some false else none
+  | some _, none => none
+
+/-- An equation with its label: equarium.py's `Equation`, which also has its origin. -/
 structure Eqn where
   label : String
   lhs : E
   rhs : E
 
-/-- Equations, knowns and wants. A known's value is a number, or `none` when it stays a symbol.
-`problems` collects what went wrong while building, which `solve` reports. -/
+/-- The symbols of an equation that aren't in `knowns`, in order of occurrence, without
+repeats. -/
+def Eqn.unknowns (eq : Eqn) (knowns : List String) : List String :=
+  ((eq.lhs.vars ++ eq.rhs.vars).filter (!knowns.contains ·)).eraseDups
+
+/-- Whether the symbol `x` occurs in the equation. -/
+def Eqn.mentions (eq : Eqn) (x : String) : Bool :=
+  eq.lhs.vars.contains x || eq.rhs.vars.contains x
+
+/-- Equations, knowns and wants. A known's value is a number, or `none` when it stays a
+symbol. -/
 structure System where
   equations : List Eqn := []
   knowns : List (String × Option ℚ) := []
   wants : List String := []
-  problems : List String := []
-
-/-- One root: a formula for each want in terms of the knowns, its number when every known in it
-has one, and the conditions it needs. -/
-structure Root where
-  formulas : List (String × E)
-  numbers : List (String × Float)
-  nonzero : List E
-  nonneg : List E
-
-/-- The roots found for a system's wants, or the reason there are none. -/
-structure Solution where
-  system : System
-  roots : List Root
-  reason : Option String
+  /-- The knowns that `eliminateZeros` substituted, which can't change or be forgotten. -/
+  fixed : List String := []
+  /-- The number `add` tries first for the next equation's label. It only grows, so a label
+  isn't issued again after its equation is dropped. -/
+  nextLabel : Nat := 1
+  /-- The first error, after which no step changes the system. -/
+  error : Option Error := none
 
 namespace System
 
 def empty : System := {}
 
-private def name? : E → Option String
-  | .var s => some s
-  | _ => none
+/-- Take a step written with `throw`, as the builders are: nothing happens after an error, and on
+a new error the system stays as it was, with the error. -/
+def attempt (s : System) (f : System → Except Error System) : System :=
+  match s.error with
+  | some _ => s
+  | none =>
+    match f s with
+    | .ok s' => s'
+    | .error e => { s with error := some e }
 
-private def withProblem (s : System) (problem : String) : System :=
-  { s with problems := s.problems ++ [problem] }
+/-- The first number from `n` on that no equation has as its label. -/
+private def freeLabel (eqs : List Eqn) (n : Nat) : Nat :=
+  -- At most `eqs.length` labels are in use, so one of these numbers is free.
+  let tries := (List.range (eqs.length + 1)).map (n + ·)
+  (tries.find? fun k => !eqs.any (·.label == toString k)).getD n
 
-/-- Add the equation `lhs = rhs` with a label. -/
-def add (s : System) (label : String) (lhs rhs : E) : System :=
-  if s.equations.any (·.label == label) then s.withProblem s!"label ({label}) is already in use"
-  else { s with equations := s.equations ++ [⟨label, lhs, rhs⟩] }
+/-- Add equations, each labeled with the next number not in use, as equarium.py's `add`
+without a label. An equation that always holds is dropped, and one that never does is a
+contradiction. -/
+def add (s : System) (eqs : List Equality) : System := s.attempt fun s => do
+  let kept ← eqs.filterM fun eq =>
+    match eq.truth with
+    | some true => pure false
+    | some false => throw (.contradiction "added an equation that is false")
+    | none => pure true
+  let (equations, nextLabel) := kept.foldl (init := (s.equations, s.nextLabel))
+    fun (equations, n) eq =>
+      let n := freeLabel equations n
+      (equations ++ [⟨toString n, eq.lhs, eq.rhs⟩], n + 1)
+  return { s with equations, nextLabel }
 
-private def setKnown (s : System) (x : E) (value : Option ℚ) : System :=
-  match name? x with
-  | none => s.withProblem s!"a known is a symbol, not {E.pp x}"
-  | some n =>
-    if s.wants.contains n then s.withProblem s!"{n} is a want, so it can't be known"
-    else { s with knowns := (s.knowns.filter (·.1 != n)) ++ [(n, value)] }
+/-- Add one equation with a label of its own, as equarium.py's `add(eq, label="2.2")`. A label
+already in use is refused. -/
+def addAs (s : System) (label : String) (eq : Equality) : System := s.attempt fun s =>
+  match eq.truth with
+  | some true => pure s
+  | some false => throw (.contradiction "added an equation that is false" (labels := [label]))
+  | none =>
+    if s.equations.any (·.label == label) then
+      throw (.usage s!"label ({label}) is already in use" (labels := [label]))
+    else pure { s with equations := s.equations ++ [⟨label, eq.lhs, eq.rhs⟩] }
+
+private def setKnown (s : System) (x : E) (value : Option ℚ) : System := s.attempt fun s => do
+  let some n := x.name? | throw (.usage s!"a known is a symbol, not {E.pp x}")
+  if s.wants.contains n then throw (.usage s!"{n} is a want, so it can't be known" n)
+  if s.fixed.contains n && s.knowns.lookup n != some value then
+    throw (.usage (s!"{n} = 0 was substituted by eliminateZeros, so it can't change; " ++
+      "branch from before that step") n)
+  -- A known given again keeps its place.
+  let knowns :=
+    if s.knowns.any (·.1 == n) then s.knowns.map fun (m, v) => (m, if m == n then value else v)
+    else s.knowns ++ [(n, value)]
+  return { s with knowns }
 
 /-- `x` is known, with the number `value`. -/
 def known (s : System) (x : E) (value : ℚ) : System := s.setKnown x (some value)
@@ -83,167 +152,56 @@ def known (s : System) (x : E) (value : ℚ) : System := s.setKnown x (some valu
 /-- `x` is known, with no number: it stays a symbol in the formulas. -/
 def knownSymbol (s : System) (x : E) : System := s.setKnown x none
 
-/-- Replace the wants. -/
-def want (s : System) (xs : List E) : System :=
-  xs.foldl (init := { s with wants := [] }) fun s x =>
-    match name? x with
-    | none => s.withProblem s!"a want is a symbol, not {E.pp x}"
-    | some n =>
-      if s.knowns.any (·.1 == n) then s.withProblem s!"{n} is known, so it can't be a want"
-      else { s with wants := s.wants ++ [n] }
+/-- Remove knowns. -/
+def forget (s : System) (xs : List E) : System := s.attempt fun s => do
+  let names ← xs.mapM fun x => do
+    let some n := x.name? | throw (.usage s!"{E.pp x} isn't known")
+    unless s.knowns.any (·.1 == n) do throw (.usage s!"{n} isn't known" n)
+    if s.fixed.contains n then
+      throw (.usage (s!"{n} was substituted by eliminateZeros, so it can't be forgotten; " ++
+        "branch from before that step") n)
+    pure n
+  return { s with knowns := s.knowns.filter (!names.contains ·.1) }
 
-/-- An equation that became `0 = 0` is dropped, one that became a nonzero constant is a
-contradiction, and the rest are kept. -/
-def cleanup (eq : Eqn) : Except String (Option Eqn) :=
-  let d := E.tidy (eq.lhs - eq.rhs)
-  if d == .nat 0 then .ok none
-  else if d.vars.isEmpty then .error s!"({eq.label}) became {E.pp eq.lhs} = {E.pp eq.rhs}"
-  else .ok (some eq)
+/-- Replace the wants. `want []` clears them. -/
+def want (s : System) (xs : List E) : System := s.attempt fun s => do
+  let names ← xs.mapM fun x => do
+    let some n := x.name? | throw (.usage s!"a want is a symbol, not {E.pp x}")
+    pure n
+  for (n, i) in names.zipIdx do
+    if s.knowns.any (·.1 == n) then throw (.usage s!"{n} is known, so it can't be a want" n)
+    if (names.take i).contains n then throw (.usage s!"{n} is wanted twice" n)
+  return { s with wants := names }
 
-/-- Substitute the knowns whose number is zero into the equations, as Equarium's
-`eliminate_zeros`. -/
-def eliminateZeros (s : System) : System :=
+/-- An equation that a rewrite made: `none` when it holds, so is dropped, a contradiction when
+it is false, and itself otherwise. `symbol` is the one the rewrite substituted. -/
+def cleanup (eq : Eqn) (symbol : Option String := none) : Except Error (Option Eqn) :=
+  match Equality.truth ⟨eq.lhs, eq.rhs⟩ with
+  | some true => .ok none
+  | some false =>
+    .error (.contradiction s!"({eq.label}) became {E.pp eq.lhs} = {E.pp eq.rhs}" symbol
+      [eq.label])
+  | none => .ok (some eq)
+
+/-- Substitute the knowns that are zero into the equations, one zero at a time, as equarium.py's
+`eliminate_zeros`. Only the equations with a zero in them are rewritten, and their sides put in
+normal form; one that becomes `0 = 0` is dropped. Every zero becomes fixed, whether it was in an
+equation or not. -/
+def eliminateZeros (s : System) : System := s.attempt fun s => do
   let zeros := s.knowns.filterMap fun (n, q) => if q == some 0 then some n else none
-  s.equations.foldl (init := { s with equations := [] }) fun s eq =>
-    let eq' := zeros.foldl (init := eq) fun eq z =>
-      { eq with lhs := eq.lhs.subst z (.nat 0), rhs := eq.rhs.subst z (.nat 0) }
-    match cleanup eq' with
-    | .ok none => s
-    | .ok (some kept) =>
-        let tidied : Eqn := { kept with lhs := kept.lhs.tidy, rhs := kept.rhs.tidy }
-        { s with equations := s.equations ++ [tidied] }
-    | .error why => s.withProblem why
-
-/-- The unknowns linked to the wants through the equations, wants included, as Equarium's
-`analyze` finds them. -/
-partial def connected (s : System) : List String :=
-  let known := s.knowns.map (·.1)
-  let unknownsOf (eq : Eqn) := ((eq.lhs.vars ++ eq.rhs.vars).filter (!known.contains ·)).eraseDups
-  let rec grow (c : List String) : List String :=
-    let c' := s.equations.foldl (init := c) fun c eq =>
-      let us := unknownsOf eq
-      if us.any c.contains then (c ++ us).eraseDups else c
-    if c'.length == c.length then c else grow c'
-  grow s.wants
-
-/-- A root on the way: the unknowns eliminated so far, each with its root in terms of the
-knowns and the unknowns not yet eliminated, and the conditions met. -/
-private structure Partial where
-  eliminated : List (String × E)
-  nonzero : List E
-  nonneg : List E
-
-/-- Eliminate the unknowns one at a time, branching on a quadratic. -/
-private partial def eliminateAll (eqs : List Eqn) (unknowns wants : List String) (acc : Partial) :
-    List Partial :=
-  if unknowns.isEmpty then [acc] else
-  let candidates := unknowns.flatMap fun u =>
-    eqs.filterMap fun eq =>
-      if (eq.lhs.vars ++ eq.rhs.vars).contains u then
-        match isolate eq.lhs eq.rhs u with
-        | .ok iso => some (u, eq, iso)
-        | .error _ => none
-      else none
-  let rank (c : String × Eqn × Isolated) : Nat :=
-    c.2.2.roots.length * 1000000 + (if wants.contains c.1 then 100000 else 0)
-      + c.2.2.roots.foldl (· + ·.size) 0
-  match (candidates.toArray.qsort (fun a b => rank a < rank b)).toList with
-  | [] => []
-  | (u, eq, iso) :: _ =>
-      iso.roots.flatMap fun r =>
-        let rest := (eqs.filter (·.label != eq.label)).map fun other =>
-          { other with lhs := (other.lhs.subst u r).tidy, rhs := (other.rhs.subst u r).tidy }
-        match rest.mapM cleanup with
-        | .error _ => []
-        | .ok kept =>
-          eliminateAll kept.reduceOption (unknowns.erase u) wants
-            { eliminated := acc.eliminated ++ [(u, r)],
-              nonzero := acc.nonzero ++ iso.nonzero, nonneg := acc.nonneg ++ iso.nonneg }
-
-/-- Substitute back: each root may name unknowns eliminated after it. -/
-private def backSubstitute (p : Partial) : List (String × E) × List E × List E :=
-  let final := p.eliminated.reverse.foldl (init := ([] : List (String × E))) fun done (u, r) =>
-    (u, (done.foldl (fun acc (w, f) => acc.subst w f) r).tidy) :: done
-  let close (expr : E) := (final.foldl (fun acc (w, f) => acc.subst w f) expr).tidy
-  (final, CAS.Verified.Expr.Alg.cleanSide (p.nonzero.map close), (p.nonneg.map close).eraseDups)
+  let mut equations := s.equations
+  for z in zeros do
+    equations ← equations.filterMapM fun eq =>
+      if eq.mentions z then
+        cleanup { eq with lhs := (eq.lhs.subst z (.nat 0)).tidy,
+                          rhs := (eq.rhs.subst z (.nat 0)).tidy } z
+      else pure (some eq)
+  return { s with equations, fixed := s.fixed ++ zeros.filter (!s.fixed.contains ·) }
 
 /-- The knowns' numbers, as floating point. -/
 def env (s : System) (x : String) : Option Float :=
   (s.knowns.lookup x).bind fun q? => q?.map fun q => Float.ofInt q.num / q.den.toFloat
 
-/-- Solve for the wants. -/
-def solve (s : System) : Solution :=
-  if !s.problems.isEmpty then ⟨s, [], some (", ".intercalate s.problems)⟩
-  else if s.wants.isEmpty then ⟨s, [], some "solve needs wants: call want first"⟩
-  else
-  let us := s.connected
-  let eqs := s.equations.filter fun eq => (eq.lhs.vars ++ eq.rhs.vars).any us.contains
-  let roots := (eliminateAll eqs us s.wants ⟨[], [], []⟩).map fun p =>
-    let (final, nonzero, nonneg) := backSubstitute p
-    let formulas := s.wants.filterMap fun w => (final.lookup w).map (w, ·)
-    { formulas, nonzero, nonneg,
-      numbers := formulas.filterMap fun (w, f) => (f.evalFloat s.env).map (w, ·) }
-  if roots.isEmpty then
-    ⟨s, [], some s!"found no roots for the unknowns {us}"⟩
-  else ⟨s, roots, none⟩
-
 end System
-
-namespace Root
-
-private def nameOf (x : E) : String := match x with
-  | .var s => s
-  | _ => E.pp x
-
-/-- The formula for the want `x`. -/
-def formula (r : Root) (x : E) : Option E := r.formulas.lookup (nameOf x)
-
-/-- The number for the want `x`, NaN when it has none, so that a comparison with it fails. -/
-def number (r : Root) (x : E) : Float := (r.numbers.lookup (nameOf x)).getD (0 / 0)
-
-end Root
-
-namespace Solution
-
-/-- The roots for which `p` holds, such as `fun r => r.number t1 > 0`: Equarium's `where`. -/
-def keep (sol : Solution) (p : Root → Bool) : Solution :=
-  if sol.roots.isEmpty then sol else
-  match sol.roots.filter p with
-  | [] => { sol with roots := [], reason := some "no root satisfies the condition" }
-  | kept => { sol with roots := kept }
-
-/-- The formula for `x` from the only root. -/
-def formula (sol : Solution) (x : E) : Option E :=
-  match sol.roots with
-  | [r] => r.formula x
-  | _ => none
-
-/-- The number for `x` from the only root, NaN when there isn't exactly one root. -/
-def number (sol : Solution) (x : E) : Float :=
-  match sol.roots with
-  | [r] => r.number x
-  | _ => 0 / 0
-
-/-- Each want's formula, then its number, as Equarium's `show` prints them, root by root, and
-the conditions each root needs. -/
-def render (sol : Solution) : String := Id.run do
-  if let some why := sol.reason then return s!"no roots: {why}"
-  let many := sol.roots.length > 1
-  let mut lines : List String := []
-  for (r, k) in sol.roots.zipIdx do
-    if many then lines := lines ++ [s!"root {k + 1}:"]
-    let pad := if many then "  " else ""
-    for (w, f) in r.formulas do
-      lines := lines ++ [s!"{pad}{w} = {E.pp f}"]
-      if let some n := r.numbers.lookup w then lines := lines ++ [s!"{pad}{w} = {n}"]
-    unless r.nonzero.isEmpty do
-      lines := lines ++ [s!"{pad}where " ++ ", ".intercalate (r.nonzero.map (E.pp · ++ " ≠ 0"))]
-    unless r.nonneg.isEmpty do
-      lines := lines ++ [s!"{pad}where " ++ ", ".intercalate (r.nonneg.map (E.pp · ++ " ≥ 0"))]
-  return "\n".intercalate lines
-
-instance : Repr Solution := ⟨fun sol _ => sol.render⟩
-
-end Solution
 
 end Equarium

@@ -35,7 +35,7 @@ where Lean allows, and says so where it differs.
 | # | Series | Form | Builds on | Status |
 |---|---|---|---|---|
 | 000 | [project setup](000-project-setup/README.md) | README | | Done (2026-11-30), `47cdabd` |
-| 001 | core | README | 000 | Planned |
+| 001 | [core](001-core/README.md) | README | 000 | Done (2026-11-30), in review |
 | 002 | display | charter, spec, checkpoints | 001 | Planned |
 | 003 | speed | README | | Planned |
 | 004 | book answers | README | 002 | Planned |
@@ -68,7 +68,10 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
 - **003 speed:** `EquariumExamples/UP15e/Ch02/Examples/N04.lean` takes about 21 s to build, and
   `EquariumExamples/Isolate.lean` about 3 s. Find where the time goes; the guess is that `#eval`
   interprets Equarium's and SymLean's code rather than running it compiled. Fix it before
-  anything runs on every save, in 006 and 007.
+  anything runs on every save, in 006 and 007. *(2026-11-30, after 001: N04 takes 9.6 s. In the
+  interpreter one `E.tidy` takes about 0.8 s, SymLean's `compile` 1 ms, and a `def`'s value
+  isn't cached, so each `#guard` builds its system again. See
+  [001's README](001-core/README.md#what-we-checked).)*
 - **004 book answers:** equarium.py's `Answer` and `Formula` (`examples/answers.py`): a list of
   the book's answers for a problem that shows `✓ m1.pos.x: book 43 meter, found 43.0*meter`, and
   fails the build on a ✗, replacing the bare `#guard`s.

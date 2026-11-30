@@ -17,6 +17,8 @@ Example 2.4 of University Physics (15th ed.), with its equations written out: a 
 15 m/s, 5 m past a signpost at t = 0, accelerating at 4 m/s². Where is it, and how fast is it
 going, at t = 2 s?
 
+`lhs ≐ rhs` (`\doteq`) is an equation, and `addAs` adds one with the book's label.
+
 ```lean
 import Equarium
 
@@ -27,9 +29,9 @@ def x0 := sym "x0"
 
 def motorcycle : System :=
   System.empty
-  |>.add "2.2" v_av ((x1 - x0) / (t1 - t0))
-  |>.add "2.7" a ((v1 - v0) / (t1 - t0))
-  |>.add "2.10" v_av ((v0 + v1) / 2)
+  |>.addAs "2.2" (v_av ≐ (x1 - x0) / (t1 - t0))
+  |>.addAs "2.7" (a ≐ (v1 - v0) / (t1 - t0))
+  |>.addAs "2.10" (v_av ≐ (v0 + v1) / 2)
   |>.known t0 0
   |>.known x0 5
   |>.known v0 15
@@ -61,6 +63,42 @@ The full example is in
 [EquariumExamples/UP15e/Ch02/Examples/N04.lean](EquariumExamples/UP15e/Ch02/Examples/N04.lean).
 Its `#guard`s check the book's answers.
 
+### Several equations, and the analysis
+
+`add` takes several equations, and labels each with the next number not in use. `analyze` gives
+the knowns, the wants, the unknowns connected to the wants, and the equations ready to solve
+(those with one unknown), which `solve` works from:
+
+```lean
+def dt := sym "dt"
+
+def m := System.empty
+  |>.add [dt ≐ t1 - t0, v_av ≐ (x1 - x0) / dt, a ≐ (v1 - v0) / dt]   -- (1) to (3)
+  |>.add [v_av ≐ (v0 + v1) / 2]                                       -- (4)
+  |>.known t0 0 |>.known x0 5 |>.known v0 15 |>.known a 4
+  |>.eliminateZeros                                                   -- (1) dt = t1
+  |>.known t1 2
+
+#eval (m.want [x1]).analyze.connected         -- ["dt", "v1", "v_av", "x1"]: 4 unknowns
+#eval (m.want [x1]).analyze.connectedLabels   -- ["1", "2", "3", "4"]
+#eval m.analyze.ready                         -- ["1"]
+```
+
+### Errors
+
+A misuse, such as a label already in use or a known that is also a want, is an `Error`, and so
+is an equation that is false. A system keeps the first error, the steps after it change nothing,
+as a Python exception stops a chain, and `solve` reports it:
+
+```lean
+#eval (motorcycle.want [x0] |>.solve).error.map toString
+-- some "UsageError: x0 is known, so it can't be a want"
+```
+
+The checks for all of this, after equarium.py's `tests/test_system.py`, and Example 2.4 built as
+equarium.py's `main_incremental_watch.py` builds it, are in
+[EquariumExamples/Core.lean](EquariumExamples/Core.lean).
+
 ## How it works
 
 - `Equarium/Expr.lean`: expressions are SymLean's `CAS.Verified.Expr` with symbols named by
@@ -71,8 +109,13 @@ Its `#guard`s check the book's answers.
   SymLean's `Canonical.compile`, which records the denominators that must be nonzero, and reads
   the numerator as a polynomial in the symbol. SymLean's own `solve` takes rational coefficients
   only, so this is the piece that SymLean 1.0 lacks.
-- `Equarium/System.lean`: `System`, and `solve`, Equarium's elimination: isolate an unknown,
-  substitute it everywhere, repeat, branching on a quadratic, then substitute back.
+- `Equarium/Error.lean`: `Error`, a misuse or a contradiction, with the symbol and the labels
+  it concerns.
+- `Equarium/System.lean`: `System`, its equations, knowns and wants, built one call at a time,
+  and `eliminateZeros`.
+- `Equarium/Analysis.lean`: `analyze`.
+- `Equarium/Solve.lean`: `solve`, Equarium's elimination: isolate an unknown, substitute it
+  everywhere, repeat, branching on a quadratic, then substitute back.
 
 Not here yet: Equarium's step history and display, `eliminate` and `isolate` as steps,
 strategies, units, the physics layer, and the proofs.

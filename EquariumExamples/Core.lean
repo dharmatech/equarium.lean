@@ -1,0 +1,221 @@
+import Equarium
+
+/-!
+# The core: labels, zeros, knowns, wants, errors and the analysis
+
+equarium.py's `tests/test_system.py`, on Example 2.4 with its equations written out, as its
+`tests/example_2_4.py` has them. Then 2.4 as `main_incremental_watch.py` builds it, whose analysis
+is checked against what equarium.py shows for it. The `#guard`s run when `lake build` does.
+-/
+
+namespace EquariumExamples.Core
+
+open Equarium
+
+def x0 := sym "x0"
+def x1 := sym "x1"
+def v0 := sym "v0"
+def v1 := sym "v1"
+def t0 := sym "t0"
+def t1 := sym "t1"
+def v_av := sym "v_av"
+def a := sym "a"
+def D := sym "D"
+
+def eq_2_2 := v_av ≐ (x1 - x0) / (t1 - t0)
+def eq_2_7 := a ≐ (v1 - v0) / (t1 - t0)
+def eq_2_10 := v_av ≐ (v0 + v1) / 2
+
+/-- The base before `eliminateZeros`. -/
+def pre : System :=
+  System.empty
+  |>.addAs "2.2" eq_2_2
+  |>.addAs "2.7" eq_2_7
+  |>.addAs "2.10" eq_2_10
+  |>.known t0 0   -- s
+  |>.known x0 5   -- m
+  |>.known v0 15  -- m/s
+  |>.known a 4    -- m/s²
+
+def base := pre.eliminateZeros
+
+/-- Part (a): t1 = 2 s, with x1 and v1 wanted. -/
+def partA := base.known t1 2 |>.want [x1, v1]
+
+def labels (s : System) : List String := s.equations.map (·.label)
+
+/-- The kind of the system's error, if it has one. -/
+def kindOf (s : System) : Option Error.Kind := s.error.map (·.kind)
+
+/-- Whether a number is within `1e-9` of the book's. -/
+def near (x y : Float) : Bool := (x - y).abs < 1e-9
+
+/-! ## Labels -/
+
+#guard labels base == ["2.2", "2.7", "2.10"]
+#guard labels (System.empty.add [eq_2_2] |>.add [eq_2_7]) == ["1", "2"]
+#guard labels (System.empty.add [eq_2_2, eq_2_7, eq_2_10]) == ["1", "2", "3"]
+#guard kindOf (base.addAs "2.2" eq_2_10) == some .usage
+-- An automatic label skips one in use.
+#guard labels (System.empty.addAs "1" eq_2_2 |>.add [eq_2_7]) == ["1", "2"]
+-- An equation that always holds adds nothing, and one that never does is a contradiction.
+#guard labels (base.add [x0 ≐ x0]) == labels base
+#guard kindOf (base.add [x0 ≐ x0 + 1]) == some .contradiction
+-- A label is never issued again after its equation is dropped.
+def zeroed := System.empty.add [t0 ≐ 0] |>.known t0 0 |>.eliminateZeros
+#guard zeroed.equations.isEmpty && zeroed.error.isNone
+#guard labels (zeroed.add [eq_2_2]) == ["2"]
+
+/-! ## Zeros -/
+
+-- `known t0 0` leaves the equations as written.
+#guard pre.equations.map (·.rhs) == [eq_2_2.rhs, eq_2_7.rhs, eq_2_10.rhs]
+#guard base.equations.all (!·.mentions "t0")
+-- Only the equations with a zero are rewritten: (2.10) stays as written.
+#guard base.equations.getLast?.map (·.rhs) == some eq_2_10.rhs
+#guard base.fixed == ["t0"]
+-- A fixed known can't change or be forgotten; before the step it can.
+#guard kindOf (base.forget [t0]) == some .usage
+#guard kindOf (base.known t0 3) == some .usage
+#guard (base.known t0 0).error.isNone
+#guard !((pre.forget [t0]).knowns.any (·.1 == "t0"))
+#guard (pre.known t0 3).knowns.lookup "t0" == some (some 3)
+-- A zero set later stays a symbol until the step runs again.
+#guard (base.known x0 0).equations.any (·.mentions "x0")
+#guard !((base.known x0 0).eliminateZeros.equations.any (·.mentions "x0"))
+-- No zeros changes nothing.
+#guard labels (System.empty.add [eq_2_2] |>.eliminateZeros) == ["1"]
+#guard kindOf (System.empty.add [t0 ≐ 3] |>.known t0 0 |>.eliminateZeros) == some .contradiction
+
+/-! ## Knowns and wants -/
+
+#guard (System.empty.add [eq_2_2] |>.known x0 5).knowns == [("x0", some 5)]
+#guard ((base.knownSymbol D).knowns.lookup "D") == some none
+#guard (base.knownSymbol D).analyze.role D == .known
+-- A known given again keeps its place.
+#guard (base.known x0 7).knowns.map (·.1) == ["t0", "x0", "v0", "a"]
+-- A symbol can't be a known and a want at once.
+#guard kindOf (partA.known x1 3) == some .usage
+#guard kindOf (base.want [x0]) == some .usage
+#guard kindOf (base.forget [t1]) == some .usage
+#guard kindOf (base.want [x1, x1]) == some .usage
+#guard (partA.want [v1]).wants == ["v1"]
+#guard (partA.want []).wants == []
+
+/-! ## Errors
+
+The first error stops the chain: the steps after it change nothing, and `solve` reports it. -/
+
+def broken := base.want [x0] |>.known t1 2 |>.want [x1]
+
+#eval broken.error.map toString   -- UsageError: x0 is known, so it can't be a want
+
+#guard broken.error == some (.usage "x0 is known, so it can't be a want" "x0")
+#guard broken.wants == [] && !(broken.knowns.any (·.1 == "t1"))
+#guard broken.solve.error == broken.error
+#guard (base.solve.error.map (·.kind)) == some .usage   -- no wants
+#guard (base.addAs "2.2" eq_2_10).error.map (·.labels) == some ["2.2"]
+
+/-! ## The analysis -/
+
+def analysisA := partA.analyze
+
+#eval analysisA
+
+#guard analysisA.connected == ["v1", "v_av", "x1"]
+#guard analysisA.ready == ["2.7"]
+#guard analysisA.connectedLabels == ["2.2", "2.7", "2.10"]
+#guard analysisA.others == []
+#guard analysisA.role x0 == .known
+#guard analysisA.role x1 == .want
+#guard analysisA.role v_av == .unknown
+
+-- With no wants, nothing is connected.
+#guard base.analyze.connected == []
+#guard base.analyze.others == ["t1", "v1", "v_av", "x1"]
+#guard base.analyze.ready == []
+
+/-! ## Example 2.4 as `main_incremental_watch.py` builds it
+
+Its equations come from the physics layer, `m.kinematics()` and `m01.constant_acceleration()`,
+which is series 005. Here they're written out, with the symbols named as equarium.py names them,
+by their access paths. The comments are what equarium.py shows after each step. -/
+
+namespace Incremental
+
+def m0.t := sym "m0.t"
+def m1.t := sym "m1.t"
+def m0.pos.x := sym "m0.pos.x"
+def m1.pos.x := sym "m1.pos.x"
+def m0.vel.x := sym "m0.vel.x"
+def m1.vel.x := sym "m1.vel.x"
+def m01.dt := sym "m01.dt"
+def m01.v_av.x := sym "m01.v_av.x"
+def m01.a.x := sym "m01.a.x"
+
+/-- `m.kinematics()`. -/
+def kinematics : List Equality := [
+  m01.dt ≐ m1.t - m0.t,
+  m01.v_av.x ≐ (m1.pos.x - m0.pos.x) / m01.dt,
+  m01.a.x ≐ (m1.vel.x - m0.vel.x) / m01.dt]
+
+/-- `m01.constant_acceleration()`. -/
+def constantAcceleration : List Equality := [m01.v_av.x ≐ (m0.vel.x + m1.vel.x) / 2]
+
+def motorcycle : System :=
+  System.empty
+  |>.add kinematics              -- (1) to (3)
+  |>.add constantAcceleration    -- (4)
+  |>.known m0.t 0
+  |>.known m0.pos.x 5            -- m
+  |>.known m0.vel.x 15           -- m/s
+  |>.known m01.a.x 4             -- m/s²
+  |>.eliminateZeros              -- (1) m01.dt = m1.t
+
+#guard labels motorcycle == ["1", "2", "3", "4"]
+#guard motorcycle.equations.head?.map (·.rhs) == some m1.t
+#guard motorcycle.equations.tail.map (·.rhs) == (kinematics.tail ++ constantAcceleration).map (·.rhs)
+#guard motorcycle.analyze.ready == []                  -- ready: none
+
+/-! ### (a) Where is he, and how fast is he going, at t = 2.0 s? -/
+
+def partA := motorcycle.known m1.t 2
+
+#guard partA.analyze.ready == ["1"]                    -- ready: (1)
+#guard partA.analyze.connected == []                   -- connected: none
+
+def partA1 := partA.want [m1.pos.x]
+
+#eval partA1.analyze
+
+-- connected: m01.dt, m01.v_av.x, m1.pos.x, m1.vel.x (4 unknowns in 4 equations)
+#guard partA1.analyze.connected == ["m01.dt", "m01.v_av.x", "m1.pos.x", "m1.vel.x"]
+#guard partA1.analyze.connectedLabels == ["1", "2", "3", "4"]
+#guard partA1.analyze.ready == ["1"]                   -- ready: (1)
+
+def solA1 := partA1.solve
+
+#eval solA1
+
+-- m1.pos.x = m0.pos.x + m0.vel.x*m1.t + m01.a.x*m1.t**2/2, 43.0
+#guard (solA1.formula m1.pos.x).any (·.sameAs (m0.pos.x + m0.vel.x * m1.t + m01.a.x * m1.t ^ 2 / 2))
+#guard near (solA1.number m1.pos.x) 43   -- m
+
+def partA2 := partA.want [m1.vel.x]
+
+-- connected: m01.dt, m01.v_av.x, m1.pos.x, m1.vel.x (4 unknowns in 4 equations)
+#guard partA2.analyze.connected == ["m01.dt", "m01.v_av.x", "m1.pos.x", "m1.vel.x"]
+#guard partA2.analyze.connectedLabels.length == 4
+#guard partA2.analyze.ready == ["1"]
+
+def solA2 := partA2.solve
+
+#eval solA2
+
+-- m1.vel.x = m0.vel.x + m01.a.x*m1.t, 23.0
+#guard (solA2.formula m1.vel.x).any (·.sameAs (m0.vel.x + m01.a.x * m1.t))
+#guard near (solA2.number m1.vel.x) 23   -- m/s
+
+end Incremental
+
+end EquariumExamples.Core

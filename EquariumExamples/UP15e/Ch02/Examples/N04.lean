@@ -28,9 +28,9 @@ def near (x y : Float) : Bool := (x - y).abs < 1e-9
 
 def motorcycle : System :=
   System.empty
-  |>.add "2.2" v_av ((x1 - x0) / (t1 - t0))
-  |>.add "2.7" a ((v1 - v0) / (t1 - t0))
-  |>.add "2.10" v_av ((v0 + v1) / 2)
+  |>.addAs "2.2" (v_av ≐ (x1 - x0) / (t1 - t0))
+  |>.addAs "2.7" (a ≐ (v1 - v0) / (t1 - t0))
+  |>.addAs "2.10" (v_av ≐ (v0 + v1) / 2)
   |>.known t0 0
   |>.known x0 5
   |>.known v0 15

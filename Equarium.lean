@@ -1,6 +1,9 @@
 import Equarium.Expr
 import Equarium.Isolate
+import Equarium.Error
 import Equarium.System
+import Equarium.Analysis
+import Equarium.Solve
 
 /-!
 # Equarium on SymLean
