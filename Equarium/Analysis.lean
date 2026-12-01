@@ -6,7 +6,7 @@ import Equarium.System
 `analyze` as equarium.py's `analysis.py` has it: the knowns, the wants, the unknowns connected to
 the wants through the equations (wants included), the other unknowns, the equations ready to
 solve (those with exactly one unknown), and the equations with a connected unknown. `solve` works
-on the connected unknowns and their equations, and the display (series 002) will show them, as
+on the connected unknowns and their equations, and `System.render` shows them, as
 "connected: … (4 unknowns in 4 equations)" and "ready: (1)".
 
 equarium.py keeps the connected and the other unknowns as sets, and sorts them by name to show

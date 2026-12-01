@@ -1,6 +1,6 @@
 # 002 display
 
-**Status:** 001 of 4 checkpoints done (2026-11-30). The spec was agreed on 2026-11-30.
+**Status:** 002 of 4 checkpoints done (2026-12-01). The spec was agreed on 2026-11-30.
 
 What a value looks like when it's shown: expressions and numbers, a system with its summary, a
 solution with its conditions, and how `#eval` shows each, so that the incremental 2.4 of series
@@ -22,12 +22,12 @@ To implement a checkpoint, give a new conversation this, with the checkpoint's f
 
 ## Checkpoints
 
-From the [spec](spec.md#checkpoints). 1 of 4 done.
+From the [spec](spec.md#checkpoints). 2 of 4 done.
 
 | # | Checkpoint | Document | Status | Commit |
 |---|---|---|---|---|
-| 001 | expressions and numbers | [001](checkpoints/001-expressions-and-numbers.md) | Done (2026-11-30) | the commit after `b917289` |
-| 002 | systems | | Not written | |
+| 001 | expressions and numbers | [001](checkpoints/001-expressions-and-numbers.md) | Done (2026-11-30) | `387adee` |
+| 002 | systems | [002](checkpoints/002-systems.md) | Done (2026-12-01) | the commit after `387adee` |
 | 003 | solutions | | Not written | |
 | 004 | conditions | | Not written | |
 
@@ -150,7 +150,119 @@ After 001, for what is shown so far:
   `cos(x)*sin(x)`, where SymPy has `sin(x)*cos(x)`.
 - **A formula's shape** is SymLean's normal form's, where it differs from SymPy's `solve`.
 
+## 002 systems
+
+A system shows as equarium.py's `render` shows it with the plain hook and no origins: the
+equations, aligned, then `knowns:`, `wants:`, `connected:` with its count, and `ready:`, each list
+wrapped to 74 columns. A system with an error shows the system, then the error. `#eval` on a
+`System`, an `Equality` or an `Eqn` shows its text.
+
+### What changed
+
+- `Equarium/Display.lean` (new), after equarium.py's `display.py`. It imports `Equarium.Analysis`
+  and never normalizes.
+  - In `Equarium.Display`: `WIDTH := 74` and `ALIGN_LIMIT := 16`, with equarium.py's docstrings;
+    `plural`; `wrapped`, as equarium.py's; and `spaces n`, `n` spaces, for the padding.
+  - `System.render`: one line per equation, the labels right-aligned and the `=` signs lined up
+    for left sides up to `ALIGN_LIMIT` wide; `knowns:` in the system's order, `name = number` by
+    `Printer.rat`, or the name alone; `wants:`; `connected:`, sorted by name, then
+    ` (4 unknowns in 4 equations)`, or `connected: none`; `ready:`, the labels in parentheses;
+    then `toString` of the error, if the system has one. It calls `analyze` once.
+  - `Equality.render`, `lhs = rhs`, and `Eqn.render`, `(label)  lhs = rhs`.
+  - `ToString` and `Repr` for `System`, `Equality` and `Eqn`, each `Repr` being `.text` of the
+    `render`. They aren't scoped.
+- `Equarium.lean`: imports `Equarium.Display`.
+- `Equarium/System.lean`, `Equarium/Analysis.lean`: their docstrings point to `System.render`
+  where they said the display was to come. `System.lean`'s points from the paragraph that names
+  what works on a system, since "Not yet here" is for what isn't.
+- `EquariumExamples/Display.lean`: a new section, "Systems", below. The module docstring is now
+  "The display: expressions, numbers and systems".
+
+Nothing else shows a system, an `Equality` or an `Eqn`, so N04, Core and Isolate are unchanged.
+`Solution.render` stays in `Solve.lean` until 003.
+
+### Decisions made in the work
+
+The checkpoint's document was more exact than the spec in six places, and the user approved it
+as written (2026-12-01):
+
+- **`listing` and `labels` wait** for the history, which isn't in this series: nothing in 002 to
+  004 uses them. `wrapped` writes its own `none`, and the ready labels are put in parentheses in
+  place. The spec lists them with `plural`.
+- **The instances aren't scoped.** These are Equarium's own types, so no other instance competes,
+  and a file that doesn't open `Equarium` shows them too. `E`'s are scoped only because SymLean
+  has its own.
+- **`Repr Equality` and `Repr Eqn` are in parentheses in an argument,** as `Repr E` is:
+  `some ((2.2)  v_av = (-x0 + x1)/t1)`. `Repr System` never is, since its text is several lines.
+- **`Equality.render` and `Eqn.render`** are named functions, as `System.render` is. The spec
+  said only how they show.
+- **2.4's steps 1 to 6 are rebuilt in `Display.lean`,** from Core's `kinematics` and
+  `constantAcceleration`, and tied to Core's `motorcycle` by a `#guard`. Core is unchanged. The
+  empty system is step 0.
+- **The checks compare whole displays:** before `eliminateZeros`, the term order and the
+  alignment limit, where `test_display.py` compares some of their lines. The term order is
+  checked written both ways, `-m_0_t + m_1_t` and `m_1_t - m_0_t`.
+
+And in the work itself:
+
+- **A helper, `Display.spaces`,** pads the labels and the left sides and indents a wrapped line.
+- **Nothing else.** Every text the document predicted was printed as it stands, on the first
+  build.
+
+### What was checked
+
+- `lake build`: 9176 jobs, no errors or warnings.
+- `EquariumExamples/Display.lean`, "Systems": each display checked whole, by a
+  `#guard_msgs (whitespace := exact)` on its `#eval`:
+  - `test_display.py`'s `render` tests: `PART_A`; the system before `eliminateZeros`; the term
+    order, with a `#guard` that `m_1_t - m_0_t` renders as `-m_0_t + m_1_t` does; a known with no
+    number, `knowns: D, g = 9.8`; the alignment limit; twenty knowns wrapped on four lines, with a
+    `#guard` that each line is within `WIDTH`; and, with a `#guard` on `wrapped`, an item too wide
+    for a line on one of its own;
+  - the empty system, and `broken`, with its error as the last line;
+  - 2.4 after each of the ten steps `main_incremental_watch.py` shows, with a `#guard` that
+    `step6.eliminateZeros` renders as `motorcycle` does;
+  - `#eval` on an `Equality`, `x1 = t1*v0 + x0`, and on an `Option Eqn`,
+    `some ((2.2)  v_av = (-x0 + x1)/t1)`, and a `#guard` on `toString (x1 ≐ x0)`.
+- 2.4's eleven displays, steps 0 to 10, against `main_incremental_watch.py`'s own lines, by a
+  scratch script: each is equarium.py's, once the units are dropped, (4) is written as stored and
+  the knowns' wrapped lines are joined. The connected unknowns wrap where equarium.py's do.
+- A wrong expectation fails the build: a scratch copy with `(2.7)`'s left side unpadded in
+  `PART_A`, step 10's connected unknowns on one line, and the too-wide item 60 wide failed all
+  three checks, the two `#guard_msgs` each showing what was printed.
+- N04, Core and Isolate are unchanged, and pass.
+
+### Build times
+
+Measured on 2026-12-01, before and after, on the same machine in one session:
+
+| | Before | After |
+|---|---|---|
+| Full rebuild, `rm -rf .lake/build && lake build` | 32.7 s | 32.9 s |
+| N04, `lake env lean` | 10.2 s | 10.4 s |
+| Core | 6.4 s | 6.6 s |
+| Isolate | 3.9 s | 3.9 s |
+| Display | 4.2 s | 4.6 s (3.2 s in `lake build`) |
+
+The full rebuild grew by 0.2 s, to 32.9 s, where the checkpoint's document expected about 34 s.
+`Equarium/Display.lean` builds beside `Solve.lean`, both right after `Analysis.lean`, so it adds no
+module to the longest chain. `EquariumExamples/Display.lean` builds after Core, 5.6 s and 3.2 s in
+`lake build`, 8.8 s together, still under N04's 9.5 s, which stays the longest. Display takes 0.4 s
+more, where the document expected about 1 s: its 25 new commands are cheap, the `tidy`s of the
+systems after `eliminateZeros` included. N04, Core and Isolate are within the machine's noise. The
+spec's budget is about 36 s after 004.
+
+### Differences from equarium.py's display
+
+After 002, 001's differences still hold, and 002 adds:
+
+- **A system with an error shows the system, then the error,** where equarium.py stops at the
+  traceback.
+- **Without units, a system's knowns can take fewer lines** than equarium.py's: 2.4's fit on one
+  from step 6 on, where equarium.py wraps them.
+- **No origins:** `render`'s `origins` isn't here. Nor is the history.
+
 ## Next
 
-Checkpoint 002, systems, written from the spec after the user's review of 001, for a later
+Checkpoint 003, solutions, written from the spec after the user's review of 002, for a later
 conversation.

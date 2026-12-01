@@ -1,16 +1,17 @@
 import EquariumExamples.Core
 
 /-!
-# The display: expressions and numbers
+# The display: expressions, numbers and systems
 
 After equarium.py's `tests/test_display.py`, for what Lean shows so far: an expression in
 SymPy's syntax and order, without SymPy's evaluation and with `^` for powers; a solution's number
-in SymPy's float format; and a known's number as an integer, a decimal or a fraction.
+in SymPy's float format; a known's number as an integer, a decimal or a fraction; and a system,
+as equarium.py's `render` shows it with the plain hook and no origins.
 
 Each table is checked by one `#guard_msgs`, so it is evaluated once: `misses` lists each case
 whose text isn't the expected one, with what was printed, and the check expects none. Each case
 has SymPy's string in a comment, from SymPy 1.14 in equarium.py's venv (2026-11-30), where it
-prints `**` for `^`.
+prints `**` for `^`. Each system's display is checked whole, by a `#guard_msgs` on its `#eval`.
 
 The symbols are Core's, and `Incremental`'s for 2.4 as `main_incremental_watch.py` names them;
 the general cases' are named as SymPy's are, so the strings compare.
@@ -229,5 +230,308 @@ In a file that opens `Equarium`, `#eval` and `toString` show an expression as `E
 /-- info: "-x0 + x1" -/
 #guard_msgs (whitespace := exact) in
 #eval s!"{x1 - x0}"
+
+/-! ## Systems
+
+`render`'s tests from `test_display.py`, then 2.4 as `main_incremental_watch.py` builds it. Core
+and `Core.Incremental` each have a `partA`, so they're named in full here. -/
+
+def dt := sym "dt"
+def m_0_t := sym "m_0_t"
+def m_1_t := sym "m_1_t"
+def g := sym "g"
+def wide := sym "v_average_over_01"
+def ab_cd := sym "ab_cd"
+
+/-! `PART_A`. A display that starts with a space has two after `info:`. -/
+
+/--
+info:  (2.2)  v_av = (-x0 + x1)/t1
+ (2.7)  a    = (-v0 + v1)/t1
+(2.10)  v_av = (v0 + v1)/2
+knowns: t0 = 0, x0 = 5, v0 = 15, a = 4, t1 = 2
+wants: x1, v1
+connected: v1, v_av, x1 (3 unknowns in 3 equations)
+ready: (2.7)
+-/
+#guard_msgs (whitespace := exact) in
+#eval Core.partA
+
+/-! Before `eliminateZeros`, the whole display, where `test_display.py` checks lines 0 and 3. -/
+
+/--
+info:  (2.2)  v_av = (-x0 + x1)/(-t0 + t1)
+ (2.7)  a    = (-v0 + v1)/(-t0 + t1)
+(2.10)  v_av = (v0 + v1)/2
+knowns: t0 = 0, x0 = 5, v0 = 15, a = 4
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval pre
+
+/-! The term order is the printer's, however the equation was written. -/
+
+def termOrder := System.empty.add [dt ≐ -m_0_t + m_1_t] |>.want [m_1_t]
+
+/--
+info: (1)  dt = -m_0_t + m_1_t
+knowns: none
+wants: m_1_t
+connected: dt, m_0_t, m_1_t (3 unknowns in 1 equation)
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval termOrder
+
+#guard (System.empty.add [dt ≐ m_1_t - m_0_t] |>.want [m_1_t]).render == termOrder.render
+
+/-! A known with no number is its name alone. -/
+
+/--
+info: knowns: D, g = 9.8
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval System.empty.knownSymbol D |>.known g 9.8
+
+/-! The `=` signs line up for left sides up to `ALIGN_LIMIT` wide. A wider one isn't padded, and
+doesn't move the others. -/
+
+/--
+info: (1)  x1    = x0
+(2)  v_average_over_01 = v0
+(3)  ab_cd = t1
+knowns: none
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval System.empty.add [x1 ≐ x0, wide ≐ v0, ab_cd ≐ t1]
+
+/-! A long list wraps under its first item. `known` takes one symbol, so the twenty knowns are
+added with a fold. -/
+
+def twentyKnowns : System :=
+  (List.range 20).foldl (init := System.empty) fun s i =>
+    s.known (sym s!"k{if i < 10 then "0" else ""}{i}") 100
+
+/--
+info: knowns: k00 = 100, k01 = 100, k02 = 100, k03 = 100, k04 = 100, k05 = 100,
+        k06 = 100, k07 = 100, k08 = 100, k09 = 100, k10 = 100, k11 = 100,
+        k12 = 100, k13 = 100, k14 = 100, k15 = 100, k16 = 100, k17 = 100,
+        k18 = 100, k19 = 100
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval twentyKnowns
+
+#guard (twentyKnowns.render.splitOn "\n").all (·.length ≤ Display.WIDTH)
+
+-- An item too wide for any line gets one of its own.
+#guard
+  let w := "".pushn 'w' 74
+  Display.wrapped "ready: " ["(1)", w, "(2)"] == ["ready: (1),", "       " ++ w ++ ",", "       (2)"]
+
+/-! The empty system, which is also step 0 of 2.4 below. -/
+
+/--
+info: knowns: none
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval System.empty
+
+/-! A system with an error shows as it was before the step that failed, then the error. -/
+
+/--
+info:  (2.2)  v_av = (-x0 + x1)/t1
+ (2.7)  a    = (-v0 + v1)/t1
+(2.10)  v_av = (v0 + v1)/2
+knowns: t0 = 0, x0 = 5, v0 = 15, a = 4
+wants: none
+connected: none
+ready: none
+UsageError: x0 is known, so it can't be a want
+-/
+#guard_msgs (whitespace := exact) in
+#eval broken
+
+/-! ### 2.4 after each step `main_incremental_watch.py` shows
+
+Each display matches equarium.py's lines, but for two things:
+
+* **The units.** Without them, the knowns fit on one line, where equarium.py wraps them from
+  step 6 on.
+* **(4) as stored,** `(m0.vel.x + m1.vel.x)/2`, where SymPy distributes the `1/2`.
+
+Steps 1 to 6 are built here from Core's `kinematics` and `constantAcceleration`, and steps 7 to
+10 are Core's `motorcycle`, `Incremental.partA`, `partA1` and `partA2`. A `#guard` ties the two
+chains together. -/
+
+def step1 := System.empty.add kinematics
+def step2 := step1.add constantAcceleration
+def step3 := step2.known m0.t 0
+def step4 := step3.known m0.pos.x 5
+def step5 := step4.known m0.vel.x 15
+def step6 := step5.known m01.a.x 4
+
+#guard step6.eliminateZeros.render == motorcycle.render
+
+/--
+info: (1)  m01.dt     = -m0.t + m1.t
+(2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+(3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+knowns: none
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval step1
+
+/--
+info: (1)  m01.dt     = -m0.t + m1.t
+(2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+(3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+(4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+knowns: none
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval step2
+
+/--
+info: (1)  m01.dt     = -m0.t + m1.t
+(2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+(3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+(4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+knowns: m0.t = 0
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval step3
+
+/--
+info: (1)  m01.dt     = -m0.t + m1.t
+(2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+(3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+(4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+knowns: m0.t = 0, m0.pos.x = 5
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval step4
+
+/--
+info: (1)  m01.dt     = -m0.t + m1.t
+(2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+(3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+(4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval step5
+
+/--
+info: (1)  m01.dt     = -m0.t + m1.t
+(2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+(3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+(4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15, m01.a.x = 4
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval step6
+
+/--
+info: (1)  m01.dt     = m1.t
+(2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+(3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+(4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15, m01.a.x = 4
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval motorcycle
+
+/--
+info: (1)  m01.dt     = m1.t
+(2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+(3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+(4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15, m01.a.x = 4, m1.t = 2
+wants: none
+connected: none
+ready: (1)
+-/
+#guard_msgs (whitespace := exact) in
+#eval Incremental.partA
+
+/-! The connected unknowns wrap exactly where equarium.py's do. -/
+
+/--
+info: (1)  m01.dt     = m1.t
+(2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+(3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+(4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15, m01.a.x = 4, m1.t = 2
+wants: m1.pos.x
+connected: m01.dt, m01.v_av.x, m1.pos.x,
+           m1.vel.x (4 unknowns in 4 equations)
+ready: (1)
+-/
+#guard_msgs (whitespace := exact) in
+#eval partA1
+
+/--
+info: (1)  m01.dt     = m1.t
+(2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+(3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+(4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15, m01.a.x = 4, m1.t = 2
+wants: m1.vel.x
+connected: m01.dt, m01.v_av.x, m1.pos.x,
+           m1.vel.x (4 unknowns in 4 equations)
+ready: (1)
+-/
+#guard_msgs (whitespace := exact) in
+#eval partA2
+
+/-! ### An equation, with and without its label
+
+`#eval` shows an `Equality` as `lhs = rhs`, and an `Eqn` as `(label)  lhs = rhs`; in an
+argument, each is in parentheses. -/
+
+/-- info: x1 = t1*v0 + x0 -/
+#guard_msgs (whitespace := exact) in
+#eval (x1 ≐ x0 + v0 * t1)
+
+/-- info: some ((2.2)  v_av = (-x0 + x1)/t1) -/
+#guard_msgs (whitespace := exact) in
+#eval base.equations.head?
+
+#guard toString (x1 ≐ x0) == "x1 = x0"
 
 end EquariumExamples.Display

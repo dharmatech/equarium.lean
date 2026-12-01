@@ -23,12 +23,13 @@ label of its own. A known has a number, or none when it stays a symbol (`knownSy
 A misuse or a contradiction is an `Error`. The system keeps the first, and the steps after it
 change nothing, as an exception stops a chain in Python. See `Equarium/Error.lean`.
 
-`analyze` (`Equarium/Analysis.lean`) and `solve` (`Equarium/Solve.lean`) work on a system.
+`analyze` (`Equarium/Analysis.lean`) and `solve` (`Equarium/Solve.lean`) work on a system, and
+`System.render` (`Equarium/Display.lean`) shows one.
 
 ## Not yet here
 
-The history of steps and the equations' origins, the display (series 002), `eliminate` and
-`isolate` as steps of a system, and `known` with several symbols at once.
+The history of steps and the equations' origins, `eliminate` and `isolate` as steps of a system,
+and `known` with several symbols at once.
 -/
 
 namespace Equarium
