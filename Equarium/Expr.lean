@@ -1,12 +1,14 @@
 import CAS
+import Equarium.Printer
 
 /-!
 # Expressions with named symbols
 
 Equarium works on SymLean's expression syntax, `CAS.Verified.Expr`, with symbols named by
 strings: `E`. SymLean supplies the arithmetic (`+`, `-`, `*`, `/`, `^` by a natural), the
-substitution `mapVars`, the rational normal form `canonicalForm` and the rendering; this module
-adds what Equarium needs on top of them.
+substitution `mapVars` and the rational normal form `canonicalForm`; this module adds what
+Equarium needs on top of them. The text of an expression is Equarium's own printer's
+(`Equarium/Printer.lean`), in SymPy's syntax and order, with `^` for powers.
 
 ## Main definitions
 
@@ -17,7 +19,9 @@ adds what Equarium needs on top of them.
 * `E.tidy`: SymLean's rational normal form, as displayed. It drops the conditions the normal form
   records; `isolate` keeps those of the equations it solves.
 * `E.sameAs`: whether two expressions have the same normal form.
-* `E.pp`: the text of an expression.
+* `E.pp`: the text of an expression, `a*t1^2/2 + t1*v0 + x0`: `Printer.expr`. In a file that
+  opens `Equarium`, `ToString E` and `Repr E` give the same text; SymLean's own instances serve
+  everywhere else.
 * `E.evalFloat`: an expression's value in floating point, at the symbols' values. It is not
   certified; SymLean's certified digits are a later step.
 -/
@@ -65,8 +69,9 @@ def tidy (expr : E) : E := Expr.displayNormalForm (canonicalForm expr).expr
 /-- Whether two expressions have the same normal form, so are equal wherever both are defined. -/
 def sameAs (a b : E) : Bool := tidy (a - b) == .nat 0
 
-/-- The text of an expression. -/
-def pp (expr : E) : String := toString (Expr.displayNormalForm expr)
+/-- The text of an expression, in SymPy's syntax and order, with `^` for powers, as stored:
+`Printer.expr`. -/
+def pp (expr : E) : String := Printer.expr expr
 
 /-- An expression's value in floating point at the symbols' values, or `none` when a symbol has
 no value. Not certified. -/
@@ -94,5 +99,16 @@ def evalFloat (env : String → Option Float) : E → Option Float
   | .rpow a b => (· ^ ·) <$> evalFloat env a <*> evalFloat env b
 
 end E
+
+/-- An expression's text, `E.pp`, for `toString` and `s!"…"`. -/
+scoped instance (priority := high) instToStringE : ToString E := ⟨E.pp⟩
+
+/-- An expression's text, `E.pp`, for `#eval`. In an argument it's in parentheses, unless it's
+a symbol or a natural number: `some x0`, `some (-x0 + x1)`. -/
+scoped instance (priority := high) instReprE : Repr E where
+  reprPrec expr prec :=
+    match expr with
+    | .var _ | .nat _ => .text expr.pp
+    | _ => if prec ≥ max_prec then Std.Format.paren (.text expr.pp) else .text expr.pp
 
 end Equarium

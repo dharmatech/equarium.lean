@@ -5,7 +5,8 @@ import Equarium
 
 equarium.py's `tests/test_system.py`, on Example 2.4 with its equations written out, as its
 `tests/example_2_4.py` has them. Then 2.4 as `main_incremental_watch.py` builds it, whose analysis
-is checked against what equarium.py shows for it. The `#guard`s run when `lake build` does.
+is checked against what equarium.py shows for it. The `#guard`s run when `lake build` does, and
+each `#guard_msgs` checks what the `#eval` under it shows.
 -/
 
 namespace EquariumExamples.Core
@@ -108,7 +109,9 @@ The first error stops the chain: the steps after it change nothing, and `solve` 
 
 def broken := base.want [x0] |>.known t1 2 |>.want [x1]
 
-#eval broken.error.map toString   -- UsageError: x0 is known, so it can't be a want
+/-- info: some "UsageError: x0 is known, so it can't be a want" -/
+#guard_msgs (whitespace := exact) in
+#eval broken.error.map toString
 
 #guard broken.error == some (.usage "x0 is known, so it can't be a want" "x0")
 #guard broken.wants == [] && !(broken.knowns.any (·.1 == "t1"))
@@ -120,6 +123,15 @@ def broken := base.want [x0] |>.known t1 2 |>.want [x1]
 
 def analysisA := partA.analyze
 
+/--
+info: { knowns := ["t0", "x0", "v0", "a", "t1"],
+  wants := ["x1", "v1"],
+  connected := ["v1", "v_av", "x1"],
+  others := [],
+  ready := ["2.7"],
+  connectedLabels := ["2.2", "2.7", "2.10"] }
+-/
+#guard_msgs (whitespace := exact) in
 #eval analysisA
 
 #guard analysisA.connected == ["v1", "v_av", "x1"]
@@ -186,6 +198,15 @@ def partA := motorcycle.known m1.t 2
 
 def partA1 := partA.want [m1.pos.x]
 
+/--
+info: { knowns := ["m0.t", "m0.pos.x", "m0.vel.x", "m01.a.x", "m1.t"],
+  wants := ["m1.pos.x"],
+  connected := ["m01.dt", "m01.v_av.x", "m1.pos.x", "m1.vel.x"],
+  others := [],
+  ready := ["1"],
+  connectedLabels := ["1", "2", "3", "4"] }
+-/
+#guard_msgs (whitespace := exact) in
 #eval partA1.analyze
 
 -- connected: m01.dt, m01.v_av.x, m1.pos.x, m1.vel.x (4 unknowns in 4 equations)
@@ -195,6 +216,12 @@ def partA1 := partA.want [m1.pos.x]
 
 def solA1 := partA1.solve
 
+/--
+info: m1.pos.x = m0.pos.x + m0.vel.x*m1.t + m01.a.x*m1.t^2/2
+m1.pos.x = 43.0
+where m1.t ≠ 0
+-/
+#guard_msgs (whitespace := exact) in
 #eval solA1
 
 -- m1.pos.x = m0.pos.x + m0.vel.x*m1.t + m01.a.x*m1.t**2/2, 43.0
@@ -210,6 +237,12 @@ def partA2 := partA.want [m1.vel.x]
 
 def solA2 := partA2.solve
 
+/--
+info: m1.vel.x = m0.vel.x + m01.a.x*m1.t
+m1.vel.x = 23.0
+where m1.t ≠ 0
+-/
+#guard_msgs (whitespace := exact) in
 #eval solA2
 
 -- m1.vel.x = m0.vel.x + m01.a.x*m1.t, 23.0

@@ -1,3 +1,4 @@
+import Equarium.Printer
 import Equarium.Expr
 import Equarium.Isolate
 import Equarium.Error

@@ -36,7 +36,7 @@ where Lean allows, and says so where it differs.
 |---|---|---|---|---|
 | 000 | [project setup](000-project-setup/README.md) | README | | Done (2026-11-30), `47cdabd` |
 | 001 | [core](001-core/README.md) | README | 000 | Done (2026-11-30), `f028c3d` |
-| 002 | [display](002-display/charter.md) | charter, spec, checkpoints | 001 | Spec agreed (2026-11-30), no checkpoint yet |
+| 002 | [display](002-display/README.md) | charter, spec, checkpoints | 001 | 001 of 4 checkpoints done (2026-11-30) |
 | 003 | speed | README | | Planned |
 | 004 | book answers | README | 002 | Planned |
 | 005 | physics, 1-D | charter, spec, checkpoints | 001, 002 | Planned |

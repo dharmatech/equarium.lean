@@ -139,7 +139,7 @@ def number (sol : Solution) (x : E) : Float :=
   | _ => 0 / 0
 
 /-- Each want's formula, then its number, as Equarium's `show` prints them, root by root, and
-the conditions each root needs. -/
+the conditions each root needs. The numbers are in SymPy's float format, `43.0`. -/
 def render (sol : Solution) : String := Id.run do
   if let some e := sol.error then return toString e
   if let some why := sol.reason then return s!"no roots: {why}"
@@ -150,7 +150,8 @@ def render (sol : Solution) : String := Id.run do
     let pad := if many then "  " else ""
     for (w, f) in r.formulas do
       lines := lines ++ [s!"{pad}{w} = {E.pp f}"]
-      if let some n := r.numbers.lookup w then lines := lines ++ [s!"{pad}{w} = {n}"]
+      if let some n := r.numbers.lookup w then
+        lines := lines ++ [s!"{pad}{w} = {Printer.float n}"]
     unless r.nonzero.isEmpty do
       lines := lines ++ [s!"{pad}where " ++ ", ".intercalate (r.nonzero.map (E.pp · ++ " ≠ 0"))]
     unless r.nonneg.isEmpty do

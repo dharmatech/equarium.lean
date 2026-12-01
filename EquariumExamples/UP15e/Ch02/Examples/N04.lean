@@ -7,7 +7,8 @@ A motorcycle at 15 m/s, 5 m past a signpost at t = 0, accelerating at 4 m/s². W
 how fast is it going, at t = 2 s? When is it at x = 55 m?
 
 The Lean version of `examples/up_15e/ch02/examples/n04/main_handwritten.py` in `../equarium.py`,
-with its equations written out. The `#guard`s check the book's answers when `lake build` runs.
+with its equations written out. The `#guard`s check the book's answers when `lake build` runs,
+and each `#guard_msgs` what the `#eval` under it shows.
 -/
 
 namespace EquariumExamples.UP15e.Ch02.Examples.N04
@@ -41,6 +42,14 @@ def motorcycle : System :=
 
 def solA := motorcycle.known t1 2 |>.want [x1, v1] |>.solve
 
+/--
+info: x1 = a*t1^2/2 + t1*v0 + x0
+x1 = 43.0
+v1 = a*t1 + v0
+v1 = 23.0
+where t1 ≠ 0
+-/
+#guard_msgs (whitespace := exact) in
 #eval solA
 
 #guard (solA.formula x1).any (·.sameAs (a * t1 ^ 2 / 2 + t1 * v0 + x0))
@@ -54,6 +63,19 @@ The quadratic gives two times, and `keep` keeps the roots with t1 > 0. -/
 
 def solB := motorcycle.known x1 55 |>.want [t1] |>.solve
 
+/--
+info: root 1:
+  t1 = (-v0 + sqrt(-2*a*x0 + 2*a*x1 + v0^2))/a
+  t1 = 2.5
+  where (-v0 + sqrt(-2*a*x0 + 2*a*x1 + v0^2))/a ≠ 0, a ≠ 0
+  where -2*a*x0 + 2*a*x1 + v0^2 ≥ 0
+root 2:
+  t1 = (-v0 - sqrt(-2*a*x0 + 2*a*x1 + v0^2))/a
+  t1 = -10.0
+  where (-v0 - sqrt(-2*a*x0 + 2*a*x1 + v0^2))/a ≠ 0, a ≠ 0
+  where -2*a*x0 + 2*a*x1 + v0^2 ≥ 0
+-/
+#guard_msgs (whitespace := exact) in
 #eval solB
 
 #guard solB.roots.length == 2
