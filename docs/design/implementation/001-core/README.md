@@ -1,6 +1,6 @@
 # 001 core
 
-**Status:** Done (2026-11-30), in review: the user reviews it before it's committed.
+**Status:** Done (2026-11-30), in `f028c3d`.
 
 This series adds the rest of equarium.py's problem state that the incremental Example 2.4 uses:
 `add` with several equations, each labeled with the next number not in use, `analyze`, errors as
