@@ -137,4 +137,10 @@ lake build
 ```
 
 `lake build` builds the library and the examples, and the examples' `#guard`s check their
-answers. The first build compiles FloatLib, a dependency of SymLean, in this package's `.lake`.
+answers. It also compiles the C of every module Equarium loads, about 2600 with Mathlib's, into
+one shared library that the examples load, so that Equarium's and SymLean's code runs natively,
+not in Lean's interpreter. That takes about two minutes on 16 cores the first time, and again
+after an update of SymLean, Mathlib or the toolchain; the objects are kept in `.lake/native`.
+
+To check one example as `lake build` does, run `lake lean FILE`, which loads the library.
+`lake env lean FILE` runs the same checks in the interpreter, several times slower.

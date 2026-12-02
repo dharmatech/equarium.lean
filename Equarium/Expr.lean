@@ -1,4 +1,8 @@
-import CAS
+import CAS.ClosedForm.Canonical
+import CAS.ClosedForm.Expression.Rational
+import CAS.Expr.Operators
+import CAS.Expr.Rendering
+import CAS.Expr.Substitution
 import Equarium.Printer
 
 /-!
@@ -9,6 +13,10 @@ strings: `E`. SymLean supplies the arithmetic (`+`, `-`, `*`, `/`, `^` by a natu
 substitution `mapVars` and the rational normal form `canonicalForm`; this module adds what
 Equarium needs on top of them. The text of an expression is Equarium's own printer's
 (`Equarium/Printer.lean`), in SymPy's syntax and order, with `^` for powers.
+
+Equarium imports the SymLean modules that define what it uses, here and in `Printer.lean`, not
+`CAS`, SymLean's single import for all its features: about 4300 modules load, Mathlib's among
+them, where `CAS` loads 7000. A use of another part of SymLean adds its module.
 
 ## Main definitions
 

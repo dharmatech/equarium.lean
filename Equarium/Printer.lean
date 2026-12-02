@@ -1,4 +1,4 @@
-import CAS
+import CAS.Expr.Syntax
 
 /-!
 # Printing expressions and numbers

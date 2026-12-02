@@ -36,8 +36,8 @@ where Lean allows, and says so where it differs.
 |---|---|---|---|---|
 | 000 | [project setup](000-project-setup/README.md) | README | | Done (2026-11-30), `47cdabd` |
 | 001 | [core](001-core/README.md) | README | 000 | Done (2026-11-30), `f028c3d` |
-| 002 | [display](002-display/README.md) | charter, spec, checkpoints | 001 | Done (2026-12-02) |
-| 003 | speed | README | | Planned |
+| 002 | [display](002-display/README.md) | charter, spec, checkpoints | 001 | Done (2026-12-02), `4b4abf1` |
+| 003 | [speed](003-speed/README.md) | README | | Done (2026-12-02) |
 | 004 | book answers | README | 002 | Planned |
 | 005 | physics, 1-D | charter, spec, checkpoints | 001, 002 | Planned |
 | 006 | worksheet steps | charter, spec, checkpoints | 002, 003 | Planned |
@@ -71,7 +71,11 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
   anything runs on every save, in 006 and 007. *(2026-11-30, after 001: N04 takes 9.6 s. In the
   interpreter one `E.tidy` takes about 0.8 s, SymLean's `compile` 1 ms, and a `def`'s value
   isn't cached, so each `#guard` builds its system again. See
-  [001's README](001-core/README.md#what-we-checked).)*
+  [001's README](001-core/README.md#what-we-checked).)* *(2026-12-02, done: the guess was right,
+  and each `#eval` and `#guard` solved again in the interpreter. The examples now load a shared
+  library of the native code of every module Equarium loads, and Equarium imports only the
+  SymLean modules it uses. N04 takes 2.7 s, and a full rebuild 20.8 s. See
+  [003's README](003-speed/README.md).)*
 - **004 book answers:** equarium.py's `Answer` and `Formula` (`examples/answers.py`): a list of
   the book's answers for a problem that shows `✓ m1.pos.x: book 43 meter, found 43.0*meter`, and
   fails the build on a ✗, replacing the bare `#guard`s.
@@ -90,7 +94,9 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
 - **007 transcript mode:** each step's results written into the file as comments under it, once
   or on every save, and a check that fails when they're stale, as equarium.py's worksheet test
   does. Lean reports each message with its position (`lake env lean --json`, checked
-  2026-11-30), so the writer only places them; Lean evaluates. The charter decides whether the
+  2026-11-30), so the writer only places them; Lean evaluates. Since 003, plain `lake env lean`
+  runs the examples in the interpreter; `lake lean FILE -- --json`, or `lake env lean` with
+  `--load-dynlib`, loads their native code (003's README). The charter decides whether the
   writer is written in Lean or adapted from `transcript.py`, which already writes in place,
   watches and keeps the code safe, and weighs Lean's own `#guard_msgs`, which keeps the
   output above a command and checks it on every build. Reference: `src/equarium/transcript.py`

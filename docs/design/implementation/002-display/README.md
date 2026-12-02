@@ -29,7 +29,7 @@ From the [spec](spec.md#checkpoints). 4 of 4 done.
 | 001 | expressions and numbers | [001](checkpoints/001-expressions-and-numbers.md) | Done (2026-11-30) | `387adee` |
 | 002 | systems | [002](checkpoints/002-systems.md) | Done (2026-12-01) | `ee415b9` |
 | 003 | solutions | [003](checkpoints/003-solutions.md) | Done (2026-12-01) | `1896c8a` |
-| 004 | conditions | [004](checkpoints/004-conditions.md) | Done (2026-12-02) | the commit after `1896c8a` |
+| 004 | conditions | [004](checkpoints/004-conditions.md) | Done (2026-12-02) | `4b4abf1` |
 
 A commit can't name its own hash, so each checkpoint's commit cell is filled in by the next.
 
