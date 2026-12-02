@@ -1,12 +1,13 @@
 import Equarium.Analysis
+import Equarium.Solution
 
 /-!
 # The display
 
-What a system looks like when it's shown, as equarium.py's `display.py` shows it with the plain
-hook and no origins: one line per equation, its label right-aligned and its `=` lined up with the
-others', then the knowns, the wants, the connected unknowns with their count, and the equations
-ready to solve, each list wrapped to `WIDTH`.
+What a system and a solution look like when they're shown, as equarium.py's `display.py` shows
+them with the plain hook and no origins. A system: one line per equation, its label
+right-aligned and its `=` lined up with the others', then the knowns, the wants, the connected
+unknowns with their count, and the equations ready to solve, each list wrapped to `WIDTH`.
 
 ```
  (2.2)  v_av = (-x0 + x1)/t1
@@ -18,6 +19,19 @@ connected: v1, v_av, x1 (3 unknowns in 3 equations)
 ready: (2.7)
 ```
 
+A solution shows as equarium.py's `render_solution` shows it, each want's formula, then its
+number, plus one `where` line per root with the conditions, which equarium.py doesn't have.
+Several roots are numbered, `root 1:`, with their lines indented. No roots gives `no roots: `
+and the reason, and an error its line.
+
+```
+x1 = a*t1^2/2 + t1*v0 + x0
+x1 = 43.0
+v1 = a*t1 + v0
+v1 = 23.0
+where t1 ≠ 0
+```
+
 A system with an error shows as it was before the step that failed, then the error as its last
 line, `UsageError: x0 is known, so it can't be a want`, where equarium.py stops at the traceback.
 An `Equality` shows as `lhs = rhs`, and an `Eqn` as `(label)  lhs = rhs`.
@@ -26,21 +40,21 @@ An `Equality` shows as `lhs = rhs`, and an `Eqn` as `(label)  lhs = rhs`.
 agree. Equarium lays the text out itself, rather than with `Format`'s combinators, which would
 reflow it.
 
-The display never normalizes: no `tidy`, no `compile`. It prints what is stored, through `E.pp`
-and `Printer.rat`.
+The display never normalizes: no `tidy`, no `compile`. It prints what is stored, through `E.pp`,
+`Printer.rat` and `Printer.float`.
 
 ## Not yet here
 
-A solution's display, which stays `Solution.render` in `Equarium/Solve.lean` until checkpoint 003
-of series 002; the history of steps; the equations' origins; colors.
+The history of steps; the equations' origins; colors; and the `time:` line, which equarium.py
+shows after a solve of 1 s or more: this code is pure and has no clock.
 -/
 
 namespace Equarium
 
 namespace Display
 
-/-- The widest a system's lists, such as its knowns, run before they wrap: 79 columns in a
-transcript, after its `#> ` and a two-character mark. -/
+/-- The widest a system's lists, such as its knowns, and a root's conditions run before they
+wrap: 79 columns in a transcript, after its `#> ` and a two-character mark. -/
 def WIDTH : Nat := 74
 
 /-- The widest left side that the `=` signs line up after. A wider one isn't padded, and doesn't
@@ -128,5 +142,49 @@ instance : ToString Eqn := ⟨Eqn.render⟩
 /-- A labeled equation's text, `Eqn.render`, for `#eval`. In an argument it's in parentheses:
 `some ((2.2)  v_av = (-x0 + x1)/t1)`. -/
 instance : Repr Eqn := ⟨fun eq prec => Repr.addAppParen (.text eq.render) prec⟩
+
+/-- A root's lines, as equarium.py's `_root_lines`, plus the conditions, each line after
+`indent`. For each want, in the wants' order, its formula, then its number when it has one: a
+want has no number when a known in its formula has none. Then one `where` line with the
+conditions, the `≠ 0` ones first, then the `≥ 0` ones, wrapped as a system's lists are. The
+indent is part of `wrapped`'s head, so every line stays within `WIDTH` and the later lines sit
+under the first condition. A root with no conditions has no `where` line. -/
+def Root.lines (r : Root) (indent : String := "") : List String :=
+  let wants := r.formulas.flatMap fun (w, f) =>
+    s!"{indent}{w} = {f.pp}" ::
+      ((r.numbers.lookup w).map fun n => s!"{indent}{w} = {Printer.float n}").toList
+  let conditions := r.nonzero.map (·.pp ++ " ≠ 0") ++ r.nonneg.map (·.pp ++ " ≥ 0")
+  -- `wrapped` would write `where none`.
+  wants ++ if conditions.isEmpty then [] else wrapped (indent ++ "where ") conditions
+
+/-- A root's lines, `Root.lines`, joined with `\n`, without `root k:`. -/
+def Root.render (r : Root) : String := "\n".intercalate r.lines
+
+/-- Each want's formula, then its number, root by root, with each root's `where` line, as
+equarium.py's `render_solution` with the plain hook, plus the conditions. The numbers are in
+SymPy's float format, `43.0`. Several roots are numbered, `root 1:`, with their lines indented by
+two spaces. No roots gives `no roots: ` and the reason, and an error its line. The lines are
+joined with `\n`, with no newline at the end, and no `time:` line. -/
+def Solution.render (sol : Solution) : String :=
+  if let some e := sol.error then toString e else
+  if let some why := sol.reason then s!"no roots: {why}" else
+  match sol.roots with
+  | [r] => r.render
+  | roots =>
+    "\n".intercalate <| roots.zipIdx.flatMap fun (r, k) => s!"root {k + 1}:" :: r.lines "  "
+
+/-- A root's text, `Root.render`, for `toString`, `s!"…"` and `IO.println`. -/
+instance : ToString Root := ⟨Root.render⟩
+
+/-- A root's text, `Root.render`, for `#eval`. It's several lines, so never in parentheses: in
+`#eval sol.roots`, Lean's list indents each root's later lines by one space. -/
+instance : Repr Root := ⟨fun r _ => .text r.render⟩
+
+/-- A solution's text, `Solution.render`, for `toString`, `s!"…"` and `IO.println`. -/
+instance : ToString Solution := ⟨Solution.render⟩
+
+/-- A solution's text, `Solution.render`, for `#eval`. It's several lines, so never in
+parentheses. -/
+instance : Repr Solution := ⟨fun sol _ => .text sol.render⟩
 
 end Equarium

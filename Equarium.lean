@@ -4,6 +4,7 @@ import Equarium.Isolate
 import Equarium.Error
 import Equarium.System
 import Equarium.Analysis
+import Equarium.Solution
 import Equarium.Solve
 import Equarium.Display
 

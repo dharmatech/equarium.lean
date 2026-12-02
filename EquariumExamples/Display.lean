@@ -1,17 +1,19 @@
 import EquariumExamples.Core
 
 /-!
-# The display: expressions, numbers and systems
+# The display: expressions, numbers, systems and solutions
 
 After equarium.py's `tests/test_display.py`, for what Lean shows so far: an expression in
 SymPy's syntax and order, without SymPy's evaluation and with `^` for powers; a solution's number
-in SymPy's float format; a known's number as an integer, a decimal or a fraction; and a system,
-as equarium.py's `render` shows it with the plain hook and no origins.
+in SymPy's float format; a known's number as an integer, a decimal or a fraction; a system, as
+equarium.py's `render` shows it with the plain hook and no origins; and a solution, as its
+`render_solution` shows it, with the conditions on a `where` line.
 
 Each table is checked by one `#guard_msgs`, so it is evaluated once: `misses` lists each case
 whose text isn't the expected one, with what was printed, and the check expects none. Each case
 has SymPy's string in a comment, from SymPy 1.14 in equarium.py's venv (2026-11-30), where it
-prints `**` for `^`. Each system's display is checked whole, by a `#guard_msgs` on its `#eval`.
+prints `**` for `^`. Each system's and solution's display is checked whole, by a `#guard_msgs` on
+its `#eval`.
 
 The symbols are Core's, and `Incremental`'s for 2.4 as `main_incremental_watch.py` names them;
 the general cases' are named as SymPy's are, so the strings compare.
@@ -533,5 +535,94 @@ argument, each is in parentheses. -/
 #eval base.equations.head?
 
 #guard toString (x1 ≐ x0) == "x1 = x0"
+
+/-! ## Solutions
+
+`render_solution`'s tests from `test_display.py`, then what Lean adds: the `where` line, an
+error's line, a known with no number, and `#eval` on the roots. `D` and `broken` are Core's.
+
+`SOL_A` isn't solved here: it is N04's `#eval solA`, from a system the same as Core's `partA`,
+and N04's `#guard_msgs` checks its text. Solving it again here would take 0.8 s, nearly all of
+what these tests cost.
+
+```
+x1 = a*t1^2/2 + t1*v0 + x0
+x1 = 43.0
+v1 = a*t1 + v0
+v1 = 23.0
+where t1 ≠ 0
+```
+
+`test_display.py` checks that each of several roots keeps its formula and number together, in
+either order, and SymPy gives `x = 2` and `x = -2`. Here the order is fixed, and the roots are as
+`isolate` gives them, with the discriminant as their condition. -/
+
+/-! Several roots are numbered, each with its lines indented by two spaces. -/
+
+def squares := System.empty.add [x ^ 2 ≐ 4] |>.want [x] |>.solve
+
+/--
+info: root 1:
+  x = sqrt(16)/2
+  x = 2.0
+  where 16 ≥ 0
+root 2:
+  x = -sqrt(16)/2
+  x = -2.0
+  where 16 ≥ 0
+-/
+#guard_msgs (whitespace := exact) in
+#eval squares
+
+/-! One root kept shows without `root 1:`. -/
+
+/--
+info: x = sqrt(16)/2
+x = 2.0
+where 16 ≥ 0
+-/
+#guard_msgs (whitespace := exact) in
+#eval squares.keep (·.number x > 0)
+
+/-! No roots: the reason, which is Lean's `solve`'s, where equarium.py's is
+`sp.solve found no roots`. -/
+
+/-- info: no roots: found no roots for the unknowns [x, y] -/
+#guard_msgs (whitespace := exact) in
+#eval System.empty.add [x + y ≐ 1, x + y ≐ 2] |>.want [x] |>.solve
+
+/-! An error: its line. -/
+
+/-- info: UsageError: x0 is known, so it can't be a want -/
+#guard_msgs (whitespace := exact) in
+#eval broken.solve
+
+#guard toString broken.solve == "UsageError: x0 is known, so it can't be a want"
+
+/-! A known with no number: `z`'s formula has `D` in it, which has none, so `z` has no number
+line. The root has no conditions, so no `where` line. -/
+
+/--
+info: x = 2*y
+x = 6.0
+z = D*y
+-/
+#guard_msgs (whitespace := exact) in
+#eval
+  System.empty.add [x ≐ 2 * y, z ≐ D * y] |>.known y 3 |>.knownSymbol D |>.want [x, z] |>.solve
+
+/-! `#eval` on the roots: Lean's list, with each root's lines, without `root k:`. The list indents
+a root's later lines by one space, and its comma follows a root's `where` line. -/
+
+/--
+info: [x = sqrt(16)/2
+ x = 2.0
+ where 16 ≥ 0,
+ x = -sqrt(16)/2
+ x = -2.0
+ where 16 ≥ 0]
+-/
+#guard_msgs (whitespace := exact) in
+#eval squares.roots
 
 end EquariumExamples.Display

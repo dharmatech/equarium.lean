@@ -1,6 +1,6 @@
 # 002 display
 
-**Status:** 002 of 4 checkpoints done (2026-12-01). The spec was agreed on 2026-11-30.
+**Status:** 003 of 4 checkpoints done (2026-12-01). The spec was agreed on 2026-11-30.
 
 What a value looks like when it's shown: expressions and numbers, a system with its summary, a
 solution with its conditions, and how `#eval` shows each, so that the incremental 2.4 of series
@@ -22,13 +22,13 @@ To implement a checkpoint, give a new conversation this, with the checkpoint's f
 
 ## Checkpoints
 
-From the [spec](spec.md#checkpoints). 2 of 4 done.
+From the [spec](spec.md#checkpoints). 3 of 4 done.
 
 | # | Checkpoint | Document | Status | Commit |
 |---|---|---|---|---|
 | 001 | expressions and numbers | [001](checkpoints/001-expressions-and-numbers.md) | Done (2026-11-30) | `387adee` |
-| 002 | systems | [002](checkpoints/002-systems.md) | Done (2026-12-01) | the commit after `387adee` |
-| 003 | solutions | | Not written | |
+| 002 | systems | [002](checkpoints/002-systems.md) | Done (2026-12-01) | `ee415b9` |
+| 003 | solutions | [003](checkpoints/003-solutions.md) | Done (2026-12-01) | the commit after `ee415b9` |
 | 004 | conditions | | Not written | |
 
 A commit can't name its own hash, so each checkpoint's commit cell is filled in by the next.
@@ -262,7 +262,143 @@ After 002, 001's differences still hold, and 002 adds:
   from step 6 on, where equarium.py wraps them.
 - **No origins:** `render`'s `origins` isn't here. Nor is the history.
 
+## 003 solutions
+
+A solution shows as equarium.py's `render_solution` shows it with the plain hook, plus the
+conditions: each want's formula, then its number, then one `where` line per root, wrapped as a
+system's lists are. Several roots are numbered, `root 1:`, with their lines indented; no roots
+gives `no roots: ` and the reason, and an error its line. `#eval` on a `Root` shows its lines.
+
+### What changed
+
+- `Equarium/Solution.lean` (new): `Root` and `Solution`, with `Root.formula`, `Root.number`,
+  `Solution.keep`, `Solution.formula` and `Solution.number`, moved from `Solve.lean` unchanged,
+  with their names, docstrings and namespaces. It imports `Equarium.System`.
+- `Equarium/Solve.lean`: imports `Equarium.Solution`, and keeps `solve` and its helpers. It loses
+  the types, to `Solution.lean`, and `Solution.render` and `Repr Solution`, to `Display.lean`. Its
+  docstring says where they went.
+- `Equarium/Display.lean`: imports `Equarium.Solution`, not `Equarium.Solve`, so it still builds
+  beside `Solve.lean`.
+  - `Root.lines r indent`, as equarium.py's `_root_lines`: each want's formula, then its number
+    by `Printer.float` when it has one; then the conditions, the `≠ 0` ones first, as
+    `wrapped (indent ++ "where ") …`, or no `where` line when there are none.
+  - `Root.render`, the lines joined.
+  - `Solution.render`, moved from `Solve.lean`: the error's line; or `no roots: ` and the reason;
+    or one root's lines; or each root numbered, its lines indented by two spaces.
+  - `ToString Root`, `ToString Solution` and `Repr Root`, new, and `Repr Solution`, moved, each
+    `Repr` being `.text` of the `render`, never in parentheses. Not scoped, as 002's aren't.
+  - The module docstring shows a solution after the system, `SOL_A`, and "Not yet here" drops the
+    solution and adds the `time:` line. `WIDTH`'s docstring names the conditions too.
+- `Equarium.lean`: imports `Equarium.Solution`, before `Equarium.Solve`.
+- `EquariumExamples/Display.lean`: a new section, "Solutions", below. The module docstring is now
+  "The display: expressions, numbers, systems and solutions".
+- `EquariumExamples/UP15e/Ch02/Examples/N04.lean`: `#eval solB`'s text, one `where` line per
+  root, wrapped.
+
+Core and Isolate are unchanged. The spec's "Modules" table would gain a row,
+`Equarium/Solution.lean`: `Root` and `Solution`, moved from `Solve.lean`. The spec isn't edited.
+
+### Decisions made in the work
+
+**Where the solution's display lives** *(user)*. The spec moves `Solution.render` into
+`Display.lean`. If `Display.lean` imported `Equarium.Solve` for it, it would build after
+`Solve.lean`, one more module on the longest chain: a scratch port measured 34.9 to 35.1 s for a
+full rebuild, against 32.5 to 32.9 s, which would have left 004 about 1 s of the spec's budget of
+about 36 s. The user chose option (3) of the checkpoint's document (2026-12-01): `Root` and
+`Solution` move to `Equarium/Solution.lean`, which both `Solve.lean` and `Display.lean` import,
+so they still build side by side after `Analysis.lean`. The whole display is in `Display.lean`,
+as the spec says, and an edit to `solve` doesn't rebuild it. What it costs: one more small
+module, and `Solve.lean` split in two where equarium.py has one `solve.py`. The document keeps
+the options not taken, with their measurements.
+
+The checkpoint's document was more exact than the spec in seven places, and the user approved it
+as written (2026-12-01):
+
+- **The `where` line wraps with the indent in its head,** `wrapped (indent ++ "where ") …`, so
+  every line of a root stays within `WIDTH`, and the later lines sit under the first condition.
+  N04's part (b) is the only one that wraps.
+- **A root with no conditions has no `where` line,** where `wrapped` would write `where none`.
+- **`Root.lines` takes the indent,** and `Solution.render` builds on it, as `render_solution`
+  does on `_root_lines`. `Root.render` is a named function, as `System.render` is.
+- **`Repr Root` and `Repr Solution` are never in parentheses,** as `Repr System` isn't. So
+  `#eval sol.roots` is Lean's list: each root's later lines are indented by one space, and the
+  list's comma follows a root's `where` line, `where 16 ≥ 0,`. A numbered list there would take a
+  `Repr (List Root)` of its own.
+- **2.4's solutions are checked where they're solved,** not solved again in `Display.lean`:
+  `SOL_A` by N04's `#eval solA`, and the incremental 2.4's two by Core's `#eval solA1` and
+  `#eval solA2`. A second solve of part (a) took 0.8 s, against 0.15 s for the rest of the
+  section.
+- **A known with no number is checked on a small system,** `x = 2*y` and `z = D*y`, which also
+  shows a root with no conditions. One case is added to the spec's: a root kept by `keep`, shown
+  without `root 1:`.
+- **`x^2 = 4` shows `x = sqrt(16)/2` and `where 16 ≥ 0`,** where equarium.py shows `x = 2` and
+  `x = -2`: `isolate`'s quadratic formula, after `tidy`, keeps the square root of a perfect
+  square, and its discriminant is a condition even when it's a number. The test pins what
+  `solve` gives. 004 leaves it too, since it changes only the `≠ 0` conditions; evaluating
+  `sqrt(16)` and dropping a `≥ 0` condition on a nonnegative number would be later work on
+  `isolate` or `tidy`.
+
+And in the work itself:
+
+- **`Solution.render`'s docstring** says what it shows now, one `where` line per root, where the
+  old one said "the conditions each root needs".
+- **Nothing else.** Every text the document predicted was printed as it stands, on the first
+  build.
+
+### What was checked
+
+- `lake build`: 9178 jobs, no errors or warnings. `Solution.lean` adds two.
+- `EquariumExamples/Display.lean`, "Solutions": each display checked whole, by a
+  `#guard_msgs (whitespace := exact)` on its `#eval`:
+  - several roots, `x^2 = 4`, numbered, each with its formula, number and `where` line together;
+  - one root kept by `keep`, without `root 1:`;
+  - no roots, `x + y = 1` and `x + y = 2`: `no roots: found no roots for the unknowns [x, y]`;
+  - an error, `broken.solve`, its one line, with a `#guard` that `toString` gives the same;
+  - a known with no number, `D`: `z = D*y` has no number line, and the root no `where` line;
+  - `#eval squares.roots`, Lean's list of the roots' lines.
+- N04's `#eval solB` shows each root's conditions on one `where` line, wrapped after `a ≠ 0,`;
+  `#eval solA` is unchanged, `SOL_A` with `where t1 ≠ 0`. Core's `#eval solA1` and
+  `#eval solA2`, the incremental 2.4's, are unchanged, `43.0` and `23.0` with `where m1.t ≠ 0`.
+  Every `#guard` in N04, Core and Isolate passes unchanged.
+- A wrong expectation fails the build: a scratch copy of `Display.lean` with a root's line
+  indented by one space, a `where none` line, and the list's comma left out, and one of N04 with
+  part (b)'s `where` line unwrapped, failed all four checks.
+
+### Build times
+
+Measured on 2026-12-01, before and after, on the same machine in one session: three full rebuilds
+each, and two or three runs of each file, whose means are shown:
+
+| | Before | After |
+|---|---|---|
+| Full rebuild, `rm -rf .lake/build && lake build` | 32.5 to 33.1 s | 32.8 to 32.9 s |
+| N04, `lake env lean` | 10.1 s | 10.2 s |
+| Core | 6.4 s | 6.4 s |
+| Isolate | 3.8 s | 3.9 s |
+| Display | 4.4 s | 4.6 s (3.4 s in `lake build`) |
+
+The full rebuild is unchanged, at about 33 s, as the checkpoint's document expected.
+`Solution.lean` builds beside `Analysis.lean`, both right after `System.lean`, and `Solve.lean`
+and `Display.lean` still build side by side after them, so the longest chain has no more
+modules. Display takes 0.13 s more for its eight new commands, where the document expected about
+0.2 s. N04, Core and Isolate are within the machine's noise. The spec's budget is about 36 s after
+004.
+
+### Differences from equarium.py's display
+
+After 003, 001's and 002's differences still hold, and 003 adds:
+
+- **The conditions,** one `where` line per root, which equarium.py doesn't show.
+- **No `time:` line,** which equarium.py shows after a solve of 1 s or more: this code is pure
+  and has no clock.
+- **No number line** when a known in the formula has no number, where equarium.py shows a partly
+  numeric expression.
+- **A quadratic's roots are as `isolate` gives them,** `x = sqrt(16)/2` where SymPy gives `x = 2`,
+  in a fixed order. An instance of 001's "a formula's shape".
+- **The no-roots reason is Lean's `solve`'s,** `found no roots for the unknowns [x, y]`, where
+  equarium.py's is `sp.solve found no roots`.
+
 ## Next
 
-Checkpoint 003, solutions, written from the spec after the user's review of 002, for a later
+Checkpoint 004, conditions, written from the spec after the user's review of 003, for a later
 conversation.

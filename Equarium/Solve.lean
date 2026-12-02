@@ -1,4 +1,5 @@
 import Equarium.Analysis
+import Equarium.Solution
 
 /-!
 # Solving a system
@@ -15,6 +16,9 @@ coefficients) and those that must be nonnegative (discriminants).
 A system with an error, or with no wants, isn't solved: the solution has the error. A solution
 with no roots says why, which is a result, not an error, as in equarium.py.
 
+`Root` and `Solution` are in `Equarium/Solution.lean`, and `Equarium/Display.lean` shows a
+solution.
+
 The search proves nothing yet, and the numbers are floating point, not certified.
 
 ## Not yet here
@@ -24,24 +28,6 @@ wants replace the system's: here, call `want` first.
 -/
 
 namespace Equarium
-
-/-- One root: a formula for each want in terms of the knowns, its number when every known in it
-has one, and the conditions it needs. -/
-structure Root where
-  formulas : List (String × E)
-  numbers : List (String × Float)
-  nonzero : List E
-  nonneg : List E
-
-/-- The roots found for a system's wants, or the reason there are none, or the error that stopped
-solving. -/
-structure Solution where
-  system : System
-  roots : List Root
-  /-- Why there are no roots: a result, not an error. -/
-  reason : Option String := none
-  /-- The system's error, or a misuse of `solve`. -/
-  error : Option Error := none
 
 namespace System
 
@@ -104,62 +90,5 @@ def solve (s : System) : Solution :=
   else { system := s, roots }
 
 end System
-
-namespace Root
-
-private def nameOf (x : E) : String := x.name?.getD (E.pp x)
-
-/-- The formula for the want `x`. -/
-def formula (r : Root) (x : E) : Option E := r.formulas.lookup (nameOf x)
-
-/-- The number for the want `x`, NaN when it has none, so that a comparison with it fails. -/
-def number (r : Root) (x : E) : Float := (r.numbers.lookup (nameOf x)).getD (0 / 0)
-
-end Root
-
-namespace Solution
-
-/-- The roots for which `p` holds, such as `fun r => r.number t1 > 0`: Equarium's `where`. -/
-def keep (sol : Solution) (p : Root → Bool) : Solution :=
-  if sol.roots.isEmpty then sol else
-  match sol.roots.filter p with
-  | [] => { sol with roots := [], reason := some "no root satisfies the condition" }
-  | kept => { sol with roots := kept }
-
-/-- The formula for `x` from the only root. -/
-def formula (sol : Solution) (x : E) : Option E :=
-  match sol.roots with
-  | [r] => r.formula x
-  | _ => none
-
-/-- The number for `x` from the only root, NaN when there isn't exactly one root. -/
-def number (sol : Solution) (x : E) : Float :=
-  match sol.roots with
-  | [r] => r.number x
-  | _ => 0 / 0
-
-/-- Each want's formula, then its number, as Equarium's `show` prints them, root by root, and
-the conditions each root needs. The numbers are in SymPy's float format, `43.0`. -/
-def render (sol : Solution) : String := Id.run do
-  if let some e := sol.error then return toString e
-  if let some why := sol.reason then return s!"no roots: {why}"
-  let many := sol.roots.length > 1
-  let mut lines : List String := []
-  for (r, k) in sol.roots.zipIdx do
-    if many then lines := lines ++ [s!"root {k + 1}:"]
-    let pad := if many then "  " else ""
-    for (w, f) in r.formulas do
-      lines := lines ++ [s!"{pad}{w} = {E.pp f}"]
-      if let some n := r.numbers.lookup w then
-        lines := lines ++ [s!"{pad}{w} = {Printer.float n}"]
-    unless r.nonzero.isEmpty do
-      lines := lines ++ [s!"{pad}where " ++ ", ".intercalate (r.nonzero.map (E.pp · ++ " ≠ 0"))]
-    unless r.nonneg.isEmpty do
-      lines := lines ++ [s!"{pad}where " ++ ", ".intercalate (r.nonneg.map (E.pp · ++ " ≥ 0"))]
-  return "\n".intercalate lines
-
-instance : Repr Solution := ⟨fun sol _ => sol.render⟩
-
-end Solution
 
 end Equarium
