@@ -1,6 +1,6 @@
 # 002 display
 
-**Status:** 003 of 4 checkpoints done (2026-12-01). The spec was agreed on 2026-11-30.
+**Status:** Done (2026-12-02): 4 of 4 checkpoints. The spec was agreed on 2026-11-30.
 
 What a value looks like when it's shown: expressions and numbers, a system with its summary, a
 solution with its conditions, and how `#eval` shows each, so that the incremental 2.4 of series
@@ -22,14 +22,14 @@ To implement a checkpoint, give a new conversation this, with the checkpoint's f
 
 ## Checkpoints
 
-From the [spec](spec.md#checkpoints). 3 of 4 done.
+From the [spec](spec.md#checkpoints). 4 of 4 done.
 
 | # | Checkpoint | Document | Status | Commit |
 |---|---|---|---|---|
 | 001 | expressions and numbers | [001](checkpoints/001-expressions-and-numbers.md) | Done (2026-11-30) | `387adee` |
 | 002 | systems | [002](checkpoints/002-systems.md) | Done (2026-12-01) | `ee415b9` |
-| 003 | solutions | [003](checkpoints/003-solutions.md) | Done (2026-12-01) | the commit after `ee415b9` |
-| 004 | conditions | | Not written | |
+| 003 | solutions | [003](checkpoints/003-solutions.md) | Done (2026-12-01) | `1896c8a` |
+| 004 | conditions | [004](checkpoints/004-conditions.md) | Done (2026-12-02) | the commit after `1896c8a` |
 
 A commit can't name its own hash, so each checkpoint's commit cell is filled in by the next.
 
@@ -398,7 +398,183 @@ After 003, 001's and 002's differences still hold, and 003 adds:
 - **The no-roots reason is Lean's `solve`'s,** `found no roots for the unknowns [x, y]`, where
   equarium.py's is `sp.solve found no roots`.
 
+## 004 conditions
+
+A root's conditions as the spec's Q3 (b) has them, the one change to what `solve` computes:
+stated on the knowns and the wants, each `≠ 0` condition split into the parts that must each be
+nonzero, each part signed so that its first term, as printed, is positive, and duplicates dropped,
+keeping the first. N04's part (b) now reads `where t1 ≠ 0, a ≠ 0, -2*a*x0 + 2*a*x1 + v0^2 ≥ 0` on
+each root, one line, and the book's part (b) `where v0 - v1 ≠ 0, a ≠ 0`. The formulas and the
+numbers don't change, and neither does the display's code: `Root.lines` shows what the root
+holds.
+
+### What changed
+
+- `Equarium/Solve.lean`:
+  - `Equarium.Conditions` (new), public, so that the tests check it on small expressions:
+    - `parts`, the parts of a condition `c ≠ 0`: a quotient's numerator and denominator, a
+      negation's operand, and otherwise SymLean's `sideFactors` without the nonzero numbers
+      (`Canonical.nonzeroLiteral`). Structural, not `partial`.
+    - `signed c`, `-c` when `c.pp` starts with `-`, else `c`.
+    - `nonzero cs`, the `≠ 0` conditions as a root states them: each split into its `parts`,
+      each `signed`, and a part dropped when it prints as an earlier one does.
+  - `backSubstitute wants p`, which `solve` calls with `s.wants`: the conditions have only the
+    eliminated unknowns that aren't wanted replaced by their formulas, and go through
+    `Conditions.nonzero` where they went through SymLean's `cleanSide`. The `≥ 0` ones keep
+    `eraseDups`. The formulas are built as before.
+  - The module docstring says how the conditions are stated, split, signed and deduplicated.
+- `Equarium/Solution.lean`: docstrings only. The module's and `Root`'s say that the conditions
+  are stated on the knowns and the wants.
+- `EquariumExamples/Conditions.lean` (new): the checks below. It imports only `Equarium` and
+  writes 2.4's symbols and system out again, `base`, as N04 and Core each do.
+- `EquariumExamples.lean`: imports `EquariumExamples.Conditions`, after `EquariumExamples.Core`.
+- `EquariumExamples/UP15e/Ch02/Examples/N04.lean`: `#eval solB`'s text, one `where` line per
+  root, no longer wrapped.
+
+`Equarium/Printer.lean`, `Expr.lean`, `Isolate.lean` and `Display.lean` are unchanged, and so
+are Core, Isolate and `EquariumExamples/Display.lean`. SymLean is unchanged. The spec's "Modules"
+table would gain a row, `EquariumExamples/Conditions.lean`: the conditions' checks. The spec isn't
+edited.
+
+### Decisions made in the work
+
+**How a `≠ 0` condition is split** *(user)*. The spec puts each part through SymLean's
+`nonvanishingObligations`, which first factors a common factor out of every sum built with `+`,
+at every depth: in a scratch port it rewrote the condition in the `v1` case below inside its
+square root, `v0 - sqrt(a*(-2*x0 + 2*x1) + v0^2) ≠ 0`, under a formula that reads
+`sqrt(-2*a*x0 + 2*a*x1 + v0^2)`. And it splits `-2*x + 2*y` but not `2*x - 2*y`, the same
+condition up to its sign, since `tidy` builds the second with `-`. The user chose option (2) of
+the checkpoint's document (2026-12-02): `sideFactors` without the nonzero numbers, which is
+`nonvanishingObligations` without its common factor. A part prints as it reads in the formula it
+came from, which is what Q3 (b) was chosen for. Both pieces are SymLean's and proved
+(`eval_ne_zero_of_sideFactors`, `eval_ne_zero_of_nonzeroLiteral`); a scratch file proved
+`Conditions.parts` sufficient from them, in ten lines, which isn't in this checkpoint, since
+Equarium proves nothing yet. A sum's common factor isn't split out: `-2*x + 2*y ≠ 0` reads
+`2*x - 2*y ≠ 0`. No other example's text depends on the choice.
+
+**Where 2.4's new conditions are checked** *(user)*. The book's part (b) and the `v1` case are
+two more solves of 2.4, about 0.9 s and 1.3 s in the interpreter. At the end of
+`EquariumExamples/Display.lean` they would have put Core and Display, one after the other,
+above N04, the longest, and the full rebuild up by about 1.6 s. The user chose option (2)
+(2026-12-02): a module of their own, `EquariumExamples/Conditions.lean`, which builds beside Core
+and N04. The checks of what `solve` stores sit apart from those of how a value is shown, and the
+full rebuild stays where it was. What it costs: one more file, and 2.4's symbols and system
+written out a third time, about twenty lines. The document keeps the options not taken, with
+their measurements.
+
+The checkpoint's document was more exact than the spec in seven places, and the user approved it
+as written (2026-12-02):
+
+- **A negation is split too,** `-(x/y)` into `x` and `y`. `tidy` writes a negative quotient as a
+  negation of it, so without this its quotient wouldn't split. The spec names only the quotient.
+- **The parts are `sideFactors` without the nonzero numbers,** not `nonvanishingObligations`:
+  the first choice above.
+- **The sign is read off the text,** `E.pp` starting with `-`, which is the spec's "as printed".
+  The signed condition is `-c` as SymLean builds it, not normalized again, and the printer reads
+  it with every term's sign changed: `-(-v0 + v1)` prints as `v0 - v1`. SymPy's exception,
+  `3 - x`, isn't signed. `Printer.lean` gains nothing.
+- **Duplicates are found by their text:** a part is dropped when it prints as a kept one. The
+  same tree isn't enough: the book's part (b) gets `v0 - v1` both from `-(-v0 + v1)` and from
+  `isolate`. This takes the place of `cleanSide` for the `≠ 0` conditions, which kept the last
+  of equal ones; the `≥ 0` ones keep `eraseDups`, by tree.
+- **`Conditions.parts`, `signed` and `nonzero` are public,** in a namespace of their own in
+  `Solve.lean`, so that the tests check them on small expressions.
+- **One case the spec doesn't list,** `v1` at `x1 = 55`: the one where a quotient with a square
+  root splits, where a condition repeats one on a want, and where the first choice changes the
+  text.
+- **A condition on an unknown that isn't wanted can repeat one on a want,** in another form:
+  `v0 - sqrt(…) ≠ 0` and `v0 - v1 ≠ 0` in the `v1` case. Finding that would mean comparing
+  conditions by value, with each want's formula put back, which is what keeping the wants as
+  symbols set out not to do. Left, and shown by the test.
+
+And in the work itself:
+
+- **`Conditions.lean`'s three parts have headings,** as `Display.lean`'s sections do, and the
+  book's part (b) notes that its formula's shape is SymLean's, not SymPy's
+  `(2*a*x0 - v0**2 + v1**2)/(2*a)`, and that N04 keeps its own part (b).
+- **Nothing else.** Every text the document predicted was printed as it stands, on the first
+  build.
+
+### What was checked
+
+- `lake build`: 9180 jobs, no errors or warnings. `Conditions.lean` adds two.
+- `EquariumExamples/Conditions.lean`, on 2.4 with N04's names:
+  - the book's part (b), `x1` when `v1 = 25`, by `#guard_msgs (whitespace := exact)`:
+    `x1 = (a*x0 - v0^2/2 + v1^2/2)/a`, `x1 = 55.0`, `where v0 - v1 ≠ 0, a ≠ 0`, from
+    `(-v0 + v1)/a ≠ 0, v0 - v1 ≠ 0, a ≠ 0`;
+  - `v1` at `x1 = 55`, both roots whole: `where v0 - sqrt(-2*a*x0 + 2*a*x1 + v0^2) ≠ 0, a ≠ 0,
+    v0 - v1 ≠ 0,` and the discriminant, wrapped, on root 1, and `v0 + sqrt(…)` on root 2;
+  - seven `#guard`s on `Conditions.nonzero`'s texts: the book's part (b)'s conditions before the
+    split, `["v0 - v1", "a"]`; a negated quotient, `-(x/y)`; a product, a power and the numbers,
+    `2*x*y^2/3`; a negation; `3 - x`, not signed; `2*x - 2*y`, whose common factor isn't split
+    out; and `[2, 0]`, the nonzero number dropped and `0` kept.
+- N04's `#eval solB` shows `where t1 ≠ 0, a ≠ 0, -2*a*x0 + 2*a*x1 + v0^2 ≥ 0` on both roots, the
+  spec's text in "What 2.4 would show". `#eval solA` is unchanged, `SOL_A` with `where t1 ≠ 0`.
+  Core's `#eval solA1` and `#eval solA2` are unchanged, with `where m1.t ≠ 0`: the conditions
+  are recorded on `m1.t`, a known. `EquariumExamples/Display.lean` is unchanged: `x^2 = 4` still
+  shows `where 16 ≥ 0`. Every `#guard` in N04, Core, Isolate and Display passes unchanged, the
+  formulas by `sameAs`, the numbers and `keep`'s `2.5` among them.
+- A wrong expectation fails the build: a scratch copy of `Conditions.lean` with the book's part
+  (b)'s conditions before the split, `sqrt (` for `sqrt(` on root 2, `3 - x` signed as `-x + 3`
+  and nothing for `[2, 0]` failed all four checks, the two `#guard_msgs` each showing what was
+  printed.
+
+### Build times
+
+Measured on 2026-12-02 with copies of the repo at `1896c8a` and with this checkpoint, alternated
+in one session: four full rebuilds of `1896c8a` and three of 004, then three runs of each file,
+whose means are shown:
+
+| | Before | After |
+|---|---|---|
+| Full rebuild, `rm -rf .lake/build && lake build` | 32.3 to 32.9 s | 32.0 to 32.5 s |
+| N04, `lake env lean` | 10.1 s | 9.2 s |
+| Core | 6.4 s | 6.4 s |
+| Isolate | 3.9 s | 3.9 s |
+| Display | 4.6 s | 4.6 s |
+| Conditions | | 5.5 s (4.6 to 4.7 s in `lake build`) |
+
+The full rebuild is about 0.4 s shorter, as the checkpoint's document expected. In `lake build`,
+`Conditions.lean` builds beside Core and N04, and N04, still the longest, takes 8.5 s, where it
+took 9.3 s. N04 is 0.9 s faster: part (b)'s conditions keep `t1`, so `close` no longer puts
+`t1`'s formula into each of them and tidies it. Core, Isolate and Display are unchanged.
+`Conditions.lean` takes 5.5 s, where the document expected 5.4 s. A fifth full rebuild of 004,
+the first in its copy, took 35.3 s and isn't counted: Lake configured the package in it, which
+the copy of `1896c8a` had done in a build before the session, and each module took what it took
+in the other runs. The spec's budget was about 36 s.
+
+### Differences from equarium.py's display
+
+004 adds none: equarium.py shows no conditions, and 003 already lists them as a difference. After
+the whole series, the differences are:
+
+- **No units:** `43.0`, not `43.0*meter` (001).
+- **No colors:** plain text (001).
+- **Powers are `^`,** so a printed formula, apart from functions such as `sqrt(…)`, is Lean
+  (001).
+- **A number times a sum stays as written:** `(m0.vel.x + m1.vel.x)/2`, where SymPy distributes
+  it. Nothing else SymPy evaluates is done either: `x/x`, `(x^2)^3` (001).
+- **A lone factor with a negative exponent** is `1/x^2`, where SymPy prints `x**(-2)` (001).
+- **A known's number** shows as an integer, a decimal or a fraction, however it was typed: `9.8`
+  and `49/5` are the same `ℚ` (001).
+- **The order of non-symbol factors** follows their text: `cos(x)*sin(x)`, where SymPy has
+  `sin(x)*cos(x)` (001).
+- **A formula's shape** is SymLean's normal form's, where it differs from SymPy's `solve`: the
+  book's part (b) is `x1 = (a*x0 - v0^2/2 + v1^2/2)/a`, where SymPy has
+  `(2*a*x0 - v0**2 + v1**2)/(2*a)`, and a quadratic's roots are as `isolate` gives them,
+  `x = sqrt(16)/2` where SymPy gives `x = 2`, in a fixed order (001, 003).
+- **A system with an error shows the system, then the error,** where equarium.py stops at the
+  traceback (002).
+- **Without units, a system's knowns can take fewer lines** than equarium.py's (002).
+- **No origins,** and no history (002).
+- **The conditions,** one `where` line per root, stated on the knowns and the wants, which
+  equarium.py doesn't show (003, 004).
+- **No `time:` line,** which equarium.py shows after a solve of 1 s or more (003).
+- **No number line** when a known in the formula has no number, where equarium.py shows a partly
+  numeric expression (003).
+- **The no-roots reason is Lean's `solve`'s,** `found no roots for the unknowns [x, y]`, where
+  equarium.py's is `sp.solve found no roots` (003).
+
 ## Next
 
-Checkpoint 004, conditions, written from the spec after the user's review of 003, for a later
-conversation.
+The series is done. The [index](../README.md)'s next series is 003, speed.

@@ -67,13 +67,11 @@ def solB := motorcycle.known x1 55 |>.want [t1] |>.solve
 info: root 1:
   t1 = (-v0 + sqrt(-2*a*x0 + 2*a*x1 + v0^2))/a
   t1 = 2.5
-  where (-v0 + sqrt(-2*a*x0 + 2*a*x1 + v0^2))/a ≠ 0, a ≠ 0,
-        -2*a*x0 + 2*a*x1 + v0^2 ≥ 0
+  where t1 ≠ 0, a ≠ 0, -2*a*x0 + 2*a*x1 + v0^2 ≥ 0
 root 2:
   t1 = (-v0 - sqrt(-2*a*x0 + 2*a*x1 + v0^2))/a
   t1 = -10.0
-  where (-v0 - sqrt(-2*a*x0 + 2*a*x1 + v0^2))/a ≠ 0, a ≠ 0,
-        -2*a*x0 + 2*a*x1 + v0^2 ≥ 0
+  where t1 ≠ 0, a ≠ 0, -2*a*x0 + 2*a*x1 + v0^2 ≥ 0
 -/
 #guard_msgs (whitespace := exact) in
 #eval solB

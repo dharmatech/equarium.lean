@@ -5,8 +5,9 @@ import Equarium.System
 
 What `solve` finds for a system's wants. For each root, a formula for each want in terms of the
 knowns, its number when every known in it has one, and the conditions the root needs: the
-expressions that must be nonzero and those that must be nonnegative. Or the reason there are no
-roots, which is a result, not an error. Or the error that stopped solving.
+expressions that must be nonzero and those that must be nonnegative, stated on the knowns and the
+wants. Or the reason there are no roots, which is a result, not an error. Or the error that
+stopped solving.
 
 `solve`, in `Equarium/Solve.lean`, makes one, and `Equarium/Display.lean` shows it; both import
 this module.
@@ -15,7 +16,7 @@ this module.
 namespace Equarium
 
 /-- One root: a formula for each want in terms of the knowns, its number when every known in it
-has one, and the conditions it needs. -/
+has one, and the conditions it needs, stated on the knowns and the wants. -/
 structure Root where
   formulas : List (String × E)
   numbers : List (String × Float)

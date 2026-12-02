@@ -1,5 +1,6 @@
 import EquariumExamples.Isolate
 import EquariumExamples.Core
+import EquariumExamples.Conditions
 import EquariumExamples.UP15e.Ch02.Examples.N04
 import EquariumExamples.Display
 
