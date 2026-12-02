@@ -1,6 +1,6 @@
 # 003 speed
 
-**Status:** Done (2026-12-02), in the commit after `4b4abf1`.
+**Status:** Done (2026-12-02), in `f0eb22e`.
 
 The examples now run Equarium's and SymLean's code natively, from one shared library that Lake
 builds of every module Equarium loads, where Lean's interpreter ran it before. Equarium also

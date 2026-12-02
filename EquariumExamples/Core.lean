@@ -5,8 +5,8 @@ import Equarium
 
 equarium.py's `tests/test_system.py`, on Example 2.4 with its equations written out, as its
 `tests/example_2_4.py` has them. Then 2.4 as `main_incremental_watch.py` builds it, whose analysis
-is checked against what equarium.py shows for it. The `#guard`s run when `lake build` does, and
-each `#guard_msgs` checks what the `#eval` under it shows.
+is checked against what equarium.py shows for it, and its book's answers. The `#guard`s run when
+`lake build` does, and each `#guard_msgs` checks what the `#eval` under it shows.
 -/
 
 namespace EquariumExamples.Core
@@ -47,9 +47,6 @@ def labels (s : System) : List String := s.equations.map (·.label)
 
 /-- The kind of the system's error, if it has one. -/
 def kindOf (s : System) : Option Error.Kind := s.error.map (·.kind)
-
-/-- Whether a number is within `1e-9` of the book's. -/
-def near (x y : Float) : Bool := (x - y).abs < 1e-9
 
 /-! ## Labels -/
 
@@ -226,7 +223,6 @@ where m1.t ≠ 0
 
 -- m1.pos.x = m0.pos.x + m0.vel.x*m1.t + m01.a.x*m1.t**2/2, 43.0
 #guard (solA1.formula m1.pos.x).any (·.sameAs (m0.pos.x + m0.vel.x * m1.t + m01.a.x * m1.t ^ 2 / 2))
-#guard near (solA1.number m1.pos.x) 43   -- m
 
 def partA2 := partA.want [m1.vel.x]
 
@@ -247,7 +243,23 @@ where m1.t ≠ 0
 
 -- m1.vel.x = m0.vel.x + m01.a.x*m1.t, 23.0
 #guard (solA2.formula m1.vel.x).any (·.sameAs (m0.vel.x + m01.a.x * m1.t))
-#guard near (solA2.number m1.vel.x) 23   -- m/s
+
+/-! ### The book's answers
+
+As `main_incremental_watch.py`'s `BOOK` has them, without units: equarium.py shows
+`✓ m1.pos.x: book 43 meter, found 43.0*meter`. -/
+
+def book : List Answer := [
+  .number solA1 m1.pos.x ["43"],   -- m
+  .number solA2 m1.vel.x ["23"]    -- m/s
+]
+
+/--
+info: ✓ m1.pos.x: book 43, found 43.0
+✓ m1.vel.x: book 23, found 23.0
+-/
+#guard_msgs (info, whitespace := exact) in
+#eval check book
 
 end Incremental
 

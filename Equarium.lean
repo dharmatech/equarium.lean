@@ -7,6 +7,7 @@ import Equarium.Analysis
 import Equarium.Solution
 import Equarium.Solve
 import Equarium.Display
+import Equarium.Answers
 
 /-!
 # Equarium on SymLean

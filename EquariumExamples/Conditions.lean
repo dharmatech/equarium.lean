@@ -45,7 +45,7 @@ def base : System :=
 `t1` is eliminated without being wanted, so its condition is its formula, `(-v0 + v1)/a ≠ 0`,
 which splits into `v0 - v1 ≠ 0` and `a ≠ 0`, both of which the elimination had recorded already.
 The formula's shape is SymLean's normal form's, not SymPy's `(2*a*x0 - v0**2 + v1**2)/(2*a)`.
-N04 keeps its own part (b), `t1` when `x1 = 55`: the book's question is series 004's. -/
+N04's part (b) asks this too, since series 004, and checks the book's answer, 55 m. -/
 
 /--
 info: x1 = (a*x0 - v0^2/2 + v1^2/2)/a

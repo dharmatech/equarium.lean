@@ -4,8 +4,8 @@ import Lake
 # equarium.lean build configuration
 
 Equarium on SymLean: the library `Equarium`, and the examples `EquariumExamples`, whose `#guard`s
-check the book's answers, so `lake build` checks them. The examples run Equarium's and SymLean's
-code natively, from `equariumNative`, not in Lean's interpreter.
+and book lists check their answers, so `lake build` checks them. The examples run Equarium's and
+SymLean's code natively, from `equariumNative`, not in Lean's interpreter.
 -/
 
 open Lake DSL

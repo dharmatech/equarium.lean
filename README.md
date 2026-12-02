@@ -44,10 +44,10 @@ def motorcycle : System :=
 prints each want's formula, in terms of the knowns, then its number, and the conditions:
 
 ```
-x1 = 1/2*a*t1^2 + t1*v0 + x0
-x1 = 43.000000
+x1 = a*t1^2/2 + t1*v0 + x0
+x1 = 43.0
 v1 = a*t1 + v0
-v1 = 23.000000
+v1 = 23.0
 where t1 ≠ 0
 ```
 
@@ -56,12 +56,45 @@ t1 > 0:
 
 ```lean
 def sol := motorcycle.known x1 55 |>.want [t1] |>.solve       -- t1 = 2.5 and -10
-#eval (sol.keep (·.number t1 > 0)).number t1                  -- 2.5
+#eval sol.keep (·.number t1 > 0)
 ```
 
+prints the root kept, with the conditions of the quadratic formula:
+
+```
+t1 = (-v0 + sqrt(-2*a*x0 + 2*a*x1 + v0^2))/a
+t1 = 2.5
+where t1 ≠ 0, a ≠ 0, -2*a*x0 + 2*a*x1 + v0^2 ≥ 0
+```
+
+### The book's answers
+
+A problem lists the book's answers, and `check` shows one line per answer. A ✗ is an error, so
+it fails `lake build`:
+
+```lean
+def solA := motorcycle.known t1 2 |>.want [x1, v1] |>.solve
+def solB := motorcycle.known v1 25 |>.want [x1] |>.solve   -- where is it at 25 m/s?
+
+def book : List Answer := [
+  .number solA x1 ["43"],   -- m
+  .number solA v1 ["23"],   -- m/s
+  .number solB x1 ["55"]    -- m
+]
+
+#eval check book
+-- ✓ x1: book 43, found 43.0
+-- ✓ v1: book 23, found 23.0
+-- ✓ x1: book 55, found 55.0
+```
+
+A number matches within half a unit in the book's last digit, and a formula,
+`.formula solA x1 (x0 + v0 * t1 + a * t1 ^ 2 / 2)`, when it has the same normal form as the
+solver's.
+
 The full example is in
-[EquariumExamples/UP15e/Ch02/Examples/N04.lean](EquariumExamples/UP15e/Ch02/Examples/N04.lean).
-Its `#guard`s check the book's answers.
+[EquariumExamples/UP15e/Ch02/Examples/N04.lean](EquariumExamples/UP15e/Ch02/Examples/N04.lean),
+and the checks of `Answer` in [EquariumExamples/Answers.lean](EquariumExamples/Answers.lean).
 
 ### Several equations, and the analysis
 
@@ -102,8 +135,9 @@ equarium.py's `main_incremental_watch.py` builds it, are in
 ## How it works
 
 - `Equarium/Expr.lean`: expressions are SymLean's `CAS.Verified.Expr` with symbols named by
-  strings. SymLean supplies the arithmetic, substitution, the rational normal form and the
-  rendering.
+  strings. SymLean supplies the arithmetic, substitution and the rational normal form.
+- `Equarium/Printer.lean`: the text of an expression and of a number, as SymPy prints them,
+  with `^` for powers: `a*t1^2/2 + t1*v0 + x0`, `43.0`.
 - `Equarium/Isolate.lean`: `isolate` solves one equation for one symbol, the others as
   parameters, of degree 1 or 2. It compiles `lhs - rhs` to one fraction over its atoms with
   SymLean's `Canonical.compile`, which records the denominators that must be nonzero, and reads
@@ -114,10 +148,15 @@ equarium.py's `main_incremental_watch.py` builds it, are in
 - `Equarium/System.lean`: `System`, its equations, knowns and wants, built one call at a time,
   and `eliminateZeros`.
 - `Equarium/Analysis.lean`: `analyze`.
+- `Equarium/Solution.lean`: `Root` and `Solution`, what `solve` finds.
 - `Equarium/Solve.lean`: `solve`, Equarium's elimination: isolate an unknown, substitute it
   everywhere, repeat, branching on a quadratic, then substitute back.
+- `Equarium/Display.lean`: what `#eval` shows of a system and a solution, as equarium.py shows
+  them.
+- `Equarium/Answers.lean`: `Answer`, the book's answers for a solution, and `check`, which
+  shows whether they match.
 
-Not here yet: Equarium's step history and display, `eliminate` and `isolate` as steps,
+Not here yet: Equarium's step history, `eliminate` and `isolate` as steps,
 strategies, units, the physics layer, and the proofs.
 
 ## Docs

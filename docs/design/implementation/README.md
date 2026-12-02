@@ -37,8 +37,8 @@ where Lean allows, and says so where it differs.
 | 000 | [project setup](000-project-setup/README.md) | README | | Done (2026-11-30), `47cdabd` |
 | 001 | [core](001-core/README.md) | README | 000 | Done (2026-11-30), `f028c3d` |
 | 002 | [display](002-display/README.md) | charter, spec, checkpoints | 001 | Done (2026-12-02), `4b4abf1` |
-| 003 | [speed](003-speed/README.md) | README | | Done (2026-12-02) |
-| 004 | book answers | README | 002 | Planned |
+| 003 | [speed](003-speed/README.md) | README | | Done (2026-12-02), `f0eb22e` |
+| 004 | [book answers](004-book-answers/README.md) | README | 002 | Done (2026-12-02) |
 | 005 | physics, 1-D | charter, spec, checkpoints | 001, 002 | Planned |
 | 006 | worksheet steps | charter, spec, checkpoints | 002, 003 | Planned |
 | 007 | transcript mode | charter, spec, checkpoints | 006 | Planned |
@@ -78,7 +78,11 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
   [003's README](003-speed/README.md).)*
 - **004 book answers:** equarium.py's `Answer` and `Formula` (`examples/answers.py`): a list of
   the book's answers for a problem that shows `✓ m1.pos.x: book 43 meter, found 43.0*meter`, and
-  fails the build on a ✗, replacing the bare `#guard`s.
+  fails the build on a ✗, replacing the bare `#guard`s. *(2026-12-02, done: `Answer`, with
+  `.number` and `.formula`, in `Equarium/Answers.lean`, and `#eval check book`, which shows one
+  line per answer and logs an error on a ✗. N04 and Core list their book's answers, and N04's
+  part (b) is now the book's, where it is at 25 m/s. See
+  [004's README](004-book-answers/README.md).)*
 - **005 physics, 1-D:** equarium.py's physics layer for one axis, `X`: `Particle("m", 2, X)`,
   its states `m0` and `m1`, the edge `m01`, `m.kinematics()` and `m01.constant_acceleration()`,
   symbols named by their access path (`m0.pos.x`, `m01.v_av.x`), and their displays
