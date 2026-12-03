@@ -1,6 +1,6 @@
 # 004 book answers
 
-**Status:** Done (2026-12-02), in the commit after `f0eb22e`.
+**Status:** Done (2026-12-02), in `00167a2`.
 
 A problem now lists the book's answers, and `#eval check book` shows one line per answer,
 `✓ x1: book 43, found 43.0`, as equarium.py's `examples/answers.py` shows them, without units.

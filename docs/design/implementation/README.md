@@ -38,9 +38,9 @@ where Lean allows, and says so where it differs.
 | 001 | [core](001-core/README.md) | README | 000 | Done (2026-11-30), `f028c3d` |
 | 002 | [display](002-display/README.md) | charter, spec, checkpoints | 001 | Done (2026-12-02), `4b4abf1` |
 | 003 | [speed](003-speed/README.md) | README | | Done (2026-12-02), `f0eb22e` |
-| 004 | [book answers](004-book-answers/README.md) | README | 002 | Done (2026-12-02) |
+| 004 | [book answers](004-book-answers/README.md) | README | 002 | Done (2026-12-02), `00167a2` |
 | 005 | physics, 1-D | charter, spec, checkpoints | 001, 002 | Planned |
-| 006 | worksheet steps | charter, spec, checkpoints | 002, 003 | Planned |
+| 006 | [worksheet steps](006-worksheet-steps/spec.md) | charter, spec, checkpoints | 002, 003 | Spec written (2026-12-02), for review |
 | 007 | transcript mode | charter, spec, checkpoints | 006 | Planned |
 | 008 | incremental 2.4 | README | 001 to 007 | Planned |
 
@@ -94,7 +94,13 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
   `motorcycle = motorcycle.known(...)` needs a form of its own: a block whose steps can rebind a
   name, each step's value logged at its own line, for the infoview, and marked against the
   name's previous value (`* ` new or different, `- ` gone, as `docs/transcripts/step-effects.md`
-  describes). The marks come from Lean, so the infoview shows them too.
+  describes). The marks come from Lean, so the infoview shows them too. *(2026-12-02: the
+  [charter](006-worksheet-steps/charter.md) and the [spec](006-worksheet-steps/spec.md) are
+  written, before 005, and the user took the charter's eight recommendations. Probes on Lean 4.36
+  found that one command, `#worksheet`, over Lean's own `do` sequence can do all of it: each
+  step's value is logged at its step, 004's `check book` runs as a step, and a simple line diff
+  gives equarium.py's marks on 2.4. The worksheet code is a library of its own, `Worksheet`, which
+  knows nothing of Equarium. Two checkpoints: the block, then the marks.)*
 - **007 transcript mode:** each step's results written into the file as comments under it, once
   or on every save, and a check that fails when they're stale, as equarium.py's worksheet test
   does. Lean reports each message with its position (`lake env lean --json`, checked
