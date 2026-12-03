@@ -40,7 +40,7 @@ where Lean allows, and says so where it differs.
 | 003 | [speed](003-speed/README.md) | README | | Done (2026-12-02), `f0eb22e` |
 | 004 | [book answers](004-book-answers/README.md) | README | 002 | Done (2026-12-02), `00167a2` |
 | 005 | physics, 1-D | charter, spec, checkpoints | 001, 002 | Planned |
-| 006 | [worksheet steps](006-worksheet-steps/spec.md) | charter, spec, checkpoints | 002, 003 | Spec written (2026-12-02), for review |
+| 006 | [worksheet steps](006-worksheet-steps/spec.md) | charter, spec, checkpoints | 002, 003 | Spec written; [checkpoint 001](006-worksheet-steps/checkpoints/001-the-block.md) approved, not started (2026-12-02) |
 | 007 | transcript mode | charter, spec, checkpoints | 006 | Planned |
 | 008 | incremental 2.4 | README | 001 to 007 | Planned |
 
