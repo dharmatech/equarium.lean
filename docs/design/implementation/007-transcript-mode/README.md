@@ -30,7 +30,7 @@ From the [spec](spec.md#checkpoints). 1 of 2 done.
 | # | Checkpoint | Document | Status | Commit |
 |---|---|---|---|---|
 | 001 | the results in the file | [001](checkpoints/001-the-results-in-the-file.md) | Done (2026-12-02) | the commit after `2ff4a26` |
-| 002 | on every save | | To come | |
+| 002 | on every save | [002](checkpoints/002-on-every-save.md) | Approved, not started | |
 
 A commit can't name its own hash, so each checkpoint's commit cell is filled in by the next.
 
@@ -277,6 +277,6 @@ Where 001 differs from the spec, the list of decisions above says so; the spec i
 ## Next
 
 Checkpoint 002, on every save: the code action over the whole file, and the setting that runs it
-on each save, checked by the user in VS Code; the command-line writer only if VS Code doesn't run
-it. Its document is written from the [spec](spec.md#002-on-every-save) once 001 has been
-reviewed.
+on each save, as the [spec](spec.md#002-on-every-save) says. The user checked on a prototype that
+VS Code runs it on each save, so the command-line writer isn't needed. Its
+[document](checkpoints/002-on-every-save.md) is approved, and the work hasn't started.
