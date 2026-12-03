@@ -148,6 +148,14 @@ The `-->` lines are comments, so the block is the same program with them or with
   cursor in the block, from `#worksheet` to its last step, writes what each step shows now under
   it: `--> 15` and `--> x is 16` in the stale block above. A block without results becomes a
   transcript by it.
+- **On every save,** the file's code action, "Write every worksheet's results", writes every
+  transcript's results, with this setting in VS Code's `settings.json`:
 
-Writing every transcript's results on each save is to come (series 007, checkpoint 002).
+  ```json
+  "[lean4]": { "editor.codeActionsOnSave": { "quickfix.worksheet": "explicit" } }
+  ```
+
+  A save with Ctrl+S then waits for Lean to check the file, writes the results into the editor's
+  buffer, and saves them. Only transcripts are written: a block without results stays as it is
+  until its own code action writes it, and a block inside `#guard_msgs` is left to its test.
 -/

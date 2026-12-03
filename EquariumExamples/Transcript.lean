@@ -7,6 +7,8 @@ After equarium.py's `tests/test_transcript.py`: how a message's text is written,
 a line's results, and the edits that write a block's results into its file, each in a table, the
 edits after its `test_in_place_*` cases; then blocks with results written in them, each of which
 checks itself, as `test_a_worksheet_has_its_current_results_in_it` checks every worksheet.
+Last, the file's code action: which requests it answers, by the kind they name, and which blocks
+it writes.
 -/
 
 namespace EquariumExamples.Transcript
@@ -278,5 +280,83 @@ error: Aborting the worksheet, since it depends on the 'sorry' axiom, which can 
   --> 1
   let y : Nat := sorry
   --> 5
+
+/-! ## The file's code action
+
+Which requests it answers, by the kind they name, and which blocks it writes, by `transcripts`: a
+transcript's, but not a block's without results, nor one's inside `#guard_msgs`. -/
+
+/-- Each case: a kind a request names, and whether it contains `quickfix.worksheet`, so that the
+file's action answers. -/
+def kindCases : List (String × Bool) := [
+  ("quickfix.worksheet", true),
+  ("quickfix", true),
+  ("quickfix.work", false),
+  ("quickfix.worksheet.more", false),
+  ("refactor", false),
+  ("source", false)]
+
+/-- info: [] -/
+#guard_msgs in
+#eval kindCases.filter fun (kind, want) => kindContains kind "quickfix.worksheet" != want
+
+open Elab Command in
+/-- Elaborates the command, then logs the number of edits of each transcript that `transcripts`
+finds in what the command left in the info tree, as the file's code action reads each command's. -/
+elab "#transcripts " "in" ppLine cmd:command : command => do
+  elabCommand cmd
+  logInfo m!"{(← getInfoTrees).toArray.flatMap transcripts |>.map (·.edits.size) |>.toList}"
+
+/-! A stale transcript: its edit. -/
+
+/--
+error: The results written under this step are stale. The code action "Write the worksheet's results" writes what it shows now.
+---
+info: [1]
+-/
+#guard_msgs in
+#transcripts in
+#worksheet
+  let mut x := 5
+  --> 5
+  x := x * 2
+  --> 11
+
+/-! A current transcript: no edits. -/
+
+/-- info: [0] -/
+#guard_msgs in
+#transcripts in
+#worksheet
+  let x := 5
+  --> 5
+
+/-! A block without results: not a transcript, so none, though its edits would write it. -/
+
+/--
+info: 5
+---
+info: 10
+---
+info: []
+-/
+#guard_msgs in
+#transcripts in
+#worksheet
+  let mut x := 5
+  x := x * 2
+
+/-! A stale transcript inside `#guard_msgs`: none, since the test pins it. -/
+
+/-- info: [] -/
+#guard_msgs in
+#transcripts in
+/--
+error: The results written under this step are stale. The code action "Write the worksheet's results" writes what it shows now.
+-/
+#guard_msgs in
+#worksheet
+  let x := 5
+  --> 6
 
 end EquariumExamples.Transcript

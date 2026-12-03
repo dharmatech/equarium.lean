@@ -1,7 +1,7 @@
 # 007 transcript mode
 
-**Status:** 1 of 2 checkpoints done (2026-12-02). The charter and the spec were agreed on
-2026-12-02.
+**Status:** 2 of 2 checkpoints done (2026-12-03): the series is done. The charter and the spec
+were agreed on 2026-12-02.
 
 A worksheet's results in the file: each step's results written as `-->` comment lines under the
 step, so the file reads as a worksheet without running anything, as equarium.py's transcript mode
@@ -25,12 +25,12 @@ To implement a checkpoint, give a new conversation this, with the checkpoint's f
 
 ## Checkpoints
 
-From the [spec](spec.md#checkpoints). 1 of 2 done.
+From the [spec](spec.md#checkpoints). 2 of 2 done.
 
 | # | Checkpoint | Document | Status | Commit |
 |---|---|---|---|---|
-| 001 | the results in the file | [001](checkpoints/001-the-results-in-the-file.md) | Done (2026-12-02) | the commit after `2ff4a26` |
-| 002 | on every save | [002](checkpoints/002-on-every-save.md) | Approved, not started | |
+| 001 | the results in the file | [001](checkpoints/001-the-results-in-the-file.md) | Done (2026-12-02) | `e38d20f` |
+| 002 | on every save | [002](checkpoints/002-on-every-save.md) | Done (2026-12-03) | the commit after `e25a749` |
 
 A commit can't name its own hash, so each checkpoint's commit cell is filled in by the next.
 
@@ -274,9 +274,229 @@ After 001:
 
 Where 001 differs from the spec, the list of decisions above says so; the spec isn't edited.
 
+## 002 on every save
+
+Every transcript in a file written on each save. The file's code action, "Write every
+worksheet's results", of kind `quickfix.worksheet`, has the edits of every transcript in the
+file, and VS Code runs it on Ctrl+S with this setting for Lean files in the user's
+`settings.json`:
+
+```json
+"[lean4]": { "editor.codeActionsOnSave": { "quickfix.worksheet": "explicit" } }
+```
+
+The results are written into the editor's buffer before the save, so the file saved has them,
+and the stale errors are gone. Only transcripts are written: a block without results stays as it
+is until its own action writes it, and a block inside `#guard_msgs` is left to its test. The
+spec's fallback, a writer on the command line, isn't built, since VS Code runs the action on save.
+
+### What changed
+
+- `Worksheet/Transcript.lean`: the section "The code actions": `documentEdit`, edits as one edit
+  of the document, taken out of `writeBlock`, which gives it its edits and is otherwise as it
+  was; `kindContains`, whether one code action kind contains another; `transcripts`, the
+  `Results` of every transcript in an info tree but those under `#guard_msgs`; and `writeFile`,
+  the file's code action, a `@[code_action_provider]`. The module docstring says what the file's
+  action writes, its kind, and the setting. Its imports are as they were.
+- `Worksheet.lean`: the guide's "Transcripts" ends with "On every save", with the setting, in
+  place of the line that said it was to come.
+- `EquariumExamples/Transcript.lean`: a last section, "The file's code action": `kindContains`'s
+  cases, and `transcripts` on four blocks, through a command of its own, `#transcripts in`. Its
+  module docstring says so.
+- `README.md`, "Worksheets": a last paragraph on every save, with the setting; "How it works"
+  adds the file's code action to `Worksheet/Transcript.lean`.
+- `docs/design/implementation/README.md`: 007's row and its entry's note.
+- `checkpoints/002-on-every-save.md`: its status line.
+
+`Worksheet/Command.lean`, `Worksheet/Show.lean`, `Worksheet/Marks.lean`, `Equarium` and
+`lakefile.lean` are unchanged, and no `.vscode/settings.json` was added: the setting is the
+user's. No file in `~/src/SymLean` changed.
+
+### Decisions made in the work
+
+The checkpoint's document was more exact than the spec in eleven places, and the user approved
+it as written (2026-12-02):
+
+1. **The names:** `documentEdit`, `kindContains`, `transcripts` and `writeFile`, in `Transcript`.
+2. **A block inside `#guard_msgs` isn't written by the file's action,** where the spec has every
+   transcript written. Its messages are pinned by a test, stale errors among them, and a save
+   that wrote its results would break the test: as the spec has it, a save of
+   `EquariumExamples/Transcript.lean` would write five edits into its tests, which the prototype
+   found. The block's own action is still offered there, as 001's 14th decision has it, to write
+   one by hand.
+3. **A kind that contains `quickfix.worksheet`** is the kind itself or one it's under, after a
+   `.`: `quickfix.worksheet` or `quickfix`, by `kindContains`, VS Code's rule. A request without
+   `only`, as the light bulb's and Ctrl+.'s are, gets none, so the light bulb doesn't list the
+   file's action beside the block's.
+4. **Every command that has been elaborated is read,** `getFinishedPrefix`. Lean's server answers
+   a request once the command at its range's end has been elaborated, so a request over the
+   whole file, as a save's, reads every command.
+5. **Both actions on a stale transcript at the file's end.** When the file's last command is a
+   stale transcript, Lean's server answers a save with the block's action too, since it doesn't
+   filter by kind. VS Code keeps only the actions under the setting's kind, so it applies the
+   file's alone, and the edits once.
+6. **`documentEdit` is taken out of `writeBlock`,** so both actions turn edits into the editor's
+   the same way.
+7. **The file's action isn't marked preferred,** where the block's is: it isn't offered at the
+   light bulb. Its edit is given with the action, as the block's is.
+8. **The cost.** The provider is in a file's environment only when the file imports `Worksheet`,
+   so a save of any other Lean file asks nothing of it. In the prototype it took 4.4 to 5.9 ms on
+   2.4's file with the edit, 62 commands and ten edits, and 2.5 to 3.9 ms on
+   `EquariumExamples/Transcript.lean`, 36 commands and none, after the wait for Lean to check the
+   file, which a save after an edit has anyway.
+9. **The setting is the user's, and names `quickfix.worksheet`.** No `.vscode/settings.json` in
+   the repo; the guide and the README give the setting. Not `quickfix`, which also reaches the
+   file's action, but would apply every other quick fix on a save too: the block's action beside
+   the file's, and Lean's own, such as `#guard_msgs`'s "Update #guard_msgs with generated
+   message" and "Try this". `explicit` runs it on Ctrl+S and File → Save, not on VS Code's
+   automatic saves.
+10. **The fallback isn't built,** since VS Code runs the action on save: no `lake exe worksheet`,
+    no option `worksheet.edits`, and `lakefile.lean` is unchanged.
+11. **The tests beyond the spec's list:** `kindContains`'s cases and `transcripts` on four blocks,
+    in `EquariumExamples/Transcript.lean`, checked by `lake build`; through the runner, the
+    cursor's requests, a transcript last in the file, a file that doesn't import `Worksheet`, the
+    test file, and 2.4's file there and back.
+
+And in the work itself, for the user's review:
+
+- **The page's code, tests and texts held.** `Worksheet/Transcript.lean` as built is the
+  prototype's byte for byte, and `EquariumExamples/Transcript.lean` is the prototype's
+  `TranscriptTests.lean`. Every runner check gave the page's actions and edits, in the repo's own
+  environment.
+- **001's written copy of 2.4 ends with its own request.** The page says the ten edits give 001's
+  written copy, `Edit6.written.lean`; that copy ends with the `--^` line that 001's runner check
+  appended to it, so the file written here is that copy without its last line, byte for byte.
+- **The test file through the runner is the file as it is now,** with the new section, where the
+  prototype's was the file before it: none, since the new section's blocks are inside
+  `#guard_msgs` too.
+- **The after times are up to 12 % over the before column, the files that didn't change too,**
+  since the machine's load rose between the passes, from 0.6 to between 1.5 and 3: other
+  programs, not this work. So the two changed files were timed again against their versions at
+  `e25a749`, alternating, under one load (below): each takes about as much longer as the page
+  said.
+- **`Worksheet.Command`, which didn't change, built in 2.0 s in the full rebuilds before and 2.0
+  to 3.2 s after.** Elaborated alternately against `Worksheet.Transcript` at `e25a749` and as it
+  is now, in two scratch copies of the library, it took 3.07 s at best with each, and built in
+  2.8 s with each, once 2.0 s with the new: its time jumps between about 2.0 and 3 s from one
+  build to the next, whichever `Transcript` it imports.
+
+### What was checked
+
+- `lake build`: 7843 jobs, as before, with no errors or warnings: no module is new.
+- `EquariumExamples/Transcript.lean`'s new section: `kindContains` on six kinds,
+  `quickfix.worksheet` and `quickfix` containing `quickfix.worksheet`, and `quickfix.work`,
+  `quickfix.worksheet.more`, `refactor` and `source` not; `transcripts`, through
+  `#transcripts in`, on a stale transcript, `[1]`, with its stale error; a current one, `[0]`; a
+  block without results, `[]`, with its values loud; and a stale transcript inside `#guard_msgs`,
+  `[]`. The file passes, printing nothing, in `lake build`, with `lake lean`, with
+  `lake env lean --load-dynlib=.lake/build/lib/libEquariumNative.so`, and in the interpreter, with
+  `lake env lean`. 001's checks in it pass as they are.
+- **The code actions, through Lean's server test runner,** by hand: scratch files outside the repo,
+  each request a `--^ textDocument/codeAction` line with its range and its `context`, run from the
+  scratch folder with the package's environment by
+  `lake -d ~/journal/2026-11-06-equations/equarium.lean env lean --run run.lean $PWD/FILE.lean`,
+  `run.lean` calling `Lean.Server.Test.Runner.main`, with the prototype's `make_requests.py`,
+  `summarize.py` and `lsp_apply.py`:
+  - **a file with every kind of block,** a stale transcript, a block without results, a stale
+    transcript inside `#guard_msgs`, a current transcript, and a `def` last: over the whole file,
+    with `only` `quickfix.worksheet`, one action, "Write every worksheet's results", kind
+    `quickfix.worksheet`, not preferred, with one edit, `--> 10` for `--> 11`; with `only`
+    `quickfix`, the same; without `only`, or with `refactor` or `source`, none. With the cursor on
+    `x := x * 2`, without `only`, only the block's action, "Write the worksheet's results", with
+    the same edit; there, with `only` `quickfix.worksheet`, the block's and the file's. The file
+    written by the file's action: over the whole file, none;
+  - **a stale transcript as the file's last command,** after a block without results: over the
+    whole file, with `only` `quickfix.worksheet`, the block's action, kind `quickfix`, and the
+    file's, each with the one edit;
+  - **a file that doesn't import `Worksheet`:** none;
+  - **`EquariumExamples/Transcript.lean` as it is:** none;
+  - **2.4,** in the repo's environment: `EquariumExamples/Worksheet.lean` as it is, none. A scratch
+    copy with `known m0.pos.x 6` for 5: the file's action, ten edits, the same as the block's ten
+    with the cursor on that step. Applied, each `knowns:` line says `m0.pos.x = 6`, `sol_a1` gives
+    `44.0`, the book's line is wrapped, and `check book`'s results are
+    `--> error: ✗ m1.pos.x: printed 43, found 44.0: 43 allows ±0.5` and
+    `--> ✓ m1.vel.x: book 23, found 23.0`: 001's written copy. With 5 again in that copy, its ten
+    edits, again the block's ten, give `EquariumExamples/Worksheet.lean` exactly;
+  - **the prototype's `Save.lean`,** the user's check in VS Code, with the guide's worksheet with
+    `x := x * 3` last: the file's three edits, `--> 10`, `--> 15` and `--> x is 16`, and the last
+    block's own action with its two. Written by the file's action, it's the file VS Code saved,
+    byte for byte, and passes.
+- **In VS Code, by the user,** on 2026-12-03, with the setting in the user `settings.json` and the
+  repo opened as a folder: in `EquariumExamples/Worksheet.lean`, `known m0.pos.x 5` changed to 6
+  and saved with Ctrl+S. The ten stale steps' results were written, `m0.pos.x = 6` in each
+  `knowns:` line, and under `check book` the ✗, which is still an error, the file's only one; the
+  stale errors were gone. The file on disk was the runner's written copy, byte for byte. Then 6
+  back to 5 and Ctrl+S: the results were written back, and `git diff` showed nothing for the
+  file.
+
+### Build times
+
+Measured on 2026-12-02, before and after, on the same machine in one session, each file with
+`lake env lean --load-dynlib=.lake/build/lib/libEquariumNative.so`, as `lake build` runs it, the
+best of three, to a hundredth of a second. The files were measured after twice, each pass after
+two full rebuilds, and the full rebuild a third time last:
+
+| | Before | After |
+|---|---|---|
+| Full rebuild, `rm -rf .lake/build && lake build` | 21.19, 22.12 s | 22.38, 25.09 s; 24.15, 23.46 s; 21.87, 22.03 s |
+| A `lake build` with nothing to do | 4.28 s | 4.52, 4.65 s |
+| N04 | 2.68 s | 2.77, 2.92 s |
+| Core | 2.92 s | 3.11, 3.09 s |
+| Conditions | 2.53 s | 2.83, 2.81 s |
+| Isolate | 2.53 s | 2.83, 2.66 s |
+| Display | 3.47 s | 3.89, 3.72 s |
+| Answers | 3.27 s | 3.65, 3.50 s |
+| Worksheet | 3.47 s | 3.65, 3.60 s |
+| Transcript | 2.06 s | 2.27, 2.29 s |
+
+The before column is within 5 % of the page's starting point, measured earlier the same day, the
+full rebuild within 0.3 s of 001's after. The machine's load was 0.6 for the before column, and
+between 1.5 and 3 for the after: the files that didn't change took 4 to 12 % longer after, and
+`EquariumExamples/Transcript.lean` 10 to 11 %. The last pair of full rebuilds, 21.87 and 22.03 s,
+is within the before column's. In each full rebuild `Worksheet.Transcript` built in 0.87 to
+0.88 s before and 0.97 to 1.1 s after, and `EquariumExamples.Transcript` in 1.0 s before and 1.2
+to 1.8 s after.
+
+So the changed files were timed against their versions at `e25a749`, under one load, alternating,
+five times each, with `lake env lean`, the old in a scratch copy:
+
+| | At `e25a749` | Now |
+|---|---|---|
+| `Worksheet/Transcript.lean`, elaborated | 2.17 to 2.27 s | 2.21 to 2.27 s |
+| `EquariumExamples/Transcript.lean`, natively | 2.09 to 2.25 s | 2.29 to 2.38 s |
+| Isolate, as a control, between them | | 2.66 to 2.91 s |
+
+`Transcript` takes about 0.04 s longer, where the page said 0.05 s, and the test file 0.13 s
+longer at the median, 2.20 s against 2.33 s, where the page said about 0.15 s. Under this load the
+test file takes about 2.3 s, where the page said about 2.1 s.
+
+### Differences from equarium.py
+
+After 007:
+
+- **Results only in a worksheet's blocks,** not under every command of a file.
+- **The mark is `--> `, at the step's column,** where equarium.py's is `#> ` at the start of the
+  line, and a line takes up to 82 columns, not 79.
+- **Only the lines directly under a step, or under `#worksheet`, are results;** equarium.py drops
+  every `#> ` line in the script before a run.
+- **The check is the build's,** an error at each stale step, where equarium.py's is a test that
+  compares the whole file.
+- **Lean's server writes the results,** through code actions, into the editor's buffer, at a
+  block or on every save, where equarium.py writes the file from `--in-place` and `--watch`. On a
+  save, only transcripts are written, and not those inside `#guard_msgs`; a worksheet becomes a
+  transcript by its block's action. There's no writer on the command line.
+- **What's written for an error is Lean's message,** after `error:`, where equarium.py writes a
+  traceback. A ✗ is an error that doesn't stop the block; an error that does stops it as in
+  equarium.py, and the lines after it stay as they are.
+- **What a `for` or an `if` logs or prints is written under `#worksheet`,** where equarium.py
+  writes what a compound statement prints under it.
+- **A transcript's values are silent** in the build log and in `#guard_msgs`, since the file has
+  them.
+- **The linters' warnings aren't written.**
+
+Where 002 differs from the spec, the list of decisions above says so; the spec isn't edited.
+
 ## Next
 
-Checkpoint 002, on every save: the code action over the whole file, and the setting that runs it
-on each save, as the [spec](spec.md#002-on-every-save) says. The user checked on a prototype that
-VS Code runs it on each save, so the command-line writer isn't needed. Its
-[document](checkpoints/002-on-every-save.md) is approved, and the work hasn't started.
+The series is done. Next is 008, the incremental 2.4, or 005, the physics layer, as the
+[index](../README.md) allows.

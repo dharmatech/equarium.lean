@@ -41,7 +41,7 @@ where Lean allows, and says so where it differs.
 | 004 | [book answers](004-book-answers/README.md) | README | 002 | Done (2026-12-02), `00167a2` |
 | 005 | physics, 1-D | charter, spec, checkpoints | 001, 002 | Planned |
 | 006 | [worksheet steps](006-worksheet-steps/README.md) | charter, spec, checkpoints | 002, 003 | Done (2026-12-02), `7ca911e` |
-| 007 | [transcript mode](007-transcript-mode/README.md) | charter, spec, checkpoints | 006 | 001 of 2 checkpoints done; [checkpoint 002](007-transcript-mode/checkpoints/002-on-every-save.md) approved, not started (2026-12-02) |
+| 007 | [transcript mode](007-transcript-mode/README.md) | charter, spec, checkpoints | 006 | Done (2026-12-03) |
 | 008 | incremental 2.4 | README | 001 to 007 | Planned |
 
 The forms are a first guess, and a series can change its own when it starts. The order can move
@@ -127,6 +127,12 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
   and agreed the [spec](007-transcript-mode/spec.md): results as `-->` lines under each
   step, checked by the block, written by the library's code actions, a transcript's values
   silent outside the editor, and two checkpoints, the results in the file and on every save.)*
+  *(2026-12-03, done: each step's results are written into the file as `-->` lines under it, and
+  a block with results checks them itself, so `lake build` fails when they're stale. The block's
+  code action writes its results, and the file's writes every transcript's on each save, run by
+  VS Code with a setting of the user's; a transcript inside `#guard_msgs` is left to its test.
+  The user checked VS Code's save. No writer on the command line was needed. See
+  [007's README](007-transcript-mode/README.md#002-on-every-save).)*
 - **008 incremental 2.4:** the Lean `main_incremental_watch`, without units, as a transcript.
 
 ## Left for later

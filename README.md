@@ -219,6 +219,16 @@ steps and the marks, and 2.4 as a transcript, are in
 [EquariumExamples/Worksheet.lean](EquariumExamples/Worksheet.lean), and the checks of the results
 in the file in [EquariumExamples/Transcript.lean](EquariumExamples/Transcript.lean).
 
+On every save, the file's code action, "Write every worksheet's results", writes every
+transcript's results in the file, with this setting in VS Code's `settings.json`:
+
+```json
+"[lean4]": { "editor.codeActionsOnSave": { "quickfix.worksheet": "explicit" } }
+```
+
+A block without results stays as it is until its own code action writes it, and a block inside
+`#guard_msgs` is left to its test.
+
 ## How it works
 
 - `Equarium/Expr.lean`: expressions are SymLean's `CAS.Verified.Expr` with symbols named by
@@ -247,10 +257,11 @@ in the file in [EquariumExamples/Transcript.lean](EquariumExamples/Transcript.le
   `Worksheet/Show.lean`, how a step's value shows, `Shown`, how an action runs at its step, and
   what was seen of each name, against which a step's value is marked; `Worksheet/Transcript.lean`,
   the results in the file: which lines are a step's results, what is written under it, the check
-  of a block with results, with its values silent, and the block's code action, which writes
-  them; `Worksheet/Command.lean`, `#worksheet`, which builds one program from the steps, each
-  followed by what shows its value, elaborates it, evaluates it as `#eval` does, runs it, and
-  hands what the steps logged, and where the block stopped, to `Transcript`.
+  of a block with results, with its values silent, the block's code action, which writes them,
+  and the file's, which writes every transcript's on each save; `Worksheet/Command.lean`,
+  `#worksheet`, which builds one program from the steps, each followed by what shows its value,
+  elaborates it, evaluates it as `#eval` does, runs it, and hands what the steps logged, and where
+  the block stopped, to `Transcript`.
 
 Not here yet: Equarium's step history, `eliminate` and `isolate` as steps,
 strategies, units, the physics layer, and the proofs.

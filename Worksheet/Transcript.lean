@@ -47,11 +47,18 @@ file has it: the infoview shows it with the cursor on its step, and `lake build`
 `#guard_msgs` don't. A block without results shows its values as messages, as before, and has no
 stale error.
 
-**The edits and the code action.** Each line whose results differ has an `Edit`, which replaces
+**The edits and the code actions.** Each line whose results differ has an `Edit`, which replaces
 its results with the ones it has now. The block leaves its edits in the info tree, as `Results`,
 and its code action, `writeBlock`, "Write the worksheet's results", writes them. For a block
 without results, the edits write every line that ran: that is how a worksheet becomes a
-transcript.
+transcript. The file's code action, `writeFile`, "Write every worksheet's results", writes every
+transcript's, but not a block's without results, nor one's inside `#guard_msgs`, whose results
+are a test's. Its kind is `quickfix.worksheet`, so VS Code runs it on each save with this setting
+for Lean files:
+
+```json
+"[lean4]": { "editor.codeActionsOnSave": { "quickfix.worksheet": "explicit" } }
+```
 -/
 
 namespace Worksheet
@@ -308,14 +315,20 @@ def transcribe (cmd : Syntax) (steps : Array Syntax) (logged : MessageLog) (stop
   let results : Results := { edits := found, transcript }
   pushInfoLeaf (.ofCustomInfo { stx := cmd, value := Dynamic.mk results })
 
-/-! ## The code action -/
+/-! ## The code actions -/
+
+open Server in
+/-- Edits as one edit of the document, each byte range turned into the editor's as
+`#guard_msgs`'s action turns one. -/
+def documentEdit (doc : FileWorker.EditableDocument) (edits : Array Edit) : Lsp.WorkspaceEdit :=
+  .ofTextDocumentEdit { textDocument := doc.versionedIdentifier, edits := edits.map fun e =>
+    { range := doc.meta.text.utf8RangeToLspRange ⟨⟨e.start⟩, ⟨e.stop⟩⟩, newText := e.text } }
 
 open CodeAction Server RequestM in
 /-- The block's code action, "Write the worksheet's results": the edits its block left in the info
 tree, as one edit of the document, when there are any; otherwise none. Its edit is given with the
-action, each byte range turned into the editor's as `#guard_msgs`'s action turns one. The
-attribute that declares it for `#worksheet` is in `Worksheet.Command`, where the command's syntax
-is. -/
+action. The attribute that declares it for `#worksheet` is in `Worksheet.Command`, where the
+command's syntax is. -/
 def writeBlock : CommandCodeAction := fun _ _ _ node => do
   let .node _ children := node | return #[]
   let some results := children.findSome? fun
@@ -323,15 +336,60 @@ def writeBlock : CommandCodeAction := fun _ _ _ node => do
       | _ => none
     | return #[]
   if results.edits.isEmpty then return #[]
-  let doc ← readDoc
-  let edits := results.edits.map fun e =>
-    { range := doc.meta.text.utf8RangeToLspRange ⟨⟨e.start⟩, ⟨e.stop⟩⟩, newText := e.text :
-      Lsp.TextEdit }
   return #[{ eager := {
     title := "Write the worksheet's results"
     kind? := "quickfix"
     isPreferred? := true
-    edit? := some (.ofTextDocumentEdit { textDocument := doc.versionedIdentifier, edits })
+    edit? := some (documentEdit (← readDoc) results.edits)
+  } }]
+
+/-- Whether the code action kind `outer` contains `inner`: it's the same kind, or `inner` is under
+it, after a `.`, as VS Code takes it. `quickfix` contains `quickfix.worksheet`. -/
+def kindContains (outer inner : String) : Bool :=
+  inner == outer || inner.startsWith (outer ++ ".")
+
+/-- What every transcript in an info tree left, its `Results`, in order, but not those of a block
+inside `#guard_msgs`: there the test pins what the block logs, its stale errors among them. -/
+partial def transcripts : InfoTree → Array Results
+  | .context _ tree => transcripts tree
+  | .node info children =>
+    match info with
+    | .ofCommandInfo { stx, .. } =>
+      if stx.isOfKind ``Lean.guardMsgsCmd then #[] else children.toArray.flatMap transcripts
+    | .ofCustomInfo { value, .. } =>
+      match value.get? Results with
+      | some results => if results.transcript then #[results] else #[]
+      | none => children.toArray.flatMap transcripts
+    | _ => children.toArray.flatMap transcripts
+  | .hole _ => #[]
+
+open Server RequestM in
+/-- The file's code action, "Write every worksheet's results", of kind `quickfix.worksheet`: the
+edits of every transcript in the file, by `transcripts`, as one edit of the document, when the
+request names a kind that contains `quickfix.worksheet` and there are any; otherwise none. A block
+without results isn't written, since this runs on every save: a worksheet becomes a transcript at
+its block, by hand. Nor is a block inside `#guard_msgs`, whose results are a test's.
+
+A save asks for it with the setting
+`"[lean4]": { "editor.codeActionsOnSave": { "quickfix.worksheet": "explicit" } }` in VS Code,
+over the whole file. Lean's server answers once the command at the request's end has been
+elaborated, and this reads every command that has, so on a save every command of the file. Lean's
+server declares the kind `quickfix`, which contains this one, so VS Code asks it on a save; the
+block's action is plain `quickfix`, which `quickfix.worksheet` doesn't contain, so a save doesn't
+apply a block's edits twice. -/
+@[code_action_provider]
+def writeFile : CodeActionProvider := fun params _ => do
+  let kind := "quickfix.worksheet"
+  let some only := params.context.only? | return #[]
+  unless only.any (kindContains · kind) do return #[]
+  let doc ← readDoc
+  let (snaps, _, _) ← doc.cmdSnaps.getFinishedPrefix
+  let edits := snaps.toArray.flatMap (transcripts ·.infoTree) |>.flatMap (·.edits)
+  if edits.isEmpty then return #[]
+  return #[{ eager := {
+    title := "Write every worksheet's results"
+    kind? := kind
+    edit? := some (documentEdit doc edits)
   } }]
 
 end Worksheet
