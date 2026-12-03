@@ -255,6 +255,12 @@ A block without results stays as it is until its own code action writes it, and 
   them.
 - `Equarium/Answers.lean`: `Answer`, the book's answers for a solution, and `check`, which
   shows whether they match.
+- `Equarium/Physics/`: the physics layer for one axis, as equarium.py's: a particle,
+  `Particle.new "m" 2 .x`, its states `m0` and `m1` and its edge `m01`, which hold names and
+  make their symbols on demand, paths such as `m0.pos.x`; the particle's count of states and its
+  axes in its type, so that each misuse fails the build; and the kinematics equations,
+  `m.kinematics` and `m01.constantAcceleration`. `Equarium/Physics.lean` is its guide. No module
+  of the core imports it.
 - `Worksheet`, a library of its own that knows nothing of Equarium: `Worksheet/Marks.lean`, how
   a value's lines are marked against what was seen, matched by a longest common subsequence;
   `Worksheet/Show.lean`, how a step's value shows, `Shown`, how an action runs at its step, and
@@ -267,7 +273,7 @@ A block without results stays as it is until its own code action writes it, and 
   the block stopped, to `Transcript`.
 
 Not here yet: Equarium's step history, `eliminate` and `isolate` as steps,
-strategies, units, the physics layer, and the proofs.
+strategies, units, the physics layer beyond one axis, and the proofs.
 
 ## Docs
 

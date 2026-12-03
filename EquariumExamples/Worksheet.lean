@@ -552,7 +552,7 @@ Its infos are silent, so `lake build` prints nothing for it. -/
   --> wants: none
   --> connected: none
   --> ready: none
-  motorcycle := motorcycle.add kinematics
+  motorcycle := motorcycle.add m.kinematics
   --> * (1)  m01.dt     = -m0.t + m1.t
   --> * (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
   --> * (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
@@ -560,7 +560,7 @@ Its infos are silent, so `lake build` prints nothing for it. -/
   -->   wants: none
   -->   connected: none
   -->   ready: none
-  motorcycle := motorcycle.add constantAcceleration
+  motorcycle := motorcycle.add m01.constantAcceleration
   -->   (1)  m01.dt     = -m0.t + m1.t
   -->   (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
   -->   (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt

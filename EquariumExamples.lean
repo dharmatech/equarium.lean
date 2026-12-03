@@ -6,6 +6,7 @@ import EquariumExamples.Display
 import EquariumExamples.Answers
 import EquariumExamples.Worksheet
 import EquariumExamples.Transcript
+import EquariumExamples.Physics
 
 /-!
 # Examples
@@ -15,4 +16,6 @@ so `lake build` checks them all. N04 and Core list the book's answers, which `ch
 a ✗ fails the build. `Worksheet.lean` checks what each step of a worksheet shows, and how it's
 marked against what was shown before; 2.4's worksheet there checks its own results, written in the
 file. `Transcript.lean` checks how a worksheet's results are written into the file.
+`Physics.lean` checks the physics layer: its symbols, its equations, how its model shows, and
+each misuse, pinned as the error it gives.
 -/

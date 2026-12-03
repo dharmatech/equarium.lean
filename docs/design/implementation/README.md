@@ -39,7 +39,7 @@ where Lean allows, and says so where it differs.
 | 002 | [display](002-display/README.md) | charter, spec, checkpoints | 001 | Done (2026-12-02), `4b4abf1` |
 | 003 | [speed](003-speed/README.md) | README | | Done (2026-12-02), `f0eb22e` |
 | 004 | [book answers](004-book-answers/README.md) | README | 002 | Done (2026-12-02), `00167a2` |
-| 005 | [physics, 1-D](005-physics-1d/README.md) | charter, spec, checkpoints | 001, 002 | 1 of 2 checkpoints done; [checkpoint 002](005-physics-1d/checkpoints/002-the-layer.md) approved, not started (2026-12-03) |
+| 005 | [physics, 1-D](005-physics-1d/README.md) | charter, spec, checkpoints | 001, 002 | Done (2026-12-03) |
 | 006 | [worksheet steps](006-worksheet-steps/README.md) | charter, spec, checkpoints | 002, 003 | Done (2026-12-02), `7ca911e` |
 | 007 | [transcript mode](007-transcript-mode/README.md) | charter, spec, checkpoints | 006 | Done (2026-12-03), `ee5d65a` |
 | 008 | incremental 2.4 | README | 001 to 007 | Planned |
@@ -100,7 +100,12 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
   plain or a path holding its parts; a particle, its states and edges holding names, with its
   count and axes in its type, so every misuse fails the build; axes `x` and `y`; the layer in
   `Equarium/Physics/`; and two checkpoints, the core's symbol, then the layer with Core's 2.4 on
-  it.)*
+  it.)* *(2026-12-03, done: a symbol is a `Sym`, plain or a path made by `Sym.at`, and the layer
+  is `Equarium/Physics/`: `Particle.new "m" 2 .x`, whose states and edges hold names and make
+  their path symbols on demand, with its count and axes in its type, so that each misuse fails
+  the build where it's written; `m.kinematics` and `m01.constantAcceleration`; and the displays.
+  Core's 2.4 is built on it, no example's output changed, and natively its solve takes about 5 %
+  longer than on plain symbols. See [005's README](005-physics-1d/README.md#002-the-layer).)*
 - **006 worksheet steps:** Lean can't rebind a top-level name, and a `def` shows nothing, so
   `motorcycle = motorcycle.known(...)` needs a form of its own: a block whose steps can rebind a
   name, each step's value logged at its own line, for the infoview, and marked against the

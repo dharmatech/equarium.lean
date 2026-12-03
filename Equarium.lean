@@ -9,6 +9,7 @@ import Equarium.Solution
 import Equarium.Solve
 import Equarium.Display
 import Equarium.Answers
+import Equarium.Physics
 
 /-!
 # Equarium on SymLean

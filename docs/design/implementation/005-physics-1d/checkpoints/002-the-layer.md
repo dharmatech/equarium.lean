@@ -1,6 +1,7 @@
 # 005 physics, 1-D, checkpoint 002: the layer
 
-**Status:** Approved by the user as written (2026-12-03). Not started.
+**Status:** Done (2026-12-03). Approved by the user as written (2026-12-03). What was done, and
+what the work found, is in the [series README](../README.md#002-the-layer).
 
 If you've been told to read this file, this is the whole assignment. Build it, check it, stop
 for the user's go-ahead to commit, and then stop. This is the series' last checkpoint; what comes

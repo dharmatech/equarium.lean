@@ -174,44 +174,34 @@ info: { knowns := ["t0", "x0", "v0", "a", "t1"],
 
 /-! ## Example 2.4 as `main_incremental_watch.py` builds it
 
-Its equations come from the physics layer, `m.kinematics()` and `m01.constant_acceleration()`,
-which is series 005. Here they're written out, with the symbols named as equarium.py names them,
-by their access paths. The comments are what equarium.py shows after each step. -/
+Its symbols and equations come from the physics layer, as equarium.py's do: the particle `m`, its
+states `m0` and `m1` and its edge `m01`, with `m.kinematics` and `m01.constantAcceleration`. Each
+symbol is a path, named by its access path, `m0.pos.x`. The comments are what equarium.py shows
+after each step. -/
 
 namespace Incremental
 
-def m0.t := sym "m0.t"
-def m1.t := sym "m1.t"
-def m0.pos.x := sym "m0.pos.x"
-def m1.pos.x := sym "m1.pos.x"
-def m0.vel.x := sym "m0.vel.x"
-def m1.vel.x := sym "m1.vel.x"
-def m01.dt := sym "m01.dt"
-def m01.v_av.x := sym "m01.v_av.x"
-def m01.a.x := sym "m01.a.x"
+open Physics
 
-/-- `m.kinematics()`. -/
-def kinematics : List Equality := [
-  m01.dt ≐ m1.t - m0.t,
-  m01.v_av.x ≐ (m1.pos.x - m0.pos.x) / m01.dt,
-  m01.a.x ≐ (m1.vel.x - m0.vel.x) / m01.dt]
-
-/-- `m01.constant_acceleration()`. -/
-def constantAcceleration : List Equality := [m01.v_av.x ≐ (m0.vel.x + m1.vel.x) / 2]
+def m := Particle.new "m" 2 .x
+def m0 := m.state 0
+def m1 := m.state 1
+def m01 := m.edge 0 1
 
 def motorcycle : System :=
   System.empty
-  |>.add kinematics              -- (1) to (3)
-  |>.add constantAcceleration    -- (4)
+  |>.add m.kinematics              -- (1) to (3)
+  |>.add m01.constantAcceleration  -- (4)
   |>.known m0.t 0
-  |>.known m0.pos.x 5            -- m
-  |>.known m0.vel.x 15           -- m/s
-  |>.known m01.a.x 4             -- m/s²
-  |>.eliminateZeros              -- (1) m01.dt = m1.t
+  |>.known m0.pos.x 5              -- m
+  |>.known m0.vel.x 15             -- m/s
+  |>.known m01.a.x 4               -- m/s²
+  |>.eliminateZeros                -- (1) m01.dt = m1.t
 
 #guard labels motorcycle == ["1", "2", "3", "4"]
 #guard motorcycle.equations.head?.map (·.rhs) == some m1.t
-#guard motorcycle.equations.tail.map (·.rhs) == (kinematics.tail ++ constantAcceleration).map (·.rhs)
+#guard motorcycle.equations.tail.map (·.rhs) ==
+  (m.kinematics.tail ++ m01.constantAcceleration).map (·.rhs)
 #guard motorcycle.analyze.ready == []                  -- ready: none
 
 /-! ### (a) Where is he, and how fast is he going, at t = 2.0 s? -/

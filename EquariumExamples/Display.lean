@@ -392,12 +392,12 @@ Each display matches equarium.py's lines, but for two things:
   step 6 on.
 * **(4) as stored,** `(m0.vel.x + m1.vel.x)/2`, where SymPy distributes the `1/2`.
 
-Steps 1 to 6 are built here from Core's `kinematics` and `constantAcceleration`, and steps 7 to
-10 are Core's `motorcycle`, `Incremental.partA`, `partA1` and `partA2`. A `#guard` ties the two
-chains together. -/
+Steps 1 to 6 are built here from the layer's `m.kinematics` and `m01.constantAcceleration`, on
+Core's particle, and steps 7 to 10 are Core's `motorcycle`, `Incremental.partA`, `partA1` and
+`partA2`. A `#guard` ties the two chains together. -/
 
-def step1 := System.empty.add kinematics
-def step2 := step1.add constantAcceleration
+def step1 := System.empty.add m.kinematics
+def step2 := step1.add m01.constantAcceleration
 def step3 := step2.known m0.t 0
 def step4 := step3.known m0.pos.x 5
 def step5 := step4.known m0.vel.x 15
