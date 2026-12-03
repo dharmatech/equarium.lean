@@ -153,16 +153,17 @@ import Worksheet
   check book
 ```
 
-With the cursor on `part := part.want [x1, v1]`, the infoview shows that step's system:
+With the cursor on `part := part.want [x1, v1]`, the infoview shows that step's system, marked
+against what the step before it showed of `part`:
 
 ```
- (2.2)  v_av = (-x0 + x1)/t1
- (2.7)  a    = (-v0 + v1)/t1
-(2.10)  v_av = (v0 + v1)/2
-knowns: t0 = 0, x0 = 5, v0 = 15, a = 4, t1 = 2
-wants: x1, v1
-connected: v1, v_av, x1 (3 unknowns in 3 equations)
-ready: (2.7)
+   (2.2)  v_av = (-x0 + x1)/t1
+   (2.7)  a    = (-v0 + v1)/t1
+  (2.10)  v_av = (v0 + v1)/2
+  knowns: t0 = 0, x0 = 5, v0 = 15, a = 4, t1 = 2
+* wants: x1, v1
+* connected: v1, v_av, x1 (3 unknowns in 3 equations)
+  ready: (2.7)
 ```
 
 on `let sol := part.solve`, the solution, and on `check book`, which runs as a step, the book's
@@ -173,11 +174,16 @@ lines, a ✗ being an error that fails `lake build`:
 ✓ v1: book 23, found 23.0
 ```
 
-Every value shows whole, as `#eval` shows it. A `;` at the end of a step's line hides its value. A
-step that doesn't elaborate gets Lean's error, the steps before it show, and the steps after it
-don't run. Marking each step's lines against what was last shown of its name, `* ` new or
-different and `- ` gone, as equarium.py does, is to come. The checks, and 2.4 as a worksheet, are
-in [EquariumExamples/Worksheet.lean](EquariumExamples/Worksheet.lean).
+A value shows as `#eval` shows it. A step that binds a name, from a right side that starts from a
+name already shown, as `part` in `part.want [x1, v1]`, is marked against what was last shown of
+that name, when the two are of one type and either takes more than one line: `* ` a line that's new
+or different, `  ` one that's the same, and `- ` one that's gone, shown where it was. Anything else
+shows whole: a bare name, such as `part` alone, a value from no seen name, a value of another type,
+such as a solution after a system, and one line after one line. A `;` at the end of a step's line
+hides its value, and a hidden step isn't seen, so the next one shows both changes. A step that
+doesn't elaborate gets Lean's error, the steps before it show, and the steps after it don't run.
+The checks, and 2.4 as a worksheet, are in
+[EquariumExamples/Worksheet.lean](EquariumExamples/Worksheet.lean).
 
 ## How it works
 
@@ -202,8 +208,10 @@ in [EquariumExamples/Worksheet.lean](EquariumExamples/Worksheet.lean).
   them.
 - `Equarium/Answers.lean`: `Answer`, the book's answers for a solution, and `check`, which
   shows whether they match.
-- `Worksheet`, a library of its own that knows nothing of Equarium: `Worksheet/Show.lean`, how a
-  step's value shows, `Shown`, and how an action runs at its step; `Worksheet/Command.lean`,
+- `Worksheet`, a library of its own that knows nothing of Equarium: `Worksheet/Marks.lean`, how
+  a value's lines are marked against what was seen, matched by a longest common subsequence;
+  `Worksheet/Show.lean`, how a step's value shows, `Shown`, how an action runs at its step, and
+  what was seen of each name, against which a step's value is marked; `Worksheet/Command.lean`,
   `#worksheet`, which builds one program from the steps, each followed by what shows its value,
   elaborates it, evaluates it as `#eval` does, and runs it.
 

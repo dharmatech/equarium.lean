@@ -40,7 +40,7 @@ where Lean allows, and says so where it differs.
 | 003 | [speed](003-speed/README.md) | README | | Done (2026-12-02), `f0eb22e` |
 | 004 | [book answers](004-book-answers/README.md) | README | 002 | Done (2026-12-02), `00167a2` |
 | 005 | physics, 1-D | charter, spec, checkpoints | 001, 002 | Planned |
-| 006 | [worksheet steps](006-worksheet-steps/README.md) | charter, spec, checkpoints | 002, 003 | 001 of 2 checkpoints done; [checkpoint 002](006-worksheet-steps/checkpoints/002-the-marks.md) approved, not started (2026-12-02) |
+| 006 | [worksheet steps](006-worksheet-steps/README.md) | charter, spec, checkpoints | 002, 003 | Done (2026-12-02) |
 | 007 | transcript mode | charter, spec, checkpoints | 006 | Planned |
 | 008 | incremental 2.4 | README | 001 to 007 | Planned |
 
@@ -100,7 +100,13 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
   found that one command, `#worksheet`, over Lean's own `do` sequence can do all of it: each
   step's value is logged at its step, 004's `check book` runs as a step, and a simple line diff
   gives equarium.py's marks on 2.4. The worksheet code is a library of its own, `Worksheet`, which
-  knows nothing of Equarium. Two checkpoints: the block, then the marks.)*
+  knows nothing of Equarium. Two checkpoints: the block, then the marks.)* *(2026-12-02, done:
+  `#worksheet` shows each step's value at its step, and marks a step that binds a name, from a
+  right side that starts from a name already shown, against what was last shown of that name,
+  `* ` new or different and `- ` gone, as equarium.py's marked display shows
+  `main_incremental_watch.py`; 2.4's worksheet is marked as equarium.py marks it. The line
+  matching is a longest common subsequence, without `ndiff`'s stage, and a type's key is read by a
+  tactic. See [006's README](006-worksheet-steps/README.md#002-the-marks).)*
 - **007 transcript mode:** each step's results written into the file as comments under it, once
   or on every save, and a check that fails when they're stale, as equarium.py's worksheet test
   does. Lean reports each message with its position (`lake env lean --json`, checked

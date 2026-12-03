@@ -1,11 +1,11 @@
 # 006 worksheet steps
 
-**Status:** 001 of 2 checkpoints done (2026-12-02). The charter and the spec were agreed on
-2026-12-02.
+**Status:** 2 of 2 checkpoints done (2026-12-02): the series is done. The charter and the spec
+were agreed on 2026-12-02.
 
 A worksheet in Lean: `#worksheet`, a block of steps over Lean's own `do` sequence, where a name
-can be rebound step by step, each step's value shown at its step for the infoview, and, from
-002 on, marked against what was shown of that name before, as equarium.py's transcript mode
+can be rebound step by step, each step's value shown at its step for the infoview, and, since
+002, marked against what was shown of that name before, as equarium.py's transcript mode
 shows `main_incremental_watch.py`. The design had questions to settle first, so it runs as a
 charter, a spec and checkpoints.
 
@@ -24,12 +24,12 @@ To implement a checkpoint, give a new conversation this, with the checkpoint's f
 
 ## Checkpoints
 
-From the [spec](spec.md#checkpoints). 1 of 2 done.
+From the [spec](spec.md#checkpoints). 2 of 2 done.
 
 | # | Checkpoint | Document | Status | Commit |
 |---|---|---|---|---|
-| 001 | the block | [001](checkpoints/001-the-block.md) | Done (2026-12-02) | the commit after `0abb9c0` |
-| 002 | the marks | [002](checkpoints/002-the-marks.md) | Approved, not started | |
+| 001 | the block | [001](checkpoints/001-the-block.md) | Done (2026-12-02) | `1ccde9c` |
+| 002 | the marks | [002](checkpoints/002-the-marks.md) | Done (2026-12-02) | the commit after `bec227c` |
 
 A commit can't name its own hash, so each checkpoint's commit cell is filled in by the next.
 
@@ -196,22 +196,200 @@ inference 6 ms, and running it, both solves included, 28 ms. So the command's ow
 running the program, is about 65 ms, under the 0.1 s at which the spec would have the library go
 into `equariumNative`.
 
+## 002 the marks
+
+Each step that binds a name, from a right side that starts from a name already shown, is marked
+against what was last shown of that name, when the two values' types are the same and either
+text takes more than one line: every line of the new value with its mark, `* ` new or different
+and `  ` the same, and the gone lines in their places, marked `- `. Anything else shows whole.
+This is equarium.py's marked display, and 2.4's worksheet is marked as it marks
+`main_incremental_watch.py`.
+
+### What changed
+
+- `Worksheet/Marks.lean` (new): `compared`, a line as it's compared; `Mark`, with `Mark.text`;
+  `Aligned` and `align`, a longest common subsequence of two arrays; `replaced`, a run of old
+  lines replaced by new ones; `lineMarks` and `markedLines`. It imports nothing. Its module
+  docstring says how lines are matched, after equarium.py's names, and where that differs from
+  equarium.py.
+- `Worksheet/Show.lean`: it imports `Worksheet.Marks`. `logText`, a step's message from a text,
+  which `logValue` now calls; `TypeKey`, a type's key; `Seen`, a value as the reader last saw it;
+  `markedText`, the text a value shows, marked against what was seen of its root; `logSeen`, the
+  message of a step that binds a name, which returns what is seen after it; and `Step.see`, what
+  a bare name does. Its module docstring says what was seen and how a value is marked.
+- `Worksheet/Command.lean`: the tactic `worksheet_type_key`; `rootName`; `ownName`, one of the
+  program's own names, made in its macro scope, in place of 001's `mkIdent`; and `rootTerm`, the
+  term `some "n"` for a right side's root `n`, or `none`. The program starts with
+  `let mut seen := {}`, and a shown step that binds a name, and a bare name, is followed by
+  `seen ← …`. Its module docstring says what follows each step now, what was seen, the roots and
+  the type keys.
+- `Worksheet.lean`: the guide's section "Marks", in place of "Later"'s first half, with an example
+  on a list of numbers; its opening and its table of steps say which values are marked.
+- `EquariumExamples/Worksheet.lean`: the checks below, and 2.4's block marked. Its module
+  docstring adds the marks.
+- `EquariumExamples.lean`: its docstring says that `Worksheet.lean` checks the marks too.
+- `README.md`, "Worksheets": the system on `part := part.want [x1, v1]` is marked, and what was
+  "to come" now says what the marks are; "How it works" adds `Worksheet/Marks.lean`, and that
+  `Show` keeps what was seen.
+- `docs/design/implementation/README.md`: 006's row and its entry's note.
+- `checkpoints/002-the-marks.md`: its status line.
+
+`Equarium` is unchanged, and no example uses `#worksheet` but `EquariumExamples/Worksheet.lean`.
+No file in `~/src/SymLean` changed.
+
+### Decisions made in the work
+
+The checkpoint's document was more exact than the spec in ten places, and the user approved it as
+written (2026-12-02):
+
+1. **The type key is read by a tactic,** `(by worksheet_type_key)`, which closes a goal
+   `Worksheet.TypeKey α` with `toString` of `α`, not by the spec's term elaborator
+   `worksheet_type_key% x`, which postpones while the type has metavariables. Lean resumes a
+   postponed elaborator before it applies default instances, so in the prototype the term
+   elaborator read numerals' types unsettled, and a list of numerals mapped showed whole. A tactic
+   block runs after the default instances. The key doesn't elaborate the value's term again, so a
+   bare name needs no binding of its own, and an unknown one gives one error. An `abbrev` and the
+   type it names are two keys.
+2. **The program's own names are hygienic,** `seen` and 001's `v` and `res`, as the spec and
+   001's README said they were and 001's code didn't make them. A check is added.
+3. **What was seen is a `let mut seen` of the program,** a `Std.HashMap String Seen`, threaded
+   through the steps by `seen ← …`. An `IO.Ref` took 2.4's block in the prototype from about 126
+   to 119 ms, and isn't taken.
+4. **An arrow step is marked and seen** as a `:=` step is, since it binds a name, with its
+   action's term's root. A hidden one shows what it printed and isn't seen.
+5. **A bare name is an identifier of one part,** as equarium.py's `ast.Name`; `a.items` alone is
+   a bare term. A bare name bound to an action runs it, as in 001, and isn't seen.
+6. **The root goes through applications, `|>.`, a field of a term and parentheses, and nothing
+   else:** not through a type ascription, and not through a subscript, `xs[i]`, where
+   equarium.py's `_root_name` goes through one; an element is of another type than its list, so
+   it would show whole anyway. The spec's check "`n := n + 1` shows `6`" is `n := n.add 1`, since
+   `n + 1` has no root, as equarium.py's `n = n + 1` hasn't.
+7. **The table has 19 cases:** the probe's 16; `marked_lines("5", "6")`; and two more built to
+   differ, one for each difference the prototype found beyond the spec's.
+8. **The line matching differs from equarium.py in three ways,** where the spec named one and
+   guessed a second: no `ndiff` stage, so a like line with another first word is gone and its
+   replacement new (row 17), and the old lines come before the new ones (row 18); and a longest
+   common subsequence, where `SequenceMatcher` takes the longest contiguous run first, which
+   differ only where a line repeats or moves (row 19). On 3000 random pairs in the prototype, the
+   two differed on 1178, all from these two sources. None of it happens in 2.4 or in
+   `test_transcript.py`'s cases.
+9. **The names:** `Mark`, `Aligned`, `align`, `replaced`, `compared`, `lineMarks` and
+   `markedLines` in `Marks`; `logText`, `TypeKey`, `Seen`, `markedText`, `logSeen` and `Step.see`
+   in `Show`; the tactic `worksheet_type_key` and `rootName` in `Command`.
+10. **The cost:** the prototype's, about 136 ms natively for 2.4's block, where 001's takes 104,
+    the command's own time about 80 ms, under the spec's 0.1 s, so `equariumNative` doesn't take
+    the library. Measured again below.
+
+And in the work itself, for the user's review:
+
+- **Two helpers the document didn't name,** in `Command`: `ownName`, which makes one of the
+  program's own names in its macro scope, and `rootTerm`, which makes a step's `root` term.
+- **The guide's example** is on a list of thirty numbers, where one changed number marks the
+  last of its three lines. `xs ++ [30000]` would show whole: an operator starts from no name, as
+  `n + 1` does.
+
+The document's texts and times held: no change was needed to its code, its tables or its
+expected messages.
+
+### What was checked
+
+- `lake build`: 7839 jobs, where there were 7837, with no errors or warnings. The new module is
+  `Worksheet.Marks`.
+- `EquariumExamples/Worksheet.lean`, each block checked by the `#guard_msgs` above it:
+  - 001's checks pass unchanged, but for 2.4's block;
+  - the program's own names: with `def v`, `def res` and `def seen` before it, the block shows
+    `(1, 2)`, `45`, `5` and `15`. At `1ccde9c`, with its modules compiled in a scratch folder,
+    the same block fails at `v + a + b` and at `res + n + seen`;
+  - matching lines: the table of 19 cases, with no misses. Its rows were also run through
+    equarium.py's `marked_lines`, in its venv: rows 1 to 16 give the table's text, and rows 17 to
+    19 the text in their comments;
+  - the marks, on `Lines`: a rebinding, with a changed line, a gone one, and no change, every line
+    unmarked; a new name against its root, through a dotted name, parentheses, `|>.` and a field
+    of a term in parentheses, then `d.items` whole, of another type; one line on both sides, `5`,
+    `6` and `7`, whole; a hidden step not seen, so the next marks both changes, and a bare name
+    seen, so only `u = 5` is new; a value from no seen name, a pattern step and an arrow step,
+    whose message is `adding [w = 4]` then its marked lines; and the type key, `"Nat"`, and `ys`
+    marked against `xs`, both lines;
+  - 2.4, `(info, whitespace := exact)`: its 15 messages. Each was compared with equarium.py's
+    `marked_lines` of Lean's whole texts at `1ccde9c`, each against what was last shown of its
+    root, or whole where the rule shows it whole: all 15 are the same.
+- The new file passes in `lake build`, with `lake lean`, with
+  `lake env lean --load-dynlib=.lake/build/lib/libEquariumNative.so`, and in the interpreter,
+  with `lake env lean`.
+- A ✗ fails the build: a scratch copy with `"44"` for `"43"` in 2.4's book logged
+  `✗ m1.pos.x: printed 44, found 43.0: 44 allows ±0.5` as an error at `check book`'s step, its
+  `#guard_msgs` failed too, and `lean` exited with 1.
+- No goal from the keys' `by` blocks, from the command line: a command that elaborates a
+  worksheet of ten steps, 2.4's systems, a solution, a bare name and an arrow step among them,
+  and reads its info trees, found 60 tactic infos, none with a canonical position, and Lean's
+  `goalsAt?` found no goal at any byte of the block. An `example : True := by trivial` beside it
+  had five canonical tactic infos and goals.
+- In scratch files: a block where nothing shows gives no warning about `seen`; a bare name bound
+  to an action runs it; an error after marked steps keeps them, marked; a hidden unused name
+  warns once; `let xs := []` is Lean's one error, "typeclass instance problem is stuck", with the
+  step before it shown; a hidden arrow step shows what it printed and isn't seen, so the next
+  step marks both changes; an unknown bare name is one error; a bracketed block is marked; the
+  README's worksheet shows `part := part.want [x1, v1]` as the README now has it; and the guide's
+  example shows as the guide has it.
+- **Not checked here: the infoview itself.** Each message's range is its step's, which
+  `positions := true` checks, and the info trees show no goal. The user, reviewing, puts the
+  cursor on a marked step of 2.4's block in VS Code, to see its marks in the infoview and no goal.
+
+### Build times
+
+Measured on 2026-12-02, before and after, on the same machine in one session, each file with
+`lake env lean --load-dynlib=.lake/build/lib/libEquariumNative.so`, as `lake build` runs it, the
+best of three, to a hundredth of a second:
+
+| | Before | After |
+|---|---|---|
+| Full rebuild, `rm -rf .lake/build && lake build` | 21.29 to 21.48 s | 21.29 to 21.49 s |
+| A `lake build` with nothing to do | 4.36 s | 4.34 s |
+| N04 | 2.72 s | 2.74 s |
+| Core | 2.89 s | 2.91 s |
+| Conditions | 2.61 s | 2.62 s |
+| Isolate | 2.54 s | 2.55 s |
+| Display | 3.44 s | 3.45 s |
+| Answers | 3.28 s | 3.27 s |
+| Worksheet | 2.89 s | 3.41 s |
+
+The full rebuild didn't grow, within the machine's noise: `Worksheet.Marks` builds beside
+`Equarium`'s chain, where the document allowed about 0.5 s. The other examples take what they
+took, within 0.02 s. The new file takes 3.41 s, where 001's took 2.89 s, as the document said:
+about 3.4 s.
+
+2.4's block alone, between `#eval IO.monoMsNow`s, took 139 ms natively, where 001's took 105 ms,
+and the document said about 136 ms; and 0.78 s in the interpreter, where 001's took 0.74 s. By
+the profiler, natively: compiling the program 40 ms; elaborating the `do` steps 33 ms, where
+001's took 14 ms, for threading `seen` through them; type class inference 7 ms; the keys' tactics
+3 ms; and running it, both solves and the marks included, 34 ms. So the command's own time, apart
+from running the program, is about 84 ms, under the 0.1 s at which the spec would have the
+library go into `equariumNative`.
+
 ### Differences from equarium.py
 
-After 001:
+After 002, the series' last checkpoint:
 
 - **The syntax is Lean's:** `let mut` once for a name that's rebound, and `let` for a new one.
+- **No units,** so the knowns fit on one line, and a `known` marks the whole `knowns:` line,
+  where equarium.py marks the wrapped line that changed. And the book fits on one line.
+- **(4) as stored, `^` for powers,** and a solution's `where` line (002).
 - **A value shows as Lean's `Repr`,** and a long list fills its lines, where equarium.py puts one
   item to a line.
 - **A value with an error doesn't stop the worksheet;** an elaboration error and an action that
   throws do.
+- **The line matching:** no `ndiff` stage, so a like line with another first word is gone and its
+  replacement new, and the old lines come before the new ones; and where a line repeats or
+  moves, a longest common subsequence may match other lines than `SequenceMatcher`.
+- **The root isn't read through a subscript,** `xs[i]`, as equarium.py's is.
+- **A type's key is the type as Lean elaborated it,** where equarium.py compares classes: an
+  `abbrev` and the type it names are two keys.
 - **What a `for` or an `if` logs, or prints, lands on the block,** where equarium.py shows what a
   compound statement prints under it.
-- **No marks yet:** every value shows whole (002).
+- **Only the marked display:** no `--changes` or `--full`. A bare name shows a value whole.
 - **The results are messages,** shown in the infoview, not yet written into the file (007).
 
 ## Next
 
-Checkpoint 002, the marks: `Worksheet/Marks.lean`, what was seen of each name, the roots and the
-type keys, and 2.4 marked, as the [spec](spec.md#002-the-marks) says. Its
-[document](checkpoints/002-the-marks.md) is approved, and the work hasn't started.
+The series is done. Next is 007, the transcript mode, or 005, the physics layer, as the
+[index](../README.md) allows.

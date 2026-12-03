@@ -1,6 +1,7 @@
 # 006 worksheet steps, checkpoint 002: the marks
 
-**Status:** Approved by the user as written (2026-12-02). The work hasn't started.
+**Status:** Done (2026-12-02). Approved by the user as written (2026-12-02). What was done, and
+where the work differs from this page, is in the [series README](../README.md#002-the-marks).
 
 If you've been told to read this file, this is the whole assignment. Build it, check it, stop
 for the user's go-ahead to commit, and then stop. This is the series' last checkpoint; what

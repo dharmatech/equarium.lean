@@ -1,4 +1,5 @@
 import Lean.Elab.Command
+import Worksheet.Marks
 
 /-!
 # How a step's value shows
@@ -12,6 +13,19 @@ An action is a value in `CommandElabM` or `IO`, the two kinds of `Action`. A bar
 action runs at its step: what it logs lands there, an error it throws too, and what it prints is
 captured, as `#eval` captures it, and shows with its result, in one message. `Step` says what a
 bare step does with its value.
+
+## What was seen
+
+A worksheet's program keeps what the reader last saw of each name, as equarium.py's `Seen`: a
+`Std.HashMap String Seen`, from each name to its value's type's key and whole text. A step that
+binds a name and shows its value, and a bare name, set it, by `logSeen`; a hidden step, a value
+that shows nothing, an action's result under a bare name, a pattern step and any other bare term
+leave it. A type's key, `TypeKey`, is the type written as a string, so that two values' types
+can be compared when the program runs.
+
+A step that binds a name is marked against what was seen of the name its right side starts from,
+its root, by `markedText`: when that name was seen with the same type's key, the new text is
+`markedLines` of the seen one and the new one, from `Worksheet.Marks`; otherwise it shows whole.
 
 The command that builds a worksheet's program from its steps, and calls these, is in
 `Worksheet.Command`.
@@ -49,16 +63,55 @@ it, or under `withRef` it, gets the step's range. -/
 def ref (pos endPos : Nat) : Syntax :=
   .atom (.synthetic ⟨pos⟩ ⟨endPos⟩) ""
 
-/-- One message at `ref`: what the step printed, without its trailing newlines, then the value's
-text. The value is left out when `hide` is true or it shows nothing, and when both parts are
-empty nothing is logged. -/
-def logValue {α : Type u} [Shown α] (ref : Syntax) (value : α) (printed : String := "")
-    (hide := false) : CommandElabM Unit := do
+/-- One message at `ref`: what the step printed, without its trailing newlines, then `text?`, the
+value's text. Nothing is logged when both are empty. -/
+def logText (ref : Syntax) (printed : String) (text? : Option String) : CommandElabM Unit := do
   let printed := (printed.dropEndWhile '\n').toString
-  let text? := if hide then none else Shown.text? value
   let parts := (if printed.isEmpty then [] else [printed]) ++ text?.toList
   unless parts.isEmpty do
     logInfoAt ref ("\n".intercalate parts)
+
+/-- One message at `ref`: what the step printed, then the value's text, whole. The value is left
+out when `hide` is true or it shows nothing, and when both parts are empty nothing is logged. -/
+def logValue {α : Type u} [Shown α] (ref : Syntax) (value : α) (printed : String := "")
+    (hide := false) : CommandElabM Unit :=
+  logText ref printed (if hide then none else Shown.text? value)
+
+/-- A type's key: the type written as a string, so that two values' types can be compared when
+the program runs. The tactic `worksheet_type_key` makes it, once Lean has settled the type. -/
+structure TypeKey (α : Type u) where
+  /-- The type, written as a string. -/
+  text : String
+
+/-- A value as the reader last saw it, as equarium.py's `Seen`. -/
+structure Seen where
+  /-- The key of the value's type. -/
+  key : String
+  /-- The value's whole text. -/
+  text : String
+
+/-- The text a value shows, `text`, with its type's `key`. When `root?` names a seen value whose
+key is `key`, it's `markedLines` of that value's text and `text`, which leaves it whole when
+neither takes more than one line; otherwise `text`, whole. -/
+def markedText (seen : Std.HashMap String Seen) (root? : Option String) (key text : String) :
+    String :=
+  match root?.bind (seen[·]?) with
+  | some before => if before.key == key then markedLines before.text text else text
+  | none => text
+
+/-- The message of a step that binds `name`, or of a bare name, at `ref`: what the step printed,
+then the value's text, marked by `markedText` against what was last seen of `root?`. It returns
+what is seen after the step: `seen` with the value's whole text and key under `name`, when the
+value shows. A hidden step's value, or one that shows nothing, such as a `Unit`, leaves `seen` as
+it was. -/
+def logSeen {α : Type u} [Shown α] (seen : Std.HashMap String Seen) (ref : Syntax) (name : String)
+    (root? : Option String) (key : TypeKey α) (value : α) (printed : String := "")
+    (hide := false) : CommandElabM (Std.HashMap String Seen) := do
+  let text? := if hide then none else Shown.text? value
+  logText ref printed (text?.map (markedText seen root? key.text ·))
+  return match text? with
+    | some text => seen.insert name ⟨key.text, text⟩
+    | none => seen
 
 /-- A kind of action a step can run: `CommandElabM`, or `IO`, lifted into it. -/
 class Action (m : Type → Type) where
@@ -88,15 +141,25 @@ runs and its result shows, after what it printed; any other value shows. -/
 class Step (α : Type) where
   /-- Run or show the step's value at its ref; the `Bool` is whether the step is hidden. -/
   run : Syntax → α → Bool → CommandElabM Unit
+  /-- What a bare name does, given what was seen, its ref, the name, its type's key, its value and
+  whether it's hidden: as `run`, and it returns what is seen after it. -/
+  see : Std.HashMap String Seen → Syntax → String → TypeKey α → α → Bool →
+    CommandElabM (Std.HashMap String Seen)
 
-/-- An action runs at its step, and its result shows, after what it printed. -/
+/-- An action runs at its step, and its result shows, after what it printed. Under a bare name,
+what was seen stays as it was, since the action's result isn't the name's value. -/
 instance {m : Type → Type} [Action m] {β : Type} [Shown β] : Step (m β) where
   run ref act hide := do
     let (printed, b) ← runAt ref act
     logValue ref b printed hide
+  see seen ref _ _ act hide := do
+    let (printed, b) ← runAt ref act
+    logValue ref b printed hide
+    return seen
 
-/-- Any other value shows. -/
+/-- Any other value shows. Under a bare name it shows whole, and is seen under its name. -/
 instance (priority := low) {α : Type} [Shown α] : Step α where
   run ref a hide := logValue ref a (hide := hide)
+  see seen ref name key a hide := logSeen seen ref name none key a (hide := hide)
 
 end Worksheet

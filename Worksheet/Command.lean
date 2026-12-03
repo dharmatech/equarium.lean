@@ -6,26 +6,44 @@ import Worksheet.Show
 # The `#worksheet` command
 
 `#worksheet`, then a `do` sequence, its steps indented under it. The command builds one program
-from the steps, `(do … : CommandElabM Unit)`: each step as written, followed by what shows its
-value at the step, then `pure ()`. It elaborates the program once, as a term, evaluates it, as
-`#eval` does, and runs it, so each step logs as it goes. The rebinding is Lean's own, `let mut`
-and `:=`, and Lean's `do` elaborator checks the steps.
+from the steps, `(do … : CommandElabM Unit)`: what was seen, `let mut seen := {}`, then each step
+as written, followed by what shows its value at the step, then `pure ()`. It elaborates the
+program once, as a term, evaluates it, as `#eval` does, and runs it, so each step logs as it goes.
+The rebinding is Lean's own, `let mut` and `:=`, and Lean's `do` elaborator checks the steps.
 
 What follows each step, with `r` the step's ref, `Worksheet.ref p q`, `p` and `q` its start and
-end byte positions:
+end byte positions, `"x"` the bound name as a string, `root` its right side's root, and `key` the
+term `(by worksheet_type_key)`:
 
-* `let x := e`, `let mut x := e`, `x := e`: `Worksheet.logValue r x`.
+* `let x := e`, `let mut x := e`, `x := e`: `seen ← Worksheet.logSeen seen r "x" root key x`,
+  which shows `x`'s value, marked against what was seen of its root, and sees it under `x`.
 * `let pat := e`, `pat := e`, a pattern: `let v := e` comes first, and the step is on `v`, whose
-  value shows.
+  value shows, whole, and isn't seen.
 * `let x ← e`, `let mut x ← e`, `x ← e`: `e` runs as an action, by `Worksheet.runAt`, which
-  captures what it prints; then `x` is bound to its result, which shows after what it printed.
-* A bare term `e`: `Worksheet.Step.run r e hide`, which runs an action, or shows a value.
+  captures what it prints; then `x` is bound to its result, which shows after what it printed,
+  marked and seen as a `:=` step's, with `e`'s root.
+* A bare name `x`, an identifier of one part: `seen ← Worksheet.Step.see seen r "x" key x hide`,
+  which shows a value whole and sees it, or runs an action.
+* Any other bare term `e`: `Worksheet.Step.run r e hide`, which runs an action, or shows a value,
+  whole.
 * Anything else, such as a `let` with parameters, a `for` or an `if`: nothing.
 
 A `;` that ends a step's line hides its value; an action still runs, and what it prints still
-shows. A `;` between two steps on one line only separates them, as in equarium.py. The
-program's own names, `v` and `res`, are hygienic, and each element the command adds is made at
-its step, so an error in it is at the step.
+shows. A `;` between two steps on one line only separates them, as in equarium.py. A hidden
+`let` or `:=` step is the step alone, so it isn't seen, and a hidden arrow step shows only what
+it printed.
+
+**The roots.** `rootName` reads the name a right side starts from, from its syntax, as
+equarium.py's `_root_name`: `motorcycle` for `motorcycle.known m0.t 0 |>.want [x1]`.
+
+**The type keys.** The tactic `worksheet_type_key` writes a value's type as a string. A tactic
+block runs after Lean's default instances, so a numeral's type is settled by then: `let n := 5`'s
+key is `Nat`. Each `by` block is made at its step's ref, so it's synthetic, and the infoview shows
+no goal at a step.
+
+**The program's own names,** `seen`, `v` and `res`, are made in the program's macro scope, so
+they're one name across one program's steps, and a step can't see or clash with them. Each
+element the command adds is made at its step, so an error in it is at the step.
 
 When the program doesn't elaborate, the command takes out Lean's messages, elaborates again the
 program of the steps that end before the first error, with that elaboration's messages dropped,
@@ -39,7 +57,8 @@ open Lean Elab Command Term Meta
 
 /-- A worksheet: a block of steps, each a step of a `do` block, indented under `#worksheet`.
 Each step's value shows at its step, as `#eval` shows it, so the infoview shows it with the
-cursor on the step.
+cursor on the step. A step that binds a name, from a right side that starts from a name already
+shown, is marked against what was last shown of that name, `* ` new or different and `- ` gone.
 ```
 #worksheet
   let mut x := 5      -- 5
@@ -53,6 +72,28 @@ A name can be rebound, as in any `do` block: `let mut` once, then `:=`. A bare a
 gets Lean's error, the steps before it show, and the steps after it don't run. The names are the
 block's. -/
 syntax (name := worksheet) "#worksheet" doSeq : command
+
+/-- `worksheet_type_key` closes a goal `Worksheet.TypeKey α` with `α` written as a string,
+`toString` of the expression: `let n := 5` gives `Nat`, and `[1, 2]` gives `List.{0} Nat`. Lean
+runs a tactic block after its default instances, so a numeral's type is settled by then. A type
+still unsettled then is Lean's own error at the step, as `let xs := []` is. -/
+elab "worksheet_type_key" : tactic => Tactic.withMainContext do
+  let goal ← instantiateMVars (← Tactic.getMainTarget)
+  let text := Syntax.mkStrLit (toString goal.appArg!)
+  Tactic.evalTactic (← `(tactic| exact ⟨$text⟩))
+
+/-- The name a right side starts from, as equarium.py's `_root_name`. For an identifier, its first
+part: `motorcycle` for `motorcycle.known`. For an application, `|>.` and a field of a term, the
+root of the first argument; for parentheses, the root of the term inside. So
+`motorcycle.known m0.t 0 |>.want [x1]` gives `motorcycle`. Anything else has none: an operator,
+such as `n + 1`, as equarium.py's `n = n + 1`; a type ascription; a subscript, `xs[i]`; a
+literal; a constructor's `⟨…⟩`. -/
+partial def rootName (stx : Syntax) : Option Name :=
+  if stx.isIdent then stx.getId.components.head?
+  else if stx.isOfKind ``Parser.Term.app || stx.isOfKind ``Parser.Term.pipeProj ||
+      stx.isOfKind ``Parser.Term.proj then rootName stx[0]
+  else if stx.isOfKind ``Parser.Term.paren then rootName stx[1]
+  else none
 
 /-- Whether a step's `;` hides it: when it ends its line, a comment after it aside, as in
 equarium.py. A `;` between two steps on one line only separates them. -/
@@ -81,19 +122,34 @@ def refOf (step : Syntax) : CommandElabM Term := do
 def typeOf? (optType : Syntax) : Option Term :=
   if optType.getNumArgs == 2 then some ⟨optType[1]⟩ else none
 
+/-- One of the program's own names, `n` in the program's macro scope, so a step can't see or
+clash with it. Within one program's `withFreshMacroScope`, it's the same name at every step. -/
+def ownName (n : Name) : CommandElabM Ident :=
+  return mkIdent (← MonadQuotation.addMacroScope n)
+
+/-- The term `some "n"` when a right side's root is `n`, else `none`. -/
+def rootTerm (rhs : Syntax) : CommandElabM Term :=
+  match rootName rhs with
+  | some n => `(some $(Syntax.mkStrLit n.toString))
+  | none => `(none)
+
 /-- The program's elements for one step, given whether it's hidden. Each is made under `withRef`
 of the step, so an error in one is at the step. -/
 def stepElems (step : Syntax) (hide : Bool) : CommandElabM (Array Syntax) := withRef step do
   let r ← refOf step
   let hideTerm : Term ← if hide then `(true) else `(false)
-  -- The binding's value shows.
-  let shown (x : Ident) : CommandElabM (Array Syntax) := do
+  let seen ← ownName `seen
+  -- The binding's value shows, marked against what was seen of its right side's root, and is
+  -- seen under its name.
+  let shown (x : Ident) (rhs : Syntax) : CommandElabM (Array Syntax) := do
     if hide then return #[step]
-    return #[step, ← `(doElem| Worksheet.logValue $r $x:ident)]
+    let name := Syntax.mkStrLit x.getId.toString
+    return #[step, ← `(doElem| $seen:ident ← Worksheet.logSeen $seen $r $name
+      $(← rootTerm rhs) (by worksheet_type_key) $x:ident)]
   -- A pattern, the step's `decl` at `setDecl`: `let v := e`, the step on `v`, and `v` shows.
   let pattern (decl : Syntax) (setDecl : Syntax → Syntax) : CommandElabM (Array Syntax) := do
     if hide then return #[step]
-    let v := mkIdent `v
+    let v ← ownName `v
     let rhs : Term := ⟨decl[4]⟩
     let bindV ← `(doElem| let $v:ident $[: $(typeOf? decl[2])]? := $rhs)
     return #[bindV, setDecl (decl.setArg 4 v), ← `(doElem| Worksheet.logValue $r $v:ident)]
@@ -103,12 +159,12 @@ def stepElems (step : Syntax) (hide : Bool) : CommandElabM (Array Syntax) := wit
     let setDecl (d : Syntax) := step.setArg 3 (step[3].setArg 0 d)
     if decl.isOfKind ``Parser.Term.letIdDecl then
       if !decl[1].getArgs.isEmpty then return #[step]   -- parameters: a function
-      if decl[0][0].isIdent then shown ⟨decl[0][0]⟩ else pattern decl setDecl
+      if decl[0][0].isIdent then shown ⟨decl[0][0]⟩ decl[4] else pattern decl setDecl
     else if decl.isOfKind ``Parser.Term.letPatDecl then pattern decl setDecl
     else return #[step]
   | ``Parser.Term.doReassign =>
     let decl := step[0]
-    if decl.isOfKind ``Parser.Term.letIdDeclNoBinders then shown ⟨decl[0][0]⟩
+    if decl.isOfKind ``Parser.Term.letIdDeclNoBinders then shown ⟨decl[0][0]⟩ decl[4]
     else if decl.isOfKind ``Parser.Term.letPatDecl then pattern decl (step.setArg 0 ·)
     else return #[step]
   | ``Parser.Term.doLetArrow | ``Parser.Term.doReassignArrow =>
@@ -117,22 +173,34 @@ def stepElems (step : Syntax) (hide : Bool) : CommandElabM (Array Syntax) := wit
     unless decl.isOfKind ``Parser.Term.doIdDecl do return #[step]
     let x : Ident := ⟨decl[0]⟩
     let ty? := typeOf? decl[1]
-    let res := mkIdent `res
-    let run ← `(doElem| let $res:ident ← Worksheet.runAt $r (do $(⟨decl[3]⟩):doElem))
+    let act := decl[3]
+    let rhs := if act.isOfKind ``Parser.Term.doExpr then act[0] else act
+    let res ← ownName `res
+    let run ← `(doElem| let $res:ident ← Worksheet.runAt $r (do $(⟨act⟩):doElem))
     let bind ←
       if !isLet then `(doElem| $x:ident $[: $ty?]? := $res.2)
       else if step[1].isNone then `(doElem| let $x:ident $[: $ty?]? := $res.2)
       else `(doElem| let mut $x:ident $[: $ty?]? := $res.2)
-    return #[run, bind, ← `(doElem| Worksheet.logValue $r $x:ident $res.1 $hideTerm)]
+    let name := Syntax.mkStrLit x.getId.toString
+    return #[run, bind, ← `(doElem| $seen:ident ← Worksheet.logSeen $seen $r $name
+      $(← rootTerm rhs) (by worksheet_type_key) $x:ident $res.1 $hideTerm)]
   | ``Parser.Term.doExpr =>
-    return #[← `(doElem| Worksheet.Step.run $r $(⟨step[0]⟩) $hideTerm)]
+    let e := step[0]
+    if e.isIdent && e.getId.isAtomic then
+      -- A bare name: shown whole, and seen under its name.
+      let name := Syntax.mkStrLit e.getId.toString
+      return #[← `(doElem| $seen:ident ← Worksheet.Step.see $seen $r $name
+        (by worksheet_type_key) $(⟨e⟩) $hideTerm)]
+    return #[← `(doElem| Worksheet.Step.run $r $(⟨e⟩) $hideTerm)]
   | _ => return #[step]
 
-/-- The program of a worksheet's steps, one `do` block in `CommandElabM`: each step and what
-follows it, then `pure ()`. Its own names are made in a fresh macro scope, so a step can't see or
-clash with them. -/
+/-- The program of a worksheet's steps, one `do` block in `CommandElabM`: what was seen, empty,
+then each step and what follows it, then `pure ()`. Its own names are made in a fresh macro
+scope, so a step can't see or clash with them. -/
 def program (steps : Array (Syntax × Bool)) : CommandElabM Term := withFreshMacroScope do
-  let mut elems : Array Syntax := #[]
+  let seen ← ownName `seen
+  let mut elems : Array Syntax :=
+    #[← `(doElem| let mut $seen:ident : Std.HashMap String Worksheet.Seen := {})]
   for (step, hide) in steps do
     elems := elems ++ (← stepElems step hide)
   elems := elems.push (← `(doElem| pure ()))
