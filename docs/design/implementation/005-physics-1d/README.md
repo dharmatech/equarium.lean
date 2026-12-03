@@ -1,7 +1,8 @@
 # 005 physics, 1-D
 
 **Status:** 1 of 2 checkpoints done (2026-12-03). The charter and the spec were agreed on
-2026-12-03.
+2026-12-03, and checkpoint 002's [document](checkpoints/002-the-layer.md) is approved
+(2026-12-03); the work hasn't started.
 
 equarium.py's physics layer for one axis: symbols of Equarium's own, plain or named by their
 access path and holding their parts, as equarium.py's `Var`; a particle, its states and the edges
@@ -28,8 +29,8 @@ From the [spec](spec.md#checkpoints). 1 of 2 done.
 
 | # | Checkpoint | Document | Status | Commit |
 |---|---|---|---|---|
-| 001 | the symbol | [001](checkpoints/001-the-symbol.md) | Done (2026-12-03) | the commit after `7b6ecb4` |
-| 002 | the layer | | To come | |
+| 001 | the symbol | [001](checkpoints/001-the-symbol.md) | Done (2026-12-03) | `1e8f11c` |
+| 002 | the layer | [002](checkpoints/002-the-layer.md) | Approved, not started | |
 
 A commit can't name its own hash, so each checkpoint's commit cell is filled in by the next.
 
@@ -214,4 +215,5 @@ Where 001 differs from the spec, the list of decisions above says so; the spec i
 Checkpoint 002, the layer: `Equarium/Physics/`, its axes, vectors, particles, states and edges,
 which make their symbols with `Sym.at`, and the kinematics; `EquariumExamples/Physics.lean`, with
 each misuse pinned; and Core's 2.4 on the layer, with the worksheet's and Display's two steps. Its
-document is written from the [spec](spec.md#002-the-layer) once 001 has been reviewed.
+[document](checkpoints/002-the-layer.md), written from the [spec](spec.md#002-the-layer), is
+approved (2026-12-03); a new conversation builds it.
