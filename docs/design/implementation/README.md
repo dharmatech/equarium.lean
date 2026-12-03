@@ -40,8 +40,8 @@ where Lean allows, and says so where it differs.
 | 003 | [speed](003-speed/README.md) | README | | Done (2026-12-02), `f0eb22e` |
 | 004 | [book answers](004-book-answers/README.md) | README | 002 | Done (2026-12-02), `00167a2` |
 | 005 | physics, 1-D | charter, spec, checkpoints | 001, 002 | Planned |
-| 006 | [worksheet steps](006-worksheet-steps/README.md) | charter, spec, checkpoints | 002, 003 | Done (2026-12-02) |
-| 007 | transcript mode | charter, spec, checkpoints | 006 | Planned |
+| 006 | [worksheet steps](006-worksheet-steps/README.md) | charter, spec, checkpoints | 002, 003 | Done (2026-12-02), `7ca911e` |
+| 007 | [transcript mode](007-transcript-mode/spec.md) | charter, spec, checkpoints | 006 | Spec agreed (2026-12-02), no checkpoint yet |
 | 008 | incremental 2.4 | README | 001 to 007 | Planned |
 
 The forms are a first guess, and a series can change its own when it starts. The order can move
@@ -116,7 +116,17 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
   writer is written in Lean or adapted from `transcript.py`, which already writes in place,
   watches and keeps the code safe, and weighs Lean's own `#guard_msgs`, which keeps the
   output above a command and checks it on every build. Reference: `src/equarium/transcript.py`
-  and `docs/transcripts/`.
+  and `docs/transcripts/`. *(2026-12-02: the [charter](007-transcript-mode/charter.md) is
+  written, with eight questions for the user. Probes on Lean 4.36 found that a block can check
+  the `-->` lines written under its steps itself, in 1 to 3 ms on 2.4's, so `lake build` fails
+  when they're stale, and compute its own edits; that a code action of the library writes them
+  into the editor's buffer, at a block or over the whole file; and that a run of `lean --json`
+  on a file with 2.4's block costs 1.4 s natively with Lake's environment computed once, and
+  2.6 s through `lake env`, while `lake lean` adds about 3 s for checking the imports. Whether
+  VS Code runs the action on each save wasn't checked. The user took all eight recommendations,
+  and agreed the [spec](007-transcript-mode/spec.md): results as `-->` lines under each
+  step, checked by the block, written by the library's code actions, a transcript's values
+  silent outside the editor, and two checkpoints, the results in the file and on every save.)*
 - **008 incremental 2.4:** the Lean `main_incremental_watch`, without units, as a transcript.
 
 ## Left for later
