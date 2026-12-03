@@ -3,7 +3,8 @@ import Lake
 /-!
 # equarium.lean build configuration
 
-Equarium on SymLean: the library `Equarium`, and the examples `EquariumExamples`, whose `#guard`s
+Equarium on SymLean: the library `Equarium`; `Worksheet`, a block of steps whose values show at
+their steps, which knows nothing of Equarium; and the examples `EquariumExamples`, whose `#guard`s
 and book lists check their answers, so `lake build` checks them. The examples run Equarium's and
 SymLean's code natively, from `equariumNative`, not in Lean's interpreter.
 -/
@@ -23,6 +24,11 @@ require SymLean from "../../../src/SymLean"
 
 @[default_target]
 lean_lib Equarium
+
+/-- Worksheets: `#worksheet`, a block of `do` steps, each step's value shown at its step. It
+knows nothing of Equarium, as equarium.py's transcript engine imports nothing from equarium. -/
+@[default_target]
+lean_lib Worksheet
 
 /-- The native code of `Equarium` and of every module it loads, SymLean's and Mathlib's among
 them, as one shared library. Lean's interpreter runs an imported module's code unless its native

@@ -132,6 +132,53 @@ The checks for all of this, after equarium.py's `tests/test_system.py`, and Exam
 equarium.py's `main_incremental_watch.py` builds it, are in
 [EquariumExamples/Core.lean](EquariumExamples/Core.lean).
 
+### Worksheets
+
+`#worksheet`, from the `Worksheet` library, runs a block of steps, the steps of a `do` block, and
+shows each step's value at its step, so the infoview shows it with the cursor on the step, as
+equarium.py's transcript mode shows a statement's value under it. A name is rebound as in any
+`do` block, `let mut` once, then `:=`:
+
+```lean
+import Worksheet
+
+#worksheet
+  let mut part := motorcycle
+  part := part.known t1 2
+  part := part.want [x1, v1]
+  let sol := part.solve
+  let book : List Answer := [
+    .number sol x1 ["43"],   -- m
+    .number sol v1 ["23"]]   -- m/s
+  check book
+```
+
+With the cursor on `part := part.want [x1, v1]`, the infoview shows that step's system:
+
+```
+ (2.2)  v_av = (-x0 + x1)/t1
+ (2.7)  a    = (-v0 + v1)/t1
+(2.10)  v_av = (v0 + v1)/2
+knowns: t0 = 0, x0 = 5, v0 = 15, a = 4, t1 = 2
+wants: x1, v1
+connected: v1, v_av, x1 (3 unknowns in 3 equations)
+ready: (2.7)
+```
+
+on `let sol := part.solve`, the solution, and on `check book`, which runs as a step, the book's
+lines, a ✗ being an error that fails `lake build`:
+
+```
+✓ x1: book 43, found 43.0
+✓ v1: book 23, found 23.0
+```
+
+Every value shows whole, as `#eval` shows it. A `;` at the end of a step's line hides its value. A
+step that doesn't elaborate gets Lean's error, the steps before it show, and the steps after it
+don't run. Marking each step's lines against what was last shown of its name, `* ` new or
+different and `- ` gone, as equarium.py does, is to come. The checks, and 2.4 as a worksheet, are
+in [EquariumExamples/Worksheet.lean](EquariumExamples/Worksheet.lean).
+
 ## How it works
 
 - `Equarium/Expr.lean`: expressions are SymLean's `CAS.Verified.Expr` with symbols named by
@@ -155,6 +202,10 @@ equarium.py's `main_incremental_watch.py` builds it, are in
   them.
 - `Equarium/Answers.lean`: `Answer`, the book's answers for a solution, and `check`, which
   shows whether they match.
+- `Worksheet`, a library of its own that knows nothing of Equarium: `Worksheet/Show.lean`, how a
+  step's value shows, `Shown`, and how an action runs at its step; `Worksheet/Command.lean`,
+  `#worksheet`, which builds one program from the steps, each followed by what shows its value,
+  elaborates it, evaluates it as `#eval` does, and runs it.
 
 Not here yet: Equarium's step history, `eliminate` and `isolate` as steps,
 strategies, units, the physics layer, and the proofs.
@@ -175,7 +226,7 @@ lake exe cache get
 lake build
 ```
 
-`lake build` builds the library and the examples, and the examples' `#guard`s check their
+`lake build` builds the libraries and the examples, and the examples' `#guard`s check their
 answers. It also compiles the C of every module Equarium loads, about 2600 with Mathlib's, into
 one shared library that the examples load, so that Equarium's and SymLean's code runs natively,
 not in Lean's interpreter. That takes about two minutes on 16 cores the first time, and again
