@@ -111,15 +111,16 @@ def System.render (s : System) : String :=
       rhs
   let knowns := s.knowns.map fun
     | (n, some q) => s!"{n} = {Printer.rat q}"
-    | (n, none) => n
+    | (n, none) => n.name
   let connected :=
     if a.connected.isEmpty then ["connected: none"]
     else
-      wrapped "connected: " a.connected
+      wrapped "connected: " (a.connected.map (·.name))
         s!" ({plural a.connected.length "unknown"} in {plural a.connectedLabels.length "equation"})"
   let lines :=
-    equations ++ wrapped "knowns: " knowns ++ wrapped "wants: " s.wants ++ connected ++
-      wrapped "ready: " (a.ready.map fun label => s!"({label})") ++ (s.error.map toString).toList
+    equations ++ wrapped "knowns: " knowns ++ wrapped "wants: " (s.wants.map (·.name)) ++
+      connected ++ wrapped "ready: " (a.ready.map fun label => s!"({label})") ++
+      (s.error.map toString).toList
   "\n".intercalate lines
 
 /-- A system's text, `System.render`, for `toString`, `s!"…"` and `IO.println`. -/

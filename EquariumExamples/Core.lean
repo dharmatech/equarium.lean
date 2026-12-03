@@ -1,7 +1,7 @@
 import Equarium
 
 /-!
-# The core: labels, zeros, knowns, wants, errors and the analysis
+# The core: symbols, labels, zeros, knowns, wants, errors and the analysis
 
 equarium.py's `tests/test_system.py`, on Example 2.4 with its equations written out, as its
 `tests/example_2_4.py` has them. Then 2.4 as `main_incremental_watch.py` builds it, whose analysis
@@ -48,6 +48,34 @@ def labels (s : System) : List String := s.equations.map (·.label)
 /-- The kind of the system's error, if it has one. -/
 def kindOf (s : System) : Option Error.Kind := s.error.map (·.kind)
 
+/-! ## Symbols
+
+A symbol is plain, as `sym` makes it, or a path, as `Sym.at` makes it. Two are equal when their
+parts are, and plain symbols sort first, then by name. -/
+
+#guard (Sym.at "m" "0" ["pos", "x"]).name == "m0.pos.x"
+#guard (Sym.at "m" "01" ["dt"]).name == "m01.dt"
+#guard (Sym.at "m" "" ["mass"]).name == "m.mass"
+#guard Sym.at "m" "0" ["pos", "x"] == Sym.at "m" "0" ["pos", "x"]
+-- Each pair prints alike, as in equarium.py, but the two differ.
+#guard Sym.at "m" "0" ["pos", "x"] != Sym.plain "m0.pos.x"
+#guard Sym.at "m" "0" ["pos", "x"] != Sym.at "m0" "" ["pos", "x"]
+#guard (Sym.at "m" "01" ["a", "x"]).path? == some ("m", "01", ["a", "x"])
+#guard (Sym.plain "x0").path? == none
+#guard x0.sym? == some (.plain "x0")
+#guard (x0 + 1).sym? == none
+-- Plain first, then by name, then by a path's parts: two paths named alike aren't equal.
+#guard compare (Sym.plain "z") (Sym.at "d" "1" ["t"]) == .lt
+#guard compare (Sym.at "m" "0" ["pos", "x"]) (Sym.at "m" "01" ["a", "x"]) == .lt
+#guard Sym.at "m" "01" ["t"] != Sym.at "m0" "1" ["t"]
+#guard compare (Sym.at "m" "01" ["t"]) (Sym.at "m0" "1" ["t"]) == .lt
+-- Its text is its name, and its `Repr` the name in quotes, as a list of names in an analysis.
+#guard toString (Sym.at "m" "0" ["pos", "x"]) == "m0.pos.x"
+
+/-- info: "m0.pos.x" -/
+#guard_msgs in
+#eval Sym.at "m" "0" ["pos", "x"]
+
 /-! ## Labels -/
 
 #guard labels base == ["2.2", "2.7", "2.10"]
@@ -68,36 +96,36 @@ def zeroed := System.empty.add [t0 ≐ 0] |>.known t0 0 |>.eliminateZeros
 
 -- `known t0 0` leaves the equations as written.
 #guard pre.equations.map (·.rhs) == [eq_2_2.rhs, eq_2_7.rhs, eq_2_10.rhs]
-#guard base.equations.all (!·.mentions "t0")
+#guard base.equations.all (!·.mentions (.plain "t0"))
 -- Only the equations with a zero are rewritten: (2.10) stays as written.
 #guard base.equations.getLast?.map (·.rhs) == some eq_2_10.rhs
-#guard base.fixed == ["t0"]
+#guard base.fixed.map (·.name) == ["t0"]
 -- A fixed known can't change or be forgotten; before the step it can.
 #guard kindOf (base.forget [t0]) == some .usage
 #guard kindOf (base.known t0 3) == some .usage
 #guard (base.known t0 0).error.isNone
-#guard !((pre.forget [t0]).knowns.any (·.1 == "t0"))
-#guard (pre.known t0 3).knowns.lookup "t0" == some (some 3)
+#guard !((pre.forget [t0]).knowns.any (·.1 == .plain "t0"))
+#guard (pre.known t0 3).knowns.lookup (.plain "t0") == some (some 3)
 -- A zero set later stays a symbol until the step runs again.
-#guard (base.known x0 0).equations.any (·.mentions "x0")
-#guard !((base.known x0 0).eliminateZeros.equations.any (·.mentions "x0"))
+#guard (base.known x0 0).equations.any (·.mentions (.plain "x0"))
+#guard !((base.known x0 0).eliminateZeros.equations.any (·.mentions (.plain "x0")))
 -- No zeros changes nothing.
 #guard labels (System.empty.add [eq_2_2] |>.eliminateZeros) == ["1"]
 #guard kindOf (System.empty.add [t0 ≐ 3] |>.known t0 0 |>.eliminateZeros) == some .contradiction
 
 /-! ## Knowns and wants -/
 
-#guard (System.empty.add [eq_2_2] |>.known x0 5).knowns == [("x0", some 5)]
-#guard ((base.knownSymbol D).knowns.lookup "D") == some none
+#guard (System.empty.add [eq_2_2] |>.known x0 5).knowns == [(.plain "x0", some 5)]
+#guard ((base.knownSymbol D).knowns.lookup (.plain "D")) == some none
 #guard (base.knownSymbol D).analyze.role D == .known
 -- A known given again keeps its place.
-#guard (base.known x0 7).knowns.map (·.1) == ["t0", "x0", "v0", "a"]
+#guard (base.known x0 7).knowns.map (·.1.name) == ["t0", "x0", "v0", "a"]
 -- A symbol can't be a known and a want at once.
 #guard kindOf (partA.known x1 3) == some .usage
 #guard kindOf (base.want [x0]) == some .usage
 #guard kindOf (base.forget [t1]) == some .usage
 #guard kindOf (base.want [x1, x1]) == some .usage
-#guard (partA.want [v1]).wants == ["v1"]
+#guard (partA.want [v1]).wants.map (·.name) == ["v1"]
 #guard (partA.want []).wants == []
 
 /-! ## Errors
@@ -110,8 +138,8 @@ def broken := base.want [x0] |>.known t1 2 |>.want [x1]
 #guard_msgs (whitespace := exact) in
 #eval broken.error.map toString
 
-#guard broken.error == some (.usage "x0 is known, so it can't be a want" "x0")
-#guard broken.wants == [] && !(broken.knowns.any (·.1 == "t1"))
+#guard broken.error == some (.usage "x0 is known, so it can't be a want" (Sym.plain "x0"))
+#guard broken.wants == [] && !(broken.knowns.any (·.1 == .plain "t1"))
 #guard broken.solve.error == broken.error
 #guard (base.solve.error.map (·.kind)) == some .usage   -- no wants
 #guard (base.addAs "2.2" eq_2_10).error.map (·.labels) == some ["2.2"]
@@ -131,7 +159,7 @@ info: { knowns := ["t0", "x0", "v0", "a", "t1"],
 #guard_msgs (whitespace := exact) in
 #eval analysisA
 
-#guard analysisA.connected == ["v1", "v_av", "x1"]
+#guard analysisA.connected.map (·.name) == ["v1", "v_av", "x1"]
 #guard analysisA.ready == ["2.7"]
 #guard analysisA.connectedLabels == ["2.2", "2.7", "2.10"]
 #guard analysisA.others == []
@@ -141,7 +169,7 @@ info: { knowns := ["t0", "x0", "v0", "a", "t1"],
 
 -- With no wants, nothing is connected.
 #guard base.analyze.connected == []
-#guard base.analyze.others == ["t1", "v1", "v_av", "x1"]
+#guard base.analyze.others.map (·.name) == ["t1", "v1", "v_av", "x1"]
 #guard base.analyze.ready == []
 
 /-! ## Example 2.4 as `main_incremental_watch.py` builds it
@@ -207,7 +235,7 @@ info: { knowns := ["m0.t", "m0.pos.x", "m0.vel.x", "m01.a.x", "m1.t"],
 #eval partA1.analyze
 
 -- connected: m01.dt, m01.v_av.x, m1.pos.x, m1.vel.x (4 unknowns in 4 equations)
-#guard partA1.analyze.connected == ["m01.dt", "m01.v_av.x", "m1.pos.x", "m1.vel.x"]
+#guard partA1.analyze.connected.map (·.name) == ["m01.dt", "m01.v_av.x", "m1.pos.x", "m1.vel.x"]
 #guard partA1.analyze.connectedLabels == ["1", "2", "3", "4"]
 #guard partA1.analyze.ready == ["1"]                   -- ready: (1)
 
@@ -227,7 +255,7 @@ where m1.t ≠ 0
 def partA2 := partA.want [m1.vel.x]
 
 -- connected: m01.dt, m01.v_av.x, m1.pos.x, m1.vel.x (4 unknowns in 4 equations)
-#guard partA2.analyze.connected == ["m01.dt", "m01.v_av.x", "m1.pos.x", "m1.vel.x"]
+#guard partA2.analyze.connected.map (·.name) == ["m01.dt", "m01.v_av.x", "m1.pos.x", "m1.vel.x"]
 #guard partA2.analyze.connectedLabels.length == 4
 #guard partA2.analyze.ready == ["1"]
 

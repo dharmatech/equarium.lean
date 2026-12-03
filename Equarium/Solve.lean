@@ -63,12 +63,12 @@ namespace System
 /-- A root on the way: the unknowns eliminated so far, each with its root in terms of the
 knowns and the unknowns not yet eliminated, and the conditions met. -/
 private structure Partial where
-  eliminated : List (String × E)
+  eliminated : List (Sym × E)
   nonzero : List E
   nonneg : List E
 
 /-- Eliminate the unknowns one at a time, branching on a quadratic. -/
-private partial def eliminateAll (eqs : List Eqn) (unknowns wants : List String) (acc : Partial) :
+private partial def eliminateAll (eqs : List Eqn) (unknowns wants : List Sym) (acc : Partial) :
     List Partial :=
   if unknowns.isEmpty then [acc] else
   let candidates := unknowns.flatMap fun u =>
@@ -78,7 +78,7 @@ private partial def eliminateAll (eqs : List Eqn) (unknowns wants : List String)
         | .ok iso => some (u, eq, iso)
         | .error _ => none
       else none
-  let rank (c : String × Eqn × Isolated) : Nat :=
+  let rank (c : Sym × Eqn × Isolated) : Nat :=
     c.2.2.roots.length * 1000000 + (if wants.contains c.1 then 100000 else 0)
       + c.2.2.roots.foldl (· + ·.size) 0
   match (candidates.toArray.qsort (fun a b => rank a < rank b)).toList with
@@ -96,9 +96,9 @@ private partial def eliminateAll (eqs : List Eqn) (unknowns wants : List String)
 
 /-- Substitute back: each root may name unknowns eliminated after it. The conditions keep the
 wants as symbols, and have the other unknowns replaced by their formulas. -/
-private def backSubstitute (wants : List String) (p : Partial) :
-    List (String × E) × List E × List E :=
-  let final := p.eliminated.reverse.foldl (init := ([] : List (String × E))) fun done (u, r) =>
+private def backSubstitute (wants : List Sym) (p : Partial) :
+    List (Sym × E) × List E × List E :=
+  let final := p.eliminated.reverse.foldl (init := ([] : List (Sym × E))) fun done (u, r) =>
     (u, (done.foldl (fun acc (w, f) => acc.subst w f) r).tidy) :: done
   let others := final.filter (!wants.contains ·.1)
   let close (expr : E) := (others.foldl (fun acc (w, f) => acc.subst w f) expr).tidy

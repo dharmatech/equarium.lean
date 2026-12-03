@@ -231,8 +231,11 @@ A block without results stays as it is until its own code action writes it, and 
 
 ## How it works
 
-- `Equarium/Expr.lean`: expressions are SymLean's `CAS.Verified.Expr` with symbols named by
-  strings. SymLean supplies the arithmetic, substitution and the rational normal form.
+- `Equarium/Sym.lean`: a symbol, plain, `x0`, or named by its access path, `m0.pos.x`, holding
+  its parts, as equarium.py's physics layer names its symbols; plain symbols sort first, as SymPy
+  sorts them.
+- `Equarium/Expr.lean`: expressions are SymLean's `CAS.Verified.Expr` over Equarium's symbols.
+  SymLean supplies the arithmetic, substitution and the rational normal form.
 - `Equarium/Printer.lean`: the text of an expression and of a number, as SymPy prints them,
   with `^` for powers: `a*t1^2/2 + t1*v0 + x0`, `43.0`.
 - `Equarium/Isolate.lean`: `isolate` solves one equation for one symbol, the others as

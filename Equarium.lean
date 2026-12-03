@@ -1,3 +1,4 @@
+import Equarium.Sym
 import Equarium.Printer
 import Equarium.Expr
 import Equarium.Isolate

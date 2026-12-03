@@ -1,4 +1,5 @@
 import CAS.Expr.Syntax
+import Equarium.Sym
 
 /-!
 # Printing expressions and numbers
@@ -17,9 +18,13 @@ rewritten: no distribution, no collecting of like terms, no cancelling, so `x / 
 The order is SymPy's, which sorts when it prints:
 
 * a sum's terms by their exponents over the sum's bases, compared lexicographically, the highest
-  first, with the bases sorted: the symbols by name, then the others by their text;
+  first, with the bases sorted: the plain symbols by name, then the paths by name, then the
+  others by their text;
 * a product's factors with the number first, then the constant factors (`pi`, `sqrt(2)`), then
-  the symbols by name, then the others by their text.
+  the plain symbols by name, then the paths by name, then the others by their text.
+
+Plain symbols come before paths as SymPy sorts its `Symbol` before equarium.py's `Var`:
+`g*d1.t/2`, `z + d1.t`.
 
 A square root of a symbol sorts just before the symbol. A constant factor counts as part of the
 number when a sum's terms are ordered, as in SymPy. Bases other than symbols and constants are
@@ -47,7 +52,7 @@ open CAS.Verified
 
 /-- A factor of a term: a base and its exponent. -/
 structure Factor where
-  base : Expr String
+  base : Expr Sym
   exp : Nat
   deriving Inhabited
 
@@ -85,7 +90,7 @@ end Term
 
 /-- An expression read as one term. A power of a number is a number; any other power is its
 base, as stored, with its exponent. -/
-def term : Expr String → Term
+def term : Expr Sym → Term
   | .nat n => ⟨n, [], []⟩
   | .int n => ⟨n, [], []⟩
   | .rat n d => if d == 0 then ⟨n, [], [⟨.nat 0, 1⟩]⟩ else ⟨mkRat n d, [], []⟩
@@ -98,14 +103,14 @@ def term : Expr String → Term
   | other => ⟨1, [⟨other, 1⟩], []⟩
 
 /-- An expression read as a sum: its terms, with `add`, `sub` and `neg` flattened. -/
-def terms : Expr String → List Term
+def terms : Expr Sym → List Term
   | .add a b => terms a ++ terms b
   | .sub a b => terms a ++ (terms b).map Term.neg
   | .neg a => (terms a).map Term.neg
   | other => [term other]
 
 /-- Whether an expression has a symbol in it. A base without one is a constant. -/
-def hasSymbol : Expr String → Bool
+def hasSymbol : Expr Sym → Bool
   | .var _ => true
   | .add a b | .sub a b | .mul a b | .div a b | .rpow a b => hasSymbol a || hasSymbol b
   | .neg a | .pow a _ | .sin a | .cos a | .atan a | .asin a | .acos a | .exp a | .log a
@@ -115,10 +120,11 @@ def hasSymbol : Expr String → Bool
 /-! ## The order -/
 
 /-- Where a base sorts: its group (0 a constant, 1 a symbol or a symbol's square root, 2 any
-other), then the symbol's name, then 0 for the square root and 1 for the symbol, then its
-text. -/
+other), then a plain symbol before a path, then the symbol's name, then 0 for the square root and
+1 for the symbol, then its text. -/
 structure Key where
   group : Nat
+  path : Bool := false
   name : String := ""
   sub : Nat := 0
   text : String
@@ -126,13 +132,13 @@ structure Key where
 
 /-- Whether `a` sorts before `b`. -/
 def Key.lt (a b : Key) : Bool :=
-  ((compare a.group b.group).then <| (compare a.name b.name).then <|
-    (compare a.sub b.sub).then (compare a.text b.text)) == .lt
+  ((compare a.group b.group).then <| (compare a.path b.path).then <|
+    (compare a.name b.name).then <| (compare a.sub b.sub).then (compare a.text b.text)) == .lt
 
 /-- A factor ready to sort and print: its base, its exponent, its key, and its text with the
 exponent. -/
 structure Shown where
-  base : Expr String
+  base : Expr Sym
   exp : Nat
   key : Key
   text : String
@@ -154,7 +160,7 @@ def lexGt : List Int → List Int → Bool
   | _, _ => false
 
 /-- The exponent of `base` in a term: its numerator's less its denominator's. -/
-def ShownTerm.exponent (t : ShownTerm) (base : Expr String) : Int :=
+def ShownTerm.exponent (t : ShownTerm) (base : Expr Sym) : Int :=
   let on (fs : List Shown) : Int := ((fs.find? (·.base == base)).map (·.exp)).getD 0
   on t.num - on t.den
 
@@ -204,7 +210,7 @@ def ShownTerm.text (t : ShownTerm) : String :=
 mutual
 
 /-- The text of an expression, in SymPy's syntax and order, with `^` for powers. -/
-partial def expr (x : Expr String) : String :=
+partial def expr (x : Expr Sym) : String :=
   match exception (sortTerms ((terms x).map shownTerm)) with
   | [] => "0"
   | first :: rest =>
@@ -221,8 +227,8 @@ partial def shown (f : Factor) : Shown :=
   let key : Key :=
     if !hasSymbol f.base then { group := 0, text }
     else match f.base with
-      | .var s => { group := 1, name := s, sub := 1, text }
-      | .sqrt (.var s) => { group := 1, name := s, sub := 0, text }
+      | .var s => { group := 1, path := s.isPath, name := s.name, sub := 1, text }
+      | .sqrt (.var s) => { group := 1, path := s.isPath, name := s.name, sub := 0, text }
       | _ => { group := 2, text }
   let text :=
     if f.exp == 1 then text else if bare then s!"{text}^{f.exp}" else s!"({text})^{f.exp}"
@@ -230,9 +236,9 @@ partial def shown (f : Factor) : Shown :=
 
 /-- A base's text, and whether it can take an exponent without parentheses. A sum, a product,
 a power or a negation is in parentheses. -/
-partial def base (b : Expr String) : String × Bool :=
+partial def base (b : Expr Sym) : String × Bool :=
   match b with
-  | .var s => (s, true)
+  | .var s => (s.name, true)
   | .pi => ("pi", true)
   | .e => ("E", true)
   | .nat n => (toString n, true)
@@ -249,7 +255,7 @@ partial def base (b : Expr String) : String × Bool :=
 
 /-- A side of an `rpow`: in parentheses unless it's a symbol, a natural number, `pi`, `E` or a
 function. -/
-partial def side (a : Expr String) : String :=
+partial def side (a : Expr Sym) : String :=
   match a with
   | .var _ | .nat _ | .pi | .e | .sqrt _ | .sin _ | .cos _ | .atan _ | .asin _ | .acos _
   | .exp _ | .log _ => (base a).1

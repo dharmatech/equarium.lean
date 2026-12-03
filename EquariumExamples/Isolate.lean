@@ -34,7 +34,7 @@ def describe (r : Except String Isolated) : String :=
     s!"{roots} where {nz ++ nn}"
 
 /-- Degree 1, with a denominator: x1 = x0 + v_av (t1 - t0), where t1 - t0 ≠ 0. -/
-def avgVelocity := isolate v_av ((x1 - x0) / (t1 - t0)) "x1"
+def avgVelocity := isolate v_av ((x1 - x0) / (t1 - t0)) (.plain "x1")
 /-- info: "[-t0*v_av + t1*v_av + x0] where [-t0 + t1 ≠ 0]" -/
 #guard_msgs (whitespace := exact) in
 #eval describe avgVelocity
@@ -44,7 +44,7 @@ def avgVelocity := isolate v_av ((x1 - x0) / (t1 - t0)) "x1"
 
 /-- Degree 2: the time to reach x1 at constant acceleration, where a ≠ 0 and the discriminant is
 nonnegative. -/
-def reachTime := isolate x1 (x0 + v0 * t + a * t ^ 2 / 2) "t"
+def reachTime := isolate x1 (x0 + v0 * t + a * t ^ 2 / 2) (.plain "t")
 /-- info: "[(-v0 + sqrt(-8*a*x0 + 8*a*x1 + 4*v0^2)/2)/a, (-v0 - sqrt(-8*a*x0 + 8*a*x1 + 4*v0^2)/2)/a] where [a ≠ 0, -8*a*x0 + 8*a*x1 + 4*v0^2 ≥ 0]" -/
 #guard_msgs (whitespace := exact) in
 #eval describe reachTime
@@ -53,7 +53,7 @@ def reachTime := isolate x1 (x0 + v0 * t + a * t ^ 2 / 2) "t"
   | .error _ => false
 
 /-- An atom as a coefficient: v = vx / cos α, where cos α ≠ 0. -/
-def polar := isolate vx (v * .cos α) "v"
+def polar := isolate vx (v * .cos α) (.plain "v")
 /-- info: "[vx/cos(α)] where [cos(α) ≠ 0]" -/
 #guard_msgs (whitespace := exact) in
 #eval describe polar
@@ -62,7 +62,7 @@ def polar := isolate vx (v * .cos α) "v"
   | .error _ => false
 
 /-- A symbol inside a function is refused, for now. -/
-def insideSin := isolate y (.sin θ) "θ"
+def insideSin := isolate y (.sin θ) (.plain "θ")
 /-- info: "refused: θ occurs inside sin(θ), which isolate can't invert" -/
 #guard_msgs (whitespace := exact) in
 #eval describe insideSin

@@ -68,21 +68,21 @@ structure Eqn where
 
 /-- The symbols of an equation that aren't in `knowns`, in order of occurrence, without
 repeats. -/
-def Eqn.unknowns (eq : Eqn) (knowns : List String) : List String :=
+def Eqn.unknowns (eq : Eqn) (knowns : List Sym) : List Sym :=
   ((eq.lhs.vars ++ eq.rhs.vars).filter (!knowns.contains ·)).eraseDups
 
 /-- Whether the symbol `x` occurs in the equation. -/
-def Eqn.mentions (eq : Eqn) (x : String) : Bool :=
+def Eqn.mentions (eq : Eqn) (x : Sym) : Bool :=
   eq.lhs.vars.contains x || eq.rhs.vars.contains x
 
 /-- Equations, knowns and wants. A known's value is a number, or `none` when it stays a
 symbol. -/
 structure System where
   equations : List Eqn := []
-  knowns : List (String × Option ℚ) := []
-  wants : List String := []
+  knowns : List (Sym × Option ℚ) := []
+  wants : List Sym := []
   /-- The knowns that `eliminateZeros` substituted, which can't change or be forgotten. -/
-  fixed : List String := []
+  fixed : List Sym := []
   /-- The number `add` tries first for the next equation's label. It only grows, so a label
   isn't issued again after its equation is dropped. -/
   nextLabel : Nat := 1
@@ -136,7 +136,7 @@ def addAs (s : System) (label : String) (eq : Equality) : System := s.attempt fu
     else pure { s with equations := s.equations ++ [⟨label, eq.lhs, eq.rhs⟩] }
 
 private def setKnown (s : System) (x : E) (value : Option ℚ) : System := s.attempt fun s => do
-  let some n := x.name? | throw (.usage s!"a known is a symbol, not {E.pp x}")
+  let some n := x.sym? | throw (.usage s!"a known is a symbol, not {E.pp x}")
   if s.wants.contains n then throw (.usage s!"{n} is a want, so it can't be known" n)
   if s.fixed.contains n && s.knowns.lookup n != some value then
     throw (.usage (s!"{n} = 0 was substituted by eliminateZeros, so it can't change; " ++
@@ -155,28 +155,28 @@ def knownSymbol (s : System) (x : E) : System := s.setKnown x none
 
 /-- Remove knowns. -/
 def forget (s : System) (xs : List E) : System := s.attempt fun s => do
-  let names ← xs.mapM fun x => do
-    let some n := x.name? | throw (.usage s!"{E.pp x} isn't known")
+  let syms ← xs.mapM fun x => do
+    let some n := x.sym? | throw (.usage s!"{E.pp x} isn't known")
     unless s.knowns.any (·.1 == n) do throw (.usage s!"{n} isn't known" n)
     if s.fixed.contains n then
       throw (.usage (s!"{n} was substituted by eliminateZeros, so it can't be forgotten; " ++
         "branch from before that step") n)
     pure n
-  return { s with knowns := s.knowns.filter (!names.contains ·.1) }
+  return { s with knowns := s.knowns.filter (!syms.contains ·.1) }
 
 /-- Replace the wants. `want []` clears them. -/
 def want (s : System) (xs : List E) : System := s.attempt fun s => do
-  let names ← xs.mapM fun x => do
-    let some n := x.name? | throw (.usage s!"a want is a symbol, not {E.pp x}")
+  let syms ← xs.mapM fun x => do
+    let some n := x.sym? | throw (.usage s!"a want is a symbol, not {E.pp x}")
     pure n
-  for (n, i) in names.zipIdx do
+  for (n, i) in syms.zipIdx do
     if s.knowns.any (·.1 == n) then throw (.usage s!"{n} is known, so it can't be a want" n)
-    if (names.take i).contains n then throw (.usage s!"{n} is wanted twice" n)
-  return { s with wants := names }
+    if (syms.take i).contains n then throw (.usage s!"{n} is wanted twice" n)
+  return { s with wants := syms }
 
 /-- An equation that a rewrite made: `none` when it holds, so is dropped, a contradiction when
 it is false, and itself otherwise. `symbol` is the one the rewrite substituted. -/
-def cleanup (eq : Eqn) (symbol : Option String := none) : Except Error (Option Eqn) :=
+def cleanup (eq : Eqn) (symbol : Option Sym := none) : Except Error (Option Eqn) :=
   match Equality.truth ⟨eq.lhs, eq.rhs⟩ with
   | some true => .ok none
   | some false =>
@@ -200,7 +200,7 @@ def eliminateZeros (s : System) : System := s.attempt fun s => do
   return { s with equations, fixed := s.fixed ++ zeros.filter (!s.fixed.contains ·) }
 
 /-- The knowns' numbers, as floating point. -/
-def env (s : System) (x : String) : Option Float :=
+def env (s : System) (x : Sym) : Option Float :=
   (s.knowns.lookup x).bind fun q? => q?.map fun q => Float.ofInt q.num / q.den.toFloat
 
 end System

@@ -1,3 +1,5 @@
+import Equarium.Sym
+
 /-!
 # Errors
 
@@ -27,19 +29,19 @@ inductive Error.Kind where
 structure Error where
   kind : Error.Kind
   reason : String
-  symbol : Option String := none
+  symbol : Option Sym := none
   labels : List String := []
   deriving DecidableEq, Repr
 
 namespace Error
 
 /-- A misuse. -/
-def usage (reason : String) (symbol : Option String := none) (labels : List String := []) :
+def usage (reason : String) (symbol : Option Sym := none) (labels : List String := []) :
     Error :=
   { kind := .usage, reason, symbol, labels }
 
 /-- A contradiction. -/
-def contradiction (reason : String) (symbol : Option String := none)
+def contradiction (reason : String) (symbol : Option Sym := none)
     (labels : List String := []) : Error :=
   { kind := .contradiction, reason, symbol, labels }
 

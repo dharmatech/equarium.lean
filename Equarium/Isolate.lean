@@ -45,7 +45,7 @@ structure Isolated where
 
 /-- Solve `lhs = rhs` for `x`, the other symbols as parameters: the roots, and the conditions
 they need. An error says why there are none. -/
-def isolate (lhs rhs : E) (x : String) : Except String Isolated := do
+def isolate (lhs rhs : E) (x : Sym) : Except String Isolated := do
   let expr := lhs - rhs
   let table := atoms expr
   for a in table do

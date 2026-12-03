@@ -150,8 +150,25 @@ def unrewrittenCases : List (E × String) := [
   (x / y / z, "x/(y*z)"),                                             -- x/(y*z)
   (x / y / (z / a), "a*x/(y*z)")]                                     -- a*x/(y*z)
 
+/-- A plain symbol before a path, as SymPy sorts its `Symbol` before equarium.py's `Var`, and
+paths by name. SymPy's strings are with equarium.py's `Var`s, from its venv (2026-12-03). -/
+def pathCases : List (E × String) :=
+  let g := sym "g"
+  let d1t : E := .var (Sym.at "d" "1" ["t"])
+  let m0x : E := .var (Sym.at "m" "0" ["pos", "x"])
+  let m01a : E := .var (Sym.at "m" "01" ["a", "x"])
+  [(g * d1t / 2, "g*d1.t/2"),                                         -- g*d1.t/2
+   (z + d1t, "z + d1.t"),                                             -- z + d1.t
+   (d1t - z, "-z + d1.t"),                                            -- -z + d1.t
+   (z - d1t, "z - d1.t"),                                             -- z - d1.t
+   (2 * g * d1t, "2*g*d1.t"),                                         -- 2*g*d1.t
+   (d1t ^ 2 * g + z, "g*d1.t^2 + z"),                                 -- g*d1.t**2 + z
+   (m0x + m01a, "m0.pos.x + m01.a.x"),                                -- m0.pos.x + m01.a.x
+   (a * m01a + m0x, "a*m01.a.x + m0.pos.x")]                          -- a*m01.a.x + m0.pos.x
+
 def moreCases : List (E × String) :=
-  twoFourCases ++ constantCases ++ exceptionCases ++ functionCases ++ unrewrittenCases
+  twoFourCases ++ constantCases ++ exceptionCases ++ functionCases ++ unrewrittenCases ++
+    pathCases
 
 /-- info: [] -/
 #guard_msgs in

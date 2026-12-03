@@ -8,11 +8,12 @@ import Equarium.Printer
 /-!
 # Expressions with named symbols
 
-Equarium works on SymLean's expression syntax, `CAS.Verified.Expr`, with symbols named by
-strings: `E`. SymLean supplies the arithmetic (`+`, `-`, `*`, `/`, `^` by a natural), the
-substitution `mapVars` and the rational normal form `canonicalForm`; this module adds what
-Equarium needs on top of them. The text of an expression is Equarium's own printer's
-(`Equarium/Printer.lean`), in SymPy's syntax and order, with `^` for powers.
+Equarium works on SymLean's expression syntax, `CAS.Verified.Expr`, over its own symbols,
+`Sym`, each plain or named by an access path (`Equarium/Sym.lean`): `E`. SymLean supplies the
+arithmetic (`+`, `-`, `*`, `/`, `^` by a natural), the substitution `mapVars` and the rational
+normal form `canonicalForm`; this module adds what Equarium needs on top of them. The text of an
+expression is Equarium's own printer's (`Equarium/Printer.lean`), in SymPy's syntax and order,
+with `^` for powers.
 
 Equarium imports the SymLean modules that define what it uses, here and in `Printer.lean`, not
 `CAS`, SymLean's single import for all its features: about 4300 modules load, Mathlib's among
@@ -20,8 +21,8 @@ them, where `CAS` loads 7000. A use of another part of SymLean adds its module.
 
 ## Main definitions
 
-* `E`, `sym`: expressions and their symbols.
-* `E.name?`: the name of a symbol.
+* `E`, `sym`: expressions, and a plain symbol.
+* `E.sym?`: the symbol of an expression that is one.
 * `E.vars`, `E.size`: the symbols of an expression, with repeats, and its number of nodes.
 * `E.subst`: one symbol replaced by an expression.
 * `E.tidy`: SymLean's rational normal form, as displayed. It drops the conditions the normal form
@@ -38,21 +39,21 @@ namespace Equarium
 
 open CAS.Verified CAS.Verified.Expr.Alg
 
-/-- An expression whose symbols are named by strings. -/
-abbrev E := Expr String
+/-- An expression over Equarium's symbols. -/
+abbrev E := Expr Sym
 
-/-- The symbol named `name`. -/
-def sym (name : String) : E := .var name
+/-- The plain symbol named `name`. -/
+def sym (name : String) : E := .var (.plain name)
 
 namespace E
 
-/-- The name of a symbol, or `none` for any other expression. -/
-def name? : E → Option String
+/-- The symbol of an expression that is one, or `none` for any other expression. -/
+def sym? : E → Option Sym
   | .var s => some s
   | _ => none
 
 /-- The symbols of an expression, in order of occurrence, with repeats. -/
-def vars : E → List String
+def vars : E → List Sym
   | .var s => [s]
   | .add a b | .sub a b | .mul a b | .div a b | .rpow a b => vars a ++ vars b
   | .neg a | .pow a _ | .sin a | .cos a | .atan a | .asin a | .acos a | .exp a | .log a
@@ -68,7 +69,7 @@ def size : E → Nat
 
 /-- `expr` with `x` replaced by `r` throughout: `expr.subst x r`. The expression comes first, so
 that dot notation puts it there. -/
-def subst (expr : E) (x : String) (r : E) : E :=
+def subst (expr : E) (x : Sym) (r : E) : E :=
   expr.mapVars fun s => if s = x then r else .var s
 
 /-- SymLean's rational normal form, in its display form. -/
@@ -83,7 +84,7 @@ def pp (expr : E) : String := Printer.expr expr
 
 /-- An expression's value in floating point at the symbols' values, or `none` when a symbol has
 no value. Not certified. -/
-def evalFloat (env : String → Option Float) : E → Option Float
+def evalFloat (env : Sym → Option Float) : E → Option Float
   | .nat n => some n.toFloat
   | .int n => some (Float.ofInt n)
   | .rat n d => some (Float.ofInt n / d.toFloat)

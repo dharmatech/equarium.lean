@@ -10,7 +10,7 @@ on the connected unknowns and their equations, and `System.render` shows them, a
 "connected: … (4 unknowns in 4 equations)" and "ready: (1)".
 
 equarium.py keeps the connected and the other unknowns as sets, and sorts them by name to show
-and to solve them. Here they are lists, sorted by name.
+and to solve them. Here they are lists, sorted by name, plain symbols and paths together.
 -/
 
 namespace Equarium
@@ -27,10 +27,10 @@ through the equations, wants included, and `others` the rest of the unknowns, ea
 name. `ready` and `connectedLabels` are labels, in the order of the equations. -/
 structure Analysis where
   /-- Including those with no number. -/
-  knowns : List String
-  wants : List String
-  connected : List String
-  others : List String
+  knowns : List Sym
+  wants : List Sym
+  connected : List Sym
+  others : List Sym
   /-- The equations with exactly one unknown. -/
   ready : List String
   /-- The equations with a connected unknown. -/
@@ -41,7 +41,7 @@ namespace Analysis
 
 /-- The role of the symbol `x`. -/
 def role (a : Analysis) (x : E) : Role :=
-  match x.name? with
+  match x.sym? with
   | some n =>
     if a.knowns.contains n then .known
     else if a.wants.contains n then .want
@@ -50,8 +50,8 @@ def role (a : Analysis) (x : E) : Role :=
 
 end Analysis
 
-private def sortByName (xs : List String) : List String :=
-  xs.mergeSort fun a b => decide (a ≤ b)
+private def sortByName (xs : List Sym) : List Sym :=
+  xs.mergeSort fun a b => decide (a.name ≤ b.name)
 
 namespace System
 
@@ -62,7 +62,7 @@ def analyze (s : System) : Analysis :=
   let every := (unknowns.flatMap (·.2)).eraseDups
   -- Grow from the wants: an equation with a connected unknown connects all of its unknowns.
   -- Each sweep that changes anything adds an unknown, so `every.length + 1` sweeps are enough.
-  let rec grow : Nat → List String → List String
+  let rec grow : Nat → List Sym → List Sym
     | 0, c => c
     | fuel + 1, c =>
       let c' := unknowns.foldl (init := c) fun c (_, us) =>

@@ -39,7 +39,7 @@ where Lean allows, and says so where it differs.
 | 002 | [display](002-display/README.md) | charter, spec, checkpoints | 001 | Done (2026-12-02), `4b4abf1` |
 | 003 | [speed](003-speed/README.md) | README | | Done (2026-12-02), `f0eb22e` |
 | 004 | [book answers](004-book-answers/README.md) | README | 002 | Done (2026-12-02), `00167a2` |
-| 005 | [physics, 1-D](005-physics-1d/README.md) | charter, spec, checkpoints | 001, 002 | Spec agreed; [checkpoint 001](005-physics-1d/checkpoints/001-the-symbol.md) approved, not started (2026-12-03) |
+| 005 | [physics, 1-D](005-physics-1d/README.md) | charter, spec, checkpoints | 001, 002 | 1 of 2 checkpoints done (2026-12-03) |
 | 006 | [worksheet steps](006-worksheet-steps/README.md) | charter, spec, checkpoints | 002, 003 | Done (2026-12-02), `7ca911e` |
 | 007 | [transcript mode](007-transcript-mode/README.md) | charter, spec, checkpoints | 006 | Done (2026-12-03), `ee5d65a` |
 | 008 | incremental 2.4 | README | 001 to 007 | Planned |

@@ -97,7 +97,7 @@ def exact (x : Float) : ℚ := if x < 0 then -Printer.magnitude x else Printer.m
 /-! ## Matching -/
 
 /-- The symbols of a solution: those of its equations, knowns, wants and formulas. -/
-def symbols (sol : Solution) : List String :=
+def symbols (sol : Solution) : List Sym :=
   sol.system.knowns.map (·.1) ++ sol.system.wants ++
     sol.system.equations.flatMap (fun eq => eq.lhs.vars ++ eq.rhs.vars) ++
     sol.roots.flatMap fun r => r.formulas.flatMap (·.2.vars)
@@ -106,14 +106,14 @@ def symbols (sol : Solution) : List String :=
 private def sorted (names : List String) : List String :=
   names.eraseDups.mergeSort fun a b => compare a b != .gt
 
-/-- The name of the want `x`, or `.error ()` when it isn't a want of the solution. -/
-private def wantName (sol : Solution) (x : E) : Except Unit String :=
-  match x.name? with
+/-- The symbol of the want `x`, or `.error ()` when it isn't a want of the solution. -/
+private def wantSym (sol : Solution) (x : E) : Except Unit Sym :=
+  match x.sym? with
   | some n => if sol.system.wants.contains n then .ok n else .error ()
   | none => .error ()
 
 /-- The text of `x` in a misuse: its name, or the expression. -/
-private def wantText (x : E) : String := x.name?.getD x.pp
+private def wantText (x : E) : String := (x.sym?.map (·.name)).getD x.pp
 
 /-- `none` when the solution matches the book, and otherwise what differs, as equarium.py's
 `mismatch`. A misuse, such as an answer for a symbol that isn't a want, gives the error's text,
@@ -129,7 +129,7 @@ normal form as the printed one, `E.sameAs`, so an equivalent form matches. Every
 printed formula must be in the root's formula. -/
 def mismatch : Answer → Option String
   | .number sol x printed => Id.run do
-    let .ok n := wantName sol x
+    let .ok n := wantSym sol x
       | return some (toString (Error.usage s!"{wantText x} isn't a want of the solution"))
     if printed.isEmpty then return some (toString (Error.usage s!"no printed value for {n}" n))
     if let some bad := printed.find? (decimal? · |>.isNone) then
@@ -159,9 +159,9 @@ def mismatch : Answer → Option String
         return some s!"{where_}: {p} allows ±{Printer.rat (halfUnit d)}"
     return none
   | .formula sol x expr => Id.run do
-    let .ok n := wantName sol x
+    let .ok n := wantSym sol x
       | return some (toString (Error.usage s!"{wantText x} isn't a want of the solution"))
-    let strays := sorted (expr.vars.filter (!(symbols sol).contains ·))
+    let strays := sorted ((expr.vars.filter (!(symbols sol).contains ·)).map (·.name))
     unless strays.isEmpty do
       return some (toString (Error.usage (s!"the printed formula for {n} has " ++
         s!"{", ".intercalate strays}, which isn't a symbol of the solution") n))
@@ -171,7 +171,7 @@ def mismatch : Answer → Option String
     | [] => return some s!"{where_}, found no roots ({sol.reason.getD "no reason given"})"
     | [r] =>
       let some f := r.formula x | return some s!"{where_}, found no formula"
-      let missing := sorted (expr.vars.filter (!f.vars.contains ·))
+      let missing := sorted ((expr.vars.filter (!f.vars.contains ·)).map (·.name))
       unless missing.isEmpty do
         return some s!"{where_}, found {f.pp}, which has no {", ".intercalate missing}"
       return if f.sameAs expr then none else some s!"{where_}, found {f.pp}"

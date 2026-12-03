@@ -18,8 +18,8 @@ namespace Equarium
 /-- One root: a formula for each want in terms of the knowns, its number when every known in it
 has one, and the conditions it needs, stated on the knowns and the wants. -/
 structure Root where
-  formulas : List (String × E)
-  numbers : List (String × Float)
+  formulas : List (Sym × E)
+  numbers : List (Sym × Float)
   nonzero : List E
   nonneg : List E
 
@@ -35,13 +35,11 @@ structure Solution where
 
 namespace Root
 
-private def nameOf (x : E) : String := x.name?.getD (E.pp x)
-
 /-- The formula for the want `x`. -/
-def formula (r : Root) (x : E) : Option E := r.formulas.lookup (nameOf x)
+def formula (r : Root) (x : E) : Option E := x.sym?.bind (r.formulas.lookup ·)
 
 /-- The number for the want `x`, NaN when it has none, so that a comparison with it fails. -/
-def number (r : Root) (x : E) : Float := (r.numbers.lookup (nameOf x)).getD (0 / 0)
+def number (r : Root) (x : E) : Float := (x.sym?.bind (r.numbers.lookup ·)).getD (0 / 0)
 
 end Root
 
