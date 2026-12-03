@@ -29,7 +29,7 @@ From the [spec](spec.md#checkpoints). 1 of 2 done.
 | # | Checkpoint | Document | Status | Commit |
 |---|---|---|---|---|
 | 001 | the block | [001](checkpoints/001-the-block.md) | Done (2026-12-02) | the commit after `0abb9c0` |
-| 002 | the marks | | To come | |
+| 002 | the marks | [002](checkpoints/002-the-marks.md) | Approved, not started | |
 
 A commit can't name its own hash, so each checkpoint's commit cell is filled in by the next.
 
@@ -213,5 +213,5 @@ After 001:
 ## Next
 
 Checkpoint 002, the marks: `Worksheet/Marks.lean`, what was seen of each name, the roots and the
-type keys, and 2.4 marked, as the [spec](spec.md#002-the-marks) says. Its document is written
-from the spec once the user has reviewed 001.
+type keys, and 2.4 marked, as the [spec](spec.md#002-the-marks) says. Its
+[document](checkpoints/002-the-marks.md) is approved, and the work hasn't started.
