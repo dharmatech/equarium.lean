@@ -41,7 +41,7 @@ where Lean allows, and says so where it differs.
 | 004 | [book answers](004-book-answers/README.md) | README | 002 | Done (2026-12-02), `00167a2` |
 | 005 | physics, 1-D | charter, spec, checkpoints | 001, 002 | Planned |
 | 006 | [worksheet steps](006-worksheet-steps/README.md) | charter, spec, checkpoints | 002, 003 | Done (2026-12-02), `7ca911e` |
-| 007 | [transcript mode](007-transcript-mode/spec.md) | charter, spec, checkpoints | 006 | Spec agreed (2026-12-02), no checkpoint yet |
+| 007 | [transcript mode](007-transcript-mode/README.md) | charter, spec, checkpoints | 006 | Spec agreed; [checkpoint 001](007-transcript-mode/checkpoints/001-the-results-in-the-file.md) approved, not started (2026-12-02) |
 | 008 | incremental 2.4 | README | 001 to 007 | Planned |
 
 The forms are a first guess, and a series can change its own when it starts. The order can move
