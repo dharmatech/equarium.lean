@@ -18,10 +18,12 @@ type, or of one line shows whole; and a type's key is read once Lean has settled
 
 Then 2.4 as a worksheet, with Core's `Incremental` names, each system marked against what was
 last shown of its root, as `main_incremental_watch.py` shows it, the solutions whole, and its
-book checked by `check book` as a step.
+book checked by `check book` as a step. 2.4 is a transcript, its results written under each step,
+as `main_incremental_watch.py`'s `#> ` lines, and the block checks them itself: a stale result is
+an error at its step, and a ✗ in the book an error at `check book`, so either fails the build.
 
-Each block is checked by the `#guard_msgs` above it, which holds every step's message in order.
-The block with a book takes only its info, so a ✗, an error, still fails the build.
+Every other block is checked by the `#guard_msgs` above it, which holds every step's message in
+order. None of them has results, so none is a transcript.
 -/
 
 namespace EquariumExamples.Worksheet
@@ -537,141 +539,129 @@ equarium.py's `marked_lines` marks Lean's texts: each `add`, its new equations; 
 `part_a1` and `part_a2`, against `part_a`, their wants and `connected:`. The solutions show whole,
 being of another type, as do the book and `check book`, which runs as a step and logs its lines
 there. Each is as `main_incremental_watch.py`'s, apart from the units, (4), `^` and the
-solutions' `where` line. -/
+solutions' `where` line.
 
-/--
-info: knowns: none
-wants: none
-connected: none
-ready: none
----
-info: * (1)  m01.dt     = -m0.t + m1.t
-* (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
-* (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
-  knowns: none
-  wants: none
-  connected: none
-  ready: none
----
-info:   (1)  m01.dt     = -m0.t + m1.t
-  (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
-  (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
-* (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
-  knowns: none
-  wants: none
-  connected: none
-  ready: none
----
-info:   (1)  m01.dt     = -m0.t + m1.t
-  (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
-  (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
-  (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
-* knowns: m0.t = 0
-  wants: none
-  connected: none
-  ready: none
----
-info:   (1)  m01.dt     = -m0.t + m1.t
-  (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
-  (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
-  (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
-* knowns: m0.t = 0, m0.pos.x = 5
-  wants: none
-  connected: none
-  ready: none
----
-info:   (1)  m01.dt     = -m0.t + m1.t
-  (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
-  (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
-  (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
-* knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15
-  wants: none
-  connected: none
-  ready: none
----
-info:   (1)  m01.dt     = -m0.t + m1.t
-  (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
-  (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
-  (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
-* knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15, m01.a.x = 4
-  wants: none
-  connected: none
-  ready: none
----
-info: * (1)  m01.dt     = m1.t
-  (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
-  (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
-  (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
-  knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15, m01.a.x = 4
-  wants: none
-  connected: none
-  ready: none
----
-info:   (1)  m01.dt     = m1.t
-  (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
-  (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
-  (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
-* knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15, m01.a.x = 4, m1.t = 2
-  wants: none
-  connected: none
-* ready: (1)
----
-info:   (1)  m01.dt     = m1.t
-  (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
-  (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
-  (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
-  knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15, m01.a.x = 4, m1.t = 2
-* wants: m1.pos.x
-* connected: m01.dt, m01.v_av.x, m1.pos.x,
-*            m1.vel.x (4 unknowns in 4 equations)
-  ready: (1)
----
-info: m1.pos.x = m0.pos.x + m0.vel.x*m1.t + m01.a.x*m1.t^2/2
-m1.pos.x = 43.0
-where m1.t ≠ 0
----
-info:   (1)  m01.dt     = m1.t
-  (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
-  (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
-  (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
-  knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15, m01.a.x = 4, m1.t = 2
-* wants: m1.vel.x
-* connected: m01.dt, m01.v_av.x, m1.pos.x,
-*            m1.vel.x (4 unknowns in 4 equations)
-  ready: (1)
----
-info: m1.vel.x = m0.vel.x + m01.a.x*m1.t
-m1.vel.x = 23.0
-where m1.t ≠ 0
----
-info: [✓ m1.pos.x: book 43, found 43.0, ✓ m1.vel.x: book 23, found 23.0]
----
-info: ✓ m1.pos.x: book 43, found 43.0
-✓ m1.vel.x: book 23, found 23.0
--/
-#guard_msgs (info, whitespace := exact) in
+2.4 is a transcript: each step's results are written under it, as `main_incremental_watch.py`'s
+`#> ` lines, and the block checks them itself. No `#guard_msgs` is around it: a stale result is an
+error at its step, and a ✗ in the book is an error at `check book`, so either fails the build.
+Its infos are silent, so `lake build` prints nothing for it. -/
+
 #worksheet
   let mut motorcycle := System.empty
+  --> knowns: none
+  --> wants: none
+  --> connected: none
+  --> ready: none
   motorcycle := motorcycle.add kinematics
+  --> * (1)  m01.dt     = -m0.t + m1.t
+  --> * (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+  --> * (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+  -->   knowns: none
+  -->   wants: none
+  -->   connected: none
+  -->   ready: none
   motorcycle := motorcycle.add constantAcceleration
+  -->   (1)  m01.dt     = -m0.t + m1.t
+  -->   (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+  -->   (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+  --> * (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+  -->   knowns: none
+  -->   wants: none
+  -->   connected: none
+  -->   ready: none
   motorcycle := motorcycle.known m0.t 0
+  -->   (1)  m01.dt     = -m0.t + m1.t
+  -->   (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+  -->   (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+  -->   (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+  --> * knowns: m0.t = 0
+  -->   wants: none
+  -->   connected: none
+  -->   ready: none
   -- from 5.0 m east of a signpost
   motorcycle := motorcycle.known m0.pos.x 5
+  -->   (1)  m01.dt     = -m0.t + m1.t
+  -->   (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+  -->   (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+  -->   (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+  --> * knowns: m0.t = 0, m0.pos.x = 5
+  -->   wants: none
+  -->   connected: none
+  -->   ready: none
   -- moving east at 15 m/s
   motorcycle := motorcycle.known m0.vel.x 15
+  -->   (1)  m01.dt     = -m0.t + m1.t
+  -->   (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+  -->   (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+  -->   (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+  --> * knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15
+  -->   wants: none
+  -->   connected: none
+  -->   ready: none
   -- accelerates at a constant 4.0 m/s²
   motorcycle := motorcycle.known m01.a.x 4
+  -->   (1)  m01.dt     = -m0.t + m1.t
+  -->   (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+  -->   (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+  -->   (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+  --> * knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15, m01.a.x = 4
+  -->   wants: none
+  -->   connected: none
+  -->   ready: none
   motorcycle := motorcycle.eliminateZeros
+  --> * (1)  m01.dt     = m1.t
+  -->   (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+  -->   (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+  -->   (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+  -->   knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15, m01.a.x = 4
+  -->   wants: none
+  -->   connected: none
+  -->   ready: none
   -- (a) Where is he, and how fast is he going, at t = 2.0 s?
   let part_a := motorcycle.known m1.t 2
+  -->   (1)  m01.dt     = m1.t
+  -->   (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+  -->   (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+  -->   (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+  --> * knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15, m01.a.x = 4, m1.t = 2
+  -->   wants: none
+  -->   connected: none
+  --> * ready: (1)
   let part_a1 := part_a.want [m1.pos.x]
+  -->   (1)  m01.dt     = m1.t
+  -->   (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+  -->   (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+  -->   (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+  -->   knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15, m01.a.x = 4, m1.t = 2
+  --> * wants: m1.pos.x
+  --> * connected: m01.dt, m01.v_av.x, m1.pos.x,
+  --> *            m1.vel.x (4 unknowns in 4 equations)
+  -->   ready: (1)
   let sol_a1 := part_a1.solve
+  --> m1.pos.x = m0.pos.x + m0.vel.x*m1.t + m01.a.x*m1.t^2/2
+  --> m1.pos.x = 43.0
+  --> where m1.t ≠ 0
   -- how fast is he going
   let part_a2 := part_a.want [m1.vel.x]
+  -->   (1)  m01.dt     = m1.t
+  -->   (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+  -->   (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+  -->   (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+  -->   knowns: m0.t = 0, m0.pos.x = 5, m0.vel.x = 15, m01.a.x = 4, m1.t = 2
+  --> * wants: m1.vel.x
+  --> * connected: m01.dt, m01.v_av.x, m1.pos.x,
+  --> *            m1.vel.x (4 unknowns in 4 equations)
+  -->   ready: (1)
   let sol_a2 := part_a2.solve
+  --> m1.vel.x = m0.vel.x + m01.a.x*m1.t
+  --> m1.vel.x = 23.0
+  --> where m1.t ≠ 0
   let book : List Answer := [
     .number sol_a1 m1.pos.x ["43"],   -- m
     .number sol_a2 m1.vel.x ["23"]]   -- m/s
+  --> [✓ m1.pos.x: book 43, found 43.0, ✓ m1.vel.x: book 23, found 23.0]
   check book
+  --> ✓ m1.pos.x: book 43, found 43.0
+  --> ✓ m1.vel.x: book 23, found 23.0
 
 end EquariumExamples.Worksheet

@@ -182,8 +182,42 @@ shows whole: a bare name, such as `part` alone, a value from no seen name, a val
 such as a solution after a system, and one line after one line. A `;` at the end of a step's line
 hides its value, and a hidden step isn't seen, so the next one shows both changes. A step that
 doesn't elaborate gets Lean's error, the steps before it show, and the steps after it don't run.
-The checks, and 2.4 as a worksheet, are in
-[EquariumExamples/Worksheet.lean](EquariumExamples/Worksheet.lean).
+
+A worksheet's results can be written into the file, as `-->` lines under each step, by the
+block's code action, "Write the worksheet's results", from the light bulb or Ctrl+. with the
+cursor in the block. A block with results checks them: where a step's results are stale, an error
+at the step fails `lake build`. Its values are then silent in `lake build` and in the infoview's
+list of all messages, since the file has them; the infoview still shows a step's value with the
+cursor on it. The worksheet above, written, from `part := part.want [x1, v1]` on:
+
+```lean
+  part := part.want [x1, v1]
+  -->    (2.2)  v_av = (-x0 + x1)/t1
+  -->    (2.7)  a    = (-v0 + v1)/t1
+  -->   (2.10)  v_av = (v0 + v1)/2
+  -->   knowns: t0 = 0, x0 = 5, v0 = 15, a = 4, t1 = 2
+  --> * wants: x1, v1
+  --> * connected: v1, v_av, x1 (3 unknowns in 3 equations)
+  -->   ready: (2.7)
+  let sol := part.solve
+  --> x1 = a*t1^2/2 + t1*v0 + x0
+  --> x1 = 43.0
+  --> v1 = a*t1 + v0
+  --> v1 = 23.0
+  --> where t1 ≠ 0
+  let book : List Answer := [
+    .number sol x1 ["43"],   -- m
+    .number sol v1 ["23"]]   -- m/s
+  --> [✓ x1: book 43, found 43.0, ✓ v1: book 23, found 23.0]
+  check book
+  --> ✓ x1: book 43, found 43.0
+  --> ✓ v1: book 23, found 23.0
+```
+
+A ✗ is written after `error:`, and is still an error that fails the build. The checks of the
+steps and the marks, and 2.4 as a transcript, are in
+[EquariumExamples/Worksheet.lean](EquariumExamples/Worksheet.lean), and the checks of the results
+in the file in [EquariumExamples/Transcript.lean](EquariumExamples/Transcript.lean).
 
 ## How it works
 
@@ -211,9 +245,12 @@ The checks, and 2.4 as a worksheet, are in
 - `Worksheet`, a library of its own that knows nothing of Equarium: `Worksheet/Marks.lean`, how
   a value's lines are marked against what was seen, matched by a longest common subsequence;
   `Worksheet/Show.lean`, how a step's value shows, `Shown`, how an action runs at its step, and
-  what was seen of each name, against which a step's value is marked; `Worksheet/Command.lean`,
-  `#worksheet`, which builds one program from the steps, each followed by what shows its value,
-  elaborates it, evaluates it as `#eval` does, and runs it.
+  what was seen of each name, against which a step's value is marked; `Worksheet/Transcript.lean`,
+  the results in the file: which lines are a step's results, what is written under it, the check
+  of a block with results, with its values silent, and the block's code action, which writes
+  them; `Worksheet/Command.lean`, `#worksheet`, which builds one program from the steps, each
+  followed by what shows its value, elaborates it, evaluates it as `#eval` does, runs it, and
+  hands what the steps logged, and where the block stopped, to `Transcript`.
 
 Not here yet: Equarium's step history, `eliminate` and `isolate` as steps,
 strategies, units, the physics layer, and the proofs.

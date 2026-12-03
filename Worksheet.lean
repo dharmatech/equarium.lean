@@ -18,6 +18,9 @@ made from one already shown is marked against it, `* ` new or different and `- `
   IO.println s!"x is {x}"         -- x is 11
 ```
 
+A block's results can also be written into the file, as `-->` lines under each step, and the
+block then checks them itself ("Transcripts", below).
+
 ## The steps
 
 A step is one element of the `do` sequence, at its top level. What each shows:
@@ -49,7 +52,7 @@ step.
 
 A step that doesn't elaborate gets Lean's error, the steps before it show, and the steps after it
 don't run, as equarium.py stops at an error. An action that throws stops the steps after it too.
-What a `for` or an `if` logs lands on the block's first line, not at its step.
+What a `for` or an `if` logs or prints lands on the block's first line, not at its step.
 
 ## Names
 
@@ -99,7 +102,52 @@ and at the third `410000`, whole, a `Nat` after a list.
   replaced by a different number pairs its lines by their first words, the unpaired old ones gone
   and the unpaired new ones new. `Worksheet.Marks` says where this differs from equarium.py.
 
-## Later
+## Transcripts
 
-Writing the results into the file, as equarium.py's transcript mode does (series 007).
+A block's results can be written into the file, as `-->` comment lines under each step, so the
+file reads as a worksheet without running anything, as equarium.py's transcript mode writes `#> `
+lines under each statement. The worksheet above, written:
+
+```lean
+#worksheet
+  let mut x := 5
+  --> 5
+  x := x * 2
+  --> 10
+  x := x + 1;
+  let names := ["Ada", "Grace"]
+  --> ["Ada", "Grace"]
+  names.map String.toUpper
+  --> ["ADA", "GRACE"]
+  IO.println s!"x is {x}"
+  --> x is 11
+```
+
+The `-->` lines are comments, so the block is the same program with them or without them.
+
+- **A result line** is a line that, after its indentation, is `-->` alone or starts with `--> `.
+  Only the result lines directly under a step's last line, or under `#worksheet`, are its
+  results, up to the first line that isn't one; a `-->` line anywhere else is a comment like any
+  other.
+- **What is written under a step** is each message at the step, in order, each line of it after
+  `--> `, at the step's column: an info as it is, and a warning or an error after `warning:` or
+  `error:`, as `#guard_msgs` writes them, so a ✗ is written as `--> error: ✗ …`. Under
+  `#worksheet` is what lands on the block, such as what a `for` logs or prints. The linters'
+  warnings, which Lean logs once the command is done, aren't written.
+- **The check.** A block with results under any of its lines is a transcript, and checks them:
+  where a step's results aren't what it shows now, an error at the step, so `lake build` fails
+  when they're stale. A transcript's values are silent: the infoview shows a step's value with the
+  cursor on it, without a squiggle, and `lake build` and `#guard_msgs` don't show it, since the
+  file has it. With `x := x * 3` for `x := x * 2` above, the block gets an error at that step and
+  at the last, whose results are stale.
+- **Where the block stopped.** A step that doesn't elaborate, or whose action throws, stops the
+  block: its results are written, Lean's error with the rest, but not checked, since the build
+  fails on that error already, and the lines after it are left as they are. A `sorry` runs
+  nothing, and leaves every step's results.
+- **The code action,** "Write the worksheet's results", from the light bulb or Ctrl+. with the
+  cursor in the block, from `#worksheet` to its last step, writes what each step shows now under
+  it: `--> 15` and `--> x is 16` in the stale block above. A block without results becomes a
+  transcript by it.
+
+Writing every transcript's results on each save is to come (series 007, checkpoint 002).
 -/

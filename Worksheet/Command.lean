@@ -1,6 +1,7 @@
 import Lean.Elab.Command
 import Lean.Elab.Eval
 import Worksheet.Show
+import Worksheet.Transcript
 
 /-!
 # The `#worksheet` command
@@ -46,9 +47,23 @@ they're one name across one program's steps, and a step can't see or clash with 
 element the command adds is made at its step, so an error in it is at the step.
 
 When the program doesn't elaborate, the command takes out Lean's messages, elaborates again the
-program of the steps that end before the first error, with that elaboration's messages dropped,
-and runs it. Then it puts Lean's messages back, after the steps', so the messages come in the
-order of the steps.
+program of the steps that end before the first error by position, with that elaboration's
+messages dropped, and runs it. Then it puts Lean's messages back, after the steps', so the
+messages come in the order of the steps.
+
+**Where the block stopped.** `run` returns where the block stopped, `none` when every step ran:
+at the step of the first error by position, when the program doesn't elaborate; at the step whose
+action throws, the error caught and logged as Lean would log it; and at the block itself for a
+`sorry`, for an error in no step, such as one thrown in a `for` or an `if`, and when the steps
+before the first error don't elaborate on their own. An interrupt is thrown again.
+
+**What a `for` or an `if` prints,** which no step captures, is captured by the command, and
+logged as one info on the block, after what the block logged.
+
+**After the steps have run,** `transcribe`, from `Worksheet.Transcript`, takes everything the
+block logged and where it stopped: it puts the messages back, an info silent in a transcript,
+checks a transcript's results, with an error at each stale step, and leaves the block's edits in
+the info tree for its code action.
 -/
 
 namespace Worksheet
@@ -70,8 +85,15 @@ shown, is marked against what was last shown of that name, `* ` new or different
 A name can be rebound, as in any `do` block: `let mut` once, then `:=`. A bare action, such as
 `IO.println "hi"` or a `CommandElabM` action, runs at its step. A step that doesn't elaborate
 gets Lean's error, the steps before it show, and the steps after it don't run. The names are the
-block's. -/
+block's. Each step's results can be written into the file, as `-->` lines under it, by the
+block's code action "Write the worksheet's results". A block with results checks them, with an
+error at each step whose results are stale, and its values are then silent outside the
+editor. -/
 syntax (name := worksheet) "#worksheet" doSeq : command
+
+/- The block's code action, "Write the worksheet's results", from `Worksheet.Transcript`,
+declared here, where the command's syntax is. -/
+attribute [command_code_action worksheet] writeBlock
 
 /-- `worksheet_type_key` closes a goal `Worksheet.TypeKey α` with `α` written as a string,
 `toString` of the expression: `let n := 5` gives `Nat`, and `[1, 2]` gives `List.{0} Nat`. Lean
@@ -239,30 +261,73 @@ def taking {α : Type} (x : CommandElabM α) : CommandElabM (α × MessageLog) :
     modify fun s => { s with messages := saved ++ s.messages }
     throw ex
 
-/-- `#worksheet`: build the program of every step, elaborate it and run it. When it doesn't
-elaborate, run the steps before the first error, then put back Lean's messages. -/
-@[command_elab worksheet] unsafe def elabWorksheet : CommandElab := fun stx => do
-  let steps := steps stx[1]
+/-- Where an error stopped the block: `.step i` for the step whose range, from its first token to
+its last, in bytes, has the error's position, and `.block` when no step has it or there's no
+position. -/
+def stopAt (steps : Array Syntax) (pos? : Option String.Pos.Raw) : Stop :=
+  let has (p : String.Pos.Raw) (s : Syntax) := s.getPos?.any (· ≤ p) && s.getTailPos?.any (p ≤ ·)
+  match pos? >>= fun p => steps.findIdx? (has p) with
+  | some i => .step i
+  | none => .block
+
+/-- Run a worksheet's steps, and return where the block stopped, `none` when every step ran.
+
+It builds the program of every step, elaborates it and, when that works, puts back the
+elaboration's messages and runs it. An action that throws is caught and its error logged, as Lean
+would log it, at its ref; the block stopped at the step whose action threw, or at the block for an
+error thrown in a `for` or an `if`, which is at the command.
+
+When the program doesn't elaborate, the block stops at the step of the first error by position,
+not the first logged, or at the block when no step has it, or for a `sorry`, with no error. The
+program of the steps that end at or before that error is elaborated and run: when it doesn't
+elaborate, the block stopped at the block, since nothing ran, and when it throws, at its error.
+Then Lean's messages are put back, after the steps', and for a `sorry` an error on the block says
+why nothing ran. An interrupt is thrown again. -/
+unsafe def run (steps : Array (Syntax × Bool)) : CommandElabM (Option Stop) := do
+  let stepStx := steps.map (·.1)
   let (act?, logged) ← taking do elabProgram (← program steps)
   if let some act := act? then
     modify fun s => { s with messages := s.messages ++ logged }
-    act
-    return
+    try
+      act
+      return none
+    catch ex =>
+      if ex.isInterrupt then throw ex
+      logException ex
+      return some (stopAt stepStx ex.getRef.getPos?)
   let fileMap ← getFileMap
-  let before := match logged.toList.find? (·.severity == .error) with
-    | some err =>
-      let pos := fileMap.ofPosition err.pos
-      steps.filter fun (step, _) => step.getTailPos?.any (· ≤ pos)
+  let first? := (logged.toList.filter (·.severity == .error)).map (fileMap.ofPosition ·.pos)
+    |>.foldl (fun least p => if least.all (p < ·) then some p else least) none
+  let mut stop := stopAt stepStx first?
+  let before := match first? with
+    | some pos => steps.filter fun (step, _) => step.getTailPos?.any (· ≤ pos)
     | none => #[]
   try
     unless before.isEmpty do
       let (act?, _) ← taking do elabProgram (← program before)
-      if let some act := act? then act
+      match act? with
+      | some act => act
+      | none => stop := .block
   catch ex =>
+    if ex.isInterrupt then throw ex
     logException ex
+    stop := stopAt stepStx ex.getRef.getPos?
   modify fun s => { s with messages := s.messages ++ logged }
   unless logged.hasErrors do
     logError "Aborting the worksheet, since it depends on the 'sorry' axiom, which can lead to \
       runtime instability and crashes."
+  return some stop
+
+/-- `#worksheet`: run the steps, with what a `for` or an `if` prints captured and logged as one
+info on the block, after what the block logged; then hand everything the block logged, and where
+it stopped, to `transcribe`, which puts the messages back, checks a transcript's results and
+leaves the block's edits. An action step's output is still captured by `runAt`, at its step. -/
+@[command_elab worksheet] unsafe def elabWorksheet : CommandElab := fun stx => do
+  let steps := steps stx[1]
+  let (stop?, logged) ← taking do
+    let (printed, stop?) ← IO.FS.withIsolatedStreams (run steps)
+    logText stx printed none
+    return stop?
+  transcribe stx (steps.map (·.1)) logged stop?
 
 end Worksheet

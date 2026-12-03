@@ -37,8 +37,9 @@ namespace Worksheet
 
 open Lean Elab Command
 
-/-- The widest a line of a value runs before `Format` wraps it: 79 columns in a transcript, after
-its `#> ` and a two-character mark. -/
+/-- The widest a line of a value runs before `Format` wraps it, so that a step and an `#eval` of
+its value agree. Written under a step indented by two, after `--> ` and a two-character mark, a
+line of a value takes at most 82 columns. -/
 def WIDTH : Nat := 74
 
 /-- How a value shows: its text, or `none` for one that shows nothing. A type's own instance wins,

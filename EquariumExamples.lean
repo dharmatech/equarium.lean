@@ -5,6 +5,7 @@ import EquariumExamples.UP15e.Ch02.Examples.N04
 import EquariumExamples.Display
 import EquariumExamples.Answers
 import EquariumExamples.Worksheet
+import EquariumExamples.Transcript
 
 /-!
 # Examples
@@ -12,5 +13,6 @@ import EquariumExamples.Worksheet
 Each module checks its answers with `#guard`, and what each `#eval` shows with `#guard_msgs`,
 so `lake build` checks them all. N04 and Core list the book's answers, which `check` checks:
 a ✗ fails the build. `Worksheet.lean` checks what each step of a worksheet shows, and how it's
-marked against what was shown before.
+marked against what was shown before; 2.4's worksheet there checks its own results, written in the
+file. `Transcript.lean` checks how a worksheet's results are written into the file.
 -/
