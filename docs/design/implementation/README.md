@@ -39,9 +39,9 @@ where Lean allows, and says so where it differs.
 | 002 | [display](002-display/README.md) | charter, spec, checkpoints | 001 | Done (2026-12-02), `4b4abf1` |
 | 003 | [speed](003-speed/README.md) | README | | Done (2026-12-02), `f0eb22e` |
 | 004 | [book answers](004-book-answers/README.md) | README | 002 | Done (2026-12-02), `00167a2` |
-| 005 | physics, 1-D | charter, spec, checkpoints | 001, 002 | Planned |
+| 005 | [physics, 1-D](005-physics-1d/spec.md) | charter, spec, checkpoints | 001, 002 | Spec agreed (2026-12-03), no checkpoint yet |
 | 006 | [worksheet steps](006-worksheet-steps/README.md) | charter, spec, checkpoints | 002, 003 | Done (2026-12-02), `7ca911e` |
-| 007 | [transcript mode](007-transcript-mode/README.md) | charter, spec, checkpoints | 006 | Done (2026-12-03) |
+| 007 | [transcript mode](007-transcript-mode/README.md) | charter, spec, checkpoints | 006 | Done (2026-12-03), `ee5d65a` |
 | 008 | incremental 2.4 | README | 001 to 007 | Planned |
 
 The forms are a first guess, and a series can change its own when it starts. The order can move
@@ -89,7 +89,18 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
   (`particle m (x): m0, m1`, `m01: m0 → m1`). The design question is whether a symbol's name
   stays a string or becomes a structure, as equarium.py's `Var` is. Reference:
   `src/equarium/physics/` (`particles.py`, `kinematics.py`, `symbols.py`, `axes.py`) and
-  equarium.py's series 004 and 005.
+  equarium.py's series 004 and 005. *(2026-12-03: the [charter](005-physics-1d/charter.md) is
+  written, with eight questions for the user. Probes on Lean 4.36 found that the layer works over
+  today's string symbols, 2.4's worksheet on it showing what its transcript shows, and that with
+  a particle's count and axes in its type every misuse is an error when the file is checked; that
+  the core takes a structured symbol in 84 changed lines, every example's output the same, and
+  its printer then puts a plain symbol before the layer's, as SymPy does; and that natively a
+  symbol that holds its parts costs about 4 ms on 2.4's solve of 16. The user took all eight
+  recommendations, and agreed the [spec](005-physics-1d/spec.md): a symbol of Equarium's own,
+  plain or a path holding its parts; a particle, its states and edges holding names, with its
+  count and axes in its type, so every misuse fails the build; axes `x` and `y`; the layer in
+  `Equarium/Physics/`; and two checkpoints, the core's symbol, then the layer with Core's 2.4 on
+  it.)*
 - **006 worksheet steps:** Lean can't rebind a top-level name, and a `def` shows nothing, so
   `motorcycle = motorcycle.known(...)` needs a form of its own: a block whose steps can rebind a
   name, each step's value logged at its own line, for the infoview, and marked against the

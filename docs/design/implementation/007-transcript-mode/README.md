@@ -30,7 +30,7 @@ From the [spec](spec.md#checkpoints). 2 of 2 done.
 | # | Checkpoint | Document | Status | Commit |
 |---|---|---|---|---|
 | 001 | the results in the file | [001](checkpoints/001-the-results-in-the-file.md) | Done (2026-12-02) | `e38d20f` |
-| 002 | on every save | [002](checkpoints/002-on-every-save.md) | Done (2026-12-03) | the commit after `e25a749` |
+| 002 | on every save | [002](checkpoints/002-on-every-save.md) | Done (2026-12-03) | `ee5d65a` |
 
 A commit can't name its own hash, so each checkpoint's commit cell is filled in by the next.
 
