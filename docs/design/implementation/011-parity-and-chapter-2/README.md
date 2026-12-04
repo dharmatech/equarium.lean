@@ -1,6 +1,6 @@
 # 011 parity catalog and chapter 2
 
-**Status:** Done (2026-12-03).
+**Status:** Done (2026-12-03), `dd7eaf9`.
 
 Two parts. [Parity with equarium.py](../parity.md), the catalog: every feature of equarium.py's
 library, module by module, and every example script under its `examples/up_15e/`, each with its

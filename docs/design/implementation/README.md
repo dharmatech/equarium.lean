@@ -54,7 +54,8 @@ where Lean allows, and says so where it differs.
 | 008 | [incremental 2.4](008-incremental-2-4/README.md) | README | 001 to 007 | Done (2026-12-03), `39cd17b` |
 | 009 | [incremental 2.6 and 2.7](009-incremental-2-6-2-7/README.md) | README | 008 | Done (2026-12-03), `9958f38` |
 | 010 | [incremental 2.5](010-incremental-2-5/README.md) | README | 005, 009 | Done (2026-12-03), `961ff21` |
-| 011 | [parity catalog and chapter 2](011-parity-and-chapter-2/README.md) | README | 010 | Done (2026-12-03) |
+| 011 | [parity catalog and chapter 2](011-parity-and-chapter-2/README.md) | README | 010 | Done (2026-12-03), `dd7eaf9` |
+| 012 | [rewrites as steps, and history](012-rewrites-and-history/spec.md) | charter, spec, checkpoints | 011 | Spec agreed (2026-12-03), no checkpoint yet |
 
 The forms are a first guess, and a series can change its own when it starts. The order can move
 where the "builds on" column allows: 003 can go anywhere before 006, and 005 is independent of
@@ -208,6 +209,24 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
   states; `keep`'s test seeing the knowns' numbers; and a solution's number given to `known`, its
   exact value by a coercion. The segments script waits on SymLean's speed: one `canonicalForm` in
   its first solve takes 111 s. See [011's README](011-parity-and-chapter-2/README.md).)*
+- **012 rewrites as steps, and history:** equarium.py's steps and history, and its rewrites, the
+  catalog's 13 rows marked 012: each system's step and the system before it, `show_history()`,
+  the equations' origins and `show(origins=True)`, equality of systems, `eliminate` and
+  `isolate` as steps, `equation(label)`, `add_both_sides` and `multiply_both_sides`, and
+  `EliminationError` and `IsolationError`; and the three scripts they bring, 2.5's two
+  step-by-step scripts and Table 2.5. Reference: `src/equarium/system.py`, `rewrite.py`,
+  `steps.py`, `equations.py`, `display.py`, and equarium.py's series 002. *(2026-12-03: the
+  [charter](012-rewrites-and-history/charter.md) is written, with ten questions for the user.
+  Probes on `dd7eaf9` found that a prototype of `eliminate` and `isolate`, about 70 lines on
+  today's `System`, takes each script to its end: every one of the 14 automatic picks, by the
+  root's size, is the Python's, and every stage is the Python's but where SymLean's forms differ,
+  all three in about 0.6 s natively; and that Lean 4.36 takes a system that holds its step and
+  the system before it, a recursive structure, and an equation that holds its origin, mutual with
+  it. The user took all ten recommendations, and agreed the
+  [spec](012-rewrites-and-history/spec.md): a system's step and the system before it, equality
+  by content, `eliminate` picking by the root's size, a rewrite's conditions shown in the
+  history, `withOrigins` and `history` values that show, two more error kinds, and two
+  checkpoints, the history, then the rewrites with the three scripts.)*
 
 ## Left for later
 
