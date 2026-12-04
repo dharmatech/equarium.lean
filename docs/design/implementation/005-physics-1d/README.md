@@ -29,7 +29,7 @@ From the [spec](spec.md#checkpoints). 2 of 2 done.
 | # | Checkpoint | Document | Status | Commit |
 |---|---|---|---|---|
 | 001 | the symbol | [001](checkpoints/001-the-symbol.md) | Done (2026-12-03) | `1e8f11c` |
-| 002 | the layer | [002](checkpoints/002-the-layer.md) | Done (2026-12-03) | the commit after `afc8d01` |
+| 002 | the layer | [002](checkpoints/002-the-layer.md) | Done (2026-12-03) | `f4571e0` |
 
 A commit can't name its own hash, so each checkpoint's commit cell is filled in by the next.
 

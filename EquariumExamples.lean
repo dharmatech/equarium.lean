@@ -7,6 +7,7 @@ import EquariumExamples.Answers
 import EquariumExamples.Worksheet
 import EquariumExamples.Transcript
 import EquariumExamples.Physics
+import EquariumExamples.UP15e.Ch02.Examples.N04Incremental
 
 /-!
 # Examples
@@ -14,8 +15,9 @@ import EquariumExamples.Physics
 Each module checks its answers with `#guard`, and what each `#eval` shows with `#guard_msgs`,
 so `lake build` checks them all. N04 and Core list the book's answers, which `check` checks:
 a ✗ fails the build. `Worksheet.lean` checks what each step of a worksheet shows, and how it's
-marked against what was shown before; 2.4's worksheet there checks its own results, written in the
-file. `Transcript.lean` checks how a worksheet's results are written into the file.
-`Physics.lean` checks the physics layer: its symbols, its equations, how its model shows, and
-each misuse, pinned as the error it gives.
+marked against what was shown before. `Transcript.lean` checks how a worksheet's results are
+written into the file. `Physics.lean` checks the physics layer: its symbols, its equations, how
+its model shows, and each misuse, pinned as the error it gives. `N04Incremental.lean` is 2.4 as
+`main_incremental_watch.py` builds it, on the physics layer, a transcript that checks its own
+results, its book's answers among them.
 -/

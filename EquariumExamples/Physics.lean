@@ -235,7 +235,8 @@ example :=
 /-! ## 2.4's first steps, as a worksheet
 
 As `main_incremental_watch.py` starts, with the layer's names: the particle, its states,
-destructured, and its edge. -/
+destructured, and its edge. The whole of 2.4, as a transcript, is
+`EquariumExamples/UP15e/Ch02/Examples/N04Incremental.lean`. -/
 
 /--
 info: particle m (x): m0, m1

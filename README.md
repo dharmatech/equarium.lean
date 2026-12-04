@@ -215,9 +215,9 @@ cursor on it. The worksheet above, written, from `part := part.want [x1, v1]` on
 ```
 
 A ✗ is written after `error:`, and is still an error that fails the build. The checks of the
-steps and the marks, and 2.4 as a transcript, are in
-[EquariumExamples/Worksheet.lean](EquariumExamples/Worksheet.lean), and the checks of the results
-in the file in [EquariumExamples/Transcript.lean](EquariumExamples/Transcript.lean).
+steps and the marks are in [EquariumExamples/Worksheet.lean](EquariumExamples/Worksheet.lean),
+and the checks of the results in the file in
+[EquariumExamples/Transcript.lean](EquariumExamples/Transcript.lean).
 
 On every save, the file's code action, "Write every worksheet's results", writes every
 transcript's results in the file, with this setting in VS Code's `settings.json`:
@@ -228,6 +228,52 @@ transcript's results in the file, with this setting in VS Code's `settings.json`
 
 A block without results stays as it is until its own code action writes it, and a block inside
 `#guard_msgs` is left to its test.
+
+### Example 2.4, step by step
+
+[N04Incremental.lean](EquariumExamples/UP15e/Ch02/Examples/N04Incremental.lean) is equarium.py's
+`main_incremental_watch.py` in Lean, without units: Example 2.4 built up a step at a time on the
+physics layer, as a transcript, each step's results written under it and checked by the block.
+It starts from the particle, its states and its edge, and adds the kinematics equations from the
+model, each system marked against the one before:
+
+```lean
+open Equarium Physics
+
+#worksheet
+  let m := Particle.new "m" 2 .x
+  --> particle m (x): m0, m1
+  let (m0, m1) := m.states
+  --> (m0, m1)
+  let m01 := m.edge 0 1
+  --> m01: m0 → m1
+  let mut motorcycle := System.empty
+  --> knowns: none
+  --> wants: none
+  --> connected: none
+  --> ready: none
+  motorcycle := motorcycle.add m.kinematics
+  --> * (1)  m01.dt     = -m0.t + m1.t
+  --> * (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+  --> * (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+  -->   knowns: none
+  -->   wants: none
+  -->   connected: none
+  -->   ready: none
+  motorcycle := motorcycle.add m01.constantAcceleration
+  -->   (1)  m01.dt     = -m0.t + m1.t
+  -->   (2)  m01.v_av.x = (-m0.pos.x + m1.pos.x)/m01.dt
+  -->   (3)  m01.a.x    = (-m0.vel.x + m1.vel.x)/m01.dt
+  --> * (4)  m01.v_av.x = (m0.vel.x + m1.vel.x)/2
+  -->   knowns: none
+  -->   wants: none
+  -->   connected: none
+  -->   ready: none
+```
+
+From there it goes on as the Python does: the four knowns, `eliminateZeros`, part (a)'s time and
+its two wants, each solved, `m1.pos.x = 43.0` and `m1.vel.x = 23.0`, and the book's answers,
+checked by `check book`. With the setting above, each save writes every step's results.
 
 ## How it works
 

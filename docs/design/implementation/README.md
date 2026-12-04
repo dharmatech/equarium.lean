@@ -39,10 +39,10 @@ where Lean allows, and says so where it differs.
 | 002 | [display](002-display/README.md) | charter, spec, checkpoints | 001 | Done (2026-12-02), `4b4abf1` |
 | 003 | [speed](003-speed/README.md) | README | | Done (2026-12-02), `f0eb22e` |
 | 004 | [book answers](004-book-answers/README.md) | README | 002 | Done (2026-12-02), `00167a2` |
-| 005 | [physics, 1-D](005-physics-1d/README.md) | charter, spec, checkpoints | 001, 002 | Done (2026-12-03) |
+| 005 | [physics, 1-D](005-physics-1d/README.md) | charter, spec, checkpoints | 001, 002 | Done (2026-12-03), `f4571e0` |
 | 006 | [worksheet steps](006-worksheet-steps/README.md) | charter, spec, checkpoints | 002, 003 | Done (2026-12-02), `7ca911e` |
 | 007 | [transcript mode](007-transcript-mode/README.md) | charter, spec, checkpoints | 006 | Done (2026-12-03), `ee5d65a` |
-| 008 | incremental 2.4 | README | 001 to 007 | Planned |
+| 008 | [incremental 2.4](008-incremental-2-4/README.md) | README | 001 to 007 | Done (2026-12-03) |
 
 The forms are a first guess, and a series can change its own when it starts. The order can move
 where the "builds on" column allows: 003 can go anywhere before 006, and 005 is independent of
@@ -150,6 +150,15 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
   The user checked VS Code's save. No writer on the command line was needed. See
   [007's README](007-transcript-mode/README.md#002-on-every-save).)*
 - **008 incremental 2.4:** the Lean `main_incremental_watch`, without units, as a transcript.
+  *(2026-12-03, done: `EquariumExamples/UP15e/Ch02/Examples/N04Incremental.lean`, beside N04, is
+  `main_incremental_watch.py` step for step on the physics layer, from
+  `let m := Particle.new "m" 2 .x`, `let (m0, m1) := m.states` and `let m01 := m.edge 0 1` to
+  `check book`, each step's results written under it and each system marked as equarium.py marks
+  it. The block checks its own results, so a stale one or a ✗ in the book fails `lake build`, and
+  the block's code action, run on the file without its results, writes it byte for byte. The
+  worksheet examples' 2.4 gave way to it, so `EquariumExamples/Worksheet.lean` imports only the
+  library, and the README shows its first steps. See
+  [008's README](008-incremental-2-4/README.md).)*
 
 ## Left for later
 
