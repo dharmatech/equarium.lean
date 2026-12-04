@@ -1,12 +1,13 @@
 import Equarium
 
 /-!
-# The core: symbols, labels, zeros, knowns, wants, errors and the analysis
+# The core: symbols, labels, zeros, knowns, wants, errors, the analysis, and the history
 
 equarium.py's `tests/test_system.py`, on Example 2.4 with its equations written out, as its
 `tests/example_2_4.py` has them. Then 2.4 as `main_incremental_watch.py` builds it, whose analysis
-is checked against what equarium.py shows for it, and its book's answers. The `#guard`s run when
-`lake build` does, and each `#guard_msgs` checks what the `#eval` under it shows.
+is checked against what equarium.py shows for it, and its book's answers. Then the steps and the
+history, with `test_system.py`'s equality and `previous`. The `#guard`s run when `lake build`
+does, and each `#guard_msgs` checks what the `#eval` under it shows.
 -/
 
 namespace EquariumExamples.Core
@@ -331,5 +332,92 @@ info: ✓ m1.pos.x: book 43, found 43.0
 #eval check book
 
 end Incremental
+
+/-! ## Steps and history
+
+As equarium.py's: each system holds the step that made it, `step`, and the system it was made
+from, `previous`, and its history is the walk back, from the first step. Two systems are equal
+when their equations, knowns, as a map, wants and errors are. The texts are equarium.py's with the
+plain hook (2026-12-03). -/
+
+/-! 2.4's history, as `main_incremental_watch.py` builds `motorcycle`, then part (a1). -/
+
+/--
+info: 1. add (1), (2), (3)
+2. add (4)
+3. known m0.t = 0
+4. known m0.pos.x = 5
+5. known m0.vel.x = 15
+6. known m01.a.x = 4
+7. eliminate zeros m0.t: into (1)
+8. known m1.t = 2
+9. want m1.pos.x
+-/
+#guard_msgs (whitespace := exact) in
+#eval Incremental.partA1.history
+
+-- Each step with the system it made: the last is the system itself, the seventh `motorcycle`.
+#guard Incremental.partA1.history.steps.length == 9
+#guard (Incremental.partA1.history.steps.map (·.2)).getLast? == some Incremental.partA1
+#guard (Incremental.partA1.history.steps.map (·.2))[6]? == some Incremental.motorcycle
+#guard System.empty.history.steps.isEmpty
+#guard System.empty.step.isNone && System.empty.previous.isNone
+
+-- The steps as values, as `test_system.py` compares them.
+#guard pre.step == some (.known (.plain "a") (some 4))
+#guard base.step == some (.eliminateZeros [.plain "t0"] ["2.2", "2.7"] [])
+#guard base.eliminateZeros.step == some (.eliminateZeros [] [] [])
+
+-- `previous` is the system a step was made from: `part_a.previous.previous is base`.
+#guard partA.previous == some (base.known t1 2)
+#guard partA.previous.bind (·.previous) == some base
+#guard base.previous == some pre
+
+/-! A solution's system has `solve`'s wants as its last step, as equarium.py's, `10. want x1`.
+Without wants, `solve` adds no step. -/
+
+/-- info: some (want x1) -/
+#guard_msgs (whitespace := exact) in
+#eval (base.known t1 2 |>.solve [x1]).system.step
+
+#guard (base.known t1 2 |>.solve [x1]).system.previous == some (base.known t1 2)
+#guard partA.solve.system.history.steps.length == 10
+
+-- Two derivations of one system are equal: one `add` or two, a label given or numbered.
+#guard (System.empty.add [eq_2_2, eq_2_7]) == (System.empty.add [eq_2_2] |>.add [eq_2_7])
+#guard (System.empty.addAs "1" eq_2_2) == (System.empty.add [eq_2_2])
+-- The knowns are a map, so their order doesn't count; the wants' order does.
+#guard (base.known t1 2 |>.want [x1, v1]) == (base.want [x1, v1] |>.known t1 2)
+#guard (System.empty.known x0 1 |>.known x1 2) == (System.empty.known x1 2 |>.known x0 1)
+#guard !(partA == (base.known t1 2 |>.want [v1, x1]))
+-- A want more, or a known with another number, isn't equal.
+#guard !(partA == (base.known t1 2 |>.want [x1]))
+#guard !(partA == (base.known t1 3 |>.want [x1, v1]))
+-- `fixed` doesn't take part: `eliminateZeros` again changes nothing, as in equarium.py.
+#guard base.eliminateZeros == base
+-- Nor do the origins: an equation compares by its label and sides.
+#guard base.equations.map (fun eq => { eq with origin := .given }) == base.equations
+-- A system with an error isn't equal to the one without; two with the same error are.
+#guard !(base.want [x0] == base)
+#guard broken == base.want [x0]
+#guard { broken with error := none } == base
+
+-- A step that fails isn't in the history: the system keeps its step and the system before it.
+#guard (base.want [x0]).step == base.step
+#guard (base.want [x0]).previous == base.previous
+#guard broken.history.render == base.history.render
+
+/-- An equation two zeros rewrote: `t0`, then `x0`. -/
+def rewrittenTwice :=
+  System.empty.add [x1 ≐ x0 + v0 * (t1 - t0)] |>.known t0 0 |>.known x0 0 |>.eliminateZeros
+
+-- Its origin is the second zero's; its parent, as it was, has the first's; and its parent is
+-- the equation as added.
+#guard match rewrittenTwice.equations with
+  | [{ origin := .derived .eliminateZeros z
+        [{ origin := .derived .eliminateZeros z' [p], .. }], .. }] =>
+    z == .plain "x0" && z' == .plain "t0" && p.origin matches .given &&
+      some p == (System.empty.add [x1 ≐ x0 + v0 * (t1 - t0)]).equations.head?
+  | _ => false
 
 end EquariumExamples.Core

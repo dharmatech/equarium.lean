@@ -1,5 +1,5 @@
 import Lean.Elab.Tactic.Basic
-import Equarium.System
+import Equarium.Equations
 import Equarium.Physics.Particles
 
 /-!

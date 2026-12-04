@@ -5,9 +5,9 @@ import Equarium.Solution
 # The display
 
 What a system and a solution look like when they're shown, as equarium.py's `display.py` shows
-them with the plain hook and no origins. A system: one line per equation, its label
-right-aligned and its `=` lined up with the others', then the knowns, the wants, the connected
-unknowns with their count, and the equations ready to solve, each list wrapped to `WIDTH`.
+them with the plain hook. A system: one line per equation, its label right-aligned and its `=`
+lined up with the others', then the knowns, the wants, the connected unknowns with their count,
+and the equations ready to solve, each list wrapped to `WIDTH`.
 
 ```
  (2.2)  v_av = (-x0 + x1)/t1
@@ -36,6 +36,26 @@ A system with an error shows as it was before the step that failed, then the err
 line, `UsageError: x0 is known, so it can't be a want`, where equarium.py stops at the traceback.
 An `Equality` shows as `lhs = rhs`, and an `Eqn` as `(label)  lhs = rhs`.
 
+A system's origins show with `s.render (origins := true)`, or `#eval s.withOrigins`, as
+equarium.py's `show(origins=True)`: each derived equation's line is followed by its origin's,
+indented to where the equations start, its label, its parents' labels and what was done. Only
+the last operation shows, not its parents' origins. A given equation has no origin line.
+
+```
+ (2.2)  v_av = (-x0 + x1)/t1
+        (2.2) ← (2.2), t0 = 0
+```
+
+A step's text is `Step.render`, and a system's history, `#eval s.history`, is its steps from the
+first, numbered from 1, as equarium.py's `render_step` and `render_history` show them with the
+plain hook:
+
+```
+8. eliminate zeros t0: into (2.2), (2.7)
+9. known t1 = 2
+10. want x1, v1
+```
+
 `ToString` gives the text and `Repr` the same text, so `#eval`, `s!"{s}"` and `IO.println`
 agree. Equarium lays the text out itself, rather than with `Format`'s combinators, which would
 reflow it.
@@ -45,7 +65,7 @@ The display never normalizes: no `tidy`, no `compile`. It prints what is stored,
 
 ## Not yet here
 
-The history of steps; the equations' origins; colors; and the `time:` line, which equarium.py
+Colors, the history's role colors among them (016); and the `time:` line, which equarium.py
 shows after a solve of 1 s or more: this code is pure and has no clock.
 -/
 
@@ -81,6 +101,19 @@ def wrapped (head : String) (items : List String) (tail : String := "") : List S
       else (done.push line, spaces head.length ++ piece)
     (done.push last).toList
 
+/-- The items joined by commas, or `none`: equarium.py's `listing`. -/
+def listing (items : List String) : String :=
+  if items.isEmpty then "none" else ", ".intercalate items
+
+/-- Labels in parentheses, joined by commas, or `none`: `(1), (3)`. -/
+def labels (names : List String) : String := listing (names.map (s!"({·})"))
+
+/-- `into (1), (3), dropped (4)`, or empty when nothing changed: equarium.py's `_changes`. -/
+def changes (rewritten dropped : List String) : String :=
+  ", ".intercalate <|
+    (if rewritten.isEmpty then [] else ["into " ++ labels rewritten]) ++
+      (if dropped.isEmpty then [] else ["dropped " ++ labels dropped])
+
 end Display
 
 open Display
@@ -91,24 +124,39 @@ def Equality.render (eq : Equality) : String := s!"{eq.lhs.pp} = {eq.rhs.pp}"
 /-- `(label)  lhs = rhs`, unpadded. -/
 def Eqn.render (eq : Eqn) : String := s!"({eq.label})  {eq.lhs.pp} = {eq.rhs.pp}"
 
+/-- The origin's line, `(1) ← (1) + (11), eliminate m_1_t`: the equation's label, its parents'
+labels, and what was done, as equarium.py's `render_origin`; `none` for a given equation. Only
+the last operation shows, not its parents' origins. -/
+def Eqn.renderOrigin (eq : Eqn) : Option String :=
+  match eq.origin with
+  | .given => none
+  | .derived op x parents =>
+    let what := match op with
+      | .eliminateZeros => s!"{x.name} = 0"
+      | .eliminate => s!"eliminate {x.name}"
+      | .isolate => s!"isolate {x.name}"
+    some s!"({eq.label}) ← {" + ".intercalate (parents.map (s!"({·.label})"))}, {what}"
+
 /-- One line per equation, then the knowns, the wants, the connected unknowns and the equations
-ready to solve, as equarium.py's `render` with the plain hook and no origins. Then the error, if
-the system has one.
+ready to solve, as equarium.py's `render` with the plain hook. Then the error, if the system has
+one. With `origins`, each derived equation's line is followed by its origin's, `Eqn.renderOrigin`,
+indented to where the equations start, as `render(…, origins=True)`; a given equation has none.
 
 The labels are right-aligned, so the equations start in one column, and their `=` signs line up,
 for left sides up to `ALIGN_LIMIT` wide. Each list wraps to stay within `WIDTH`, its later lines
 under its first item. The lines are joined with `\n`, with no newline at the end. -/
-def System.render (s : System) : String :=
+def System.render (s : System) (origins : Bool := false) : String :=
   let a := s.analyze
   let tags := s.equations.map fun eq => s!"({eq.label})"
   let tagWidth := tags.foldl (fun w tag => max w tag.length) 0
   let sides := s.equations.map fun eq => (eq.lhs.pp, eq.rhs.pp)
   let column := sides.foldl (init := 0) fun c (lhs, _) =>
     if lhs.length ≤ ALIGN_LIMIT then max c lhs.length else c
-  let equations := (tags.zip sides).map fun (tag, lhs, rhs) =>
+  let equations := (s.equations.zip (tags.zip sides)).flatMap fun (eq, tag, lhs, rhs) =>
     -- `Nat` subtraction: a side wider than the column isn't padded.
-    spaces (tagWidth - tag.length) ++ tag ++ "  " ++ lhs ++ spaces (column - lhs.length) ++ " = " ++
-      rhs
+    (spaces (tagWidth - tag.length) ++ tag ++ "  " ++ lhs ++ spaces (column - lhs.length) ++
+        " = " ++ rhs) ::
+      if origins then (eq.renderOrigin.map (spaces (tagWidth + 2) ++ ·)).toList else []
   let knowns := s.knowns.map fun
     | (n, some q) => s!"{n} = {Printer.rat q}"
     | (n, none) => n.name
@@ -124,11 +172,25 @@ def System.render (s : System) : String :=
   "\n".intercalate lines
 
 /-- A system's text, `System.render`, for `toString`, `s!"…"` and `IO.println`. -/
-instance : ToString System := ⟨System.render⟩
+instance : ToString System := ⟨fun s => s.render⟩
 
 /-- A system's text, `System.render`, for `#eval`. It's several lines, so never in
 parentheses. -/
 instance : Repr System := ⟨fun s _ => .text s.render⟩
+
+/-- A system to be shown with its equations' origins: `s.withOrigins`. -/
+structure System.WithOrigins where
+  system : System
+
+/-- The system, shown with its equations' origins, as equarium.py's `show(origins=True)`. -/
+def System.withOrigins (s : System) : System.WithOrigins := ⟨s⟩
+
+/-- A system's text with its origins, `System.render (origins := true)`. -/
+instance : ToString System.WithOrigins := ⟨fun w => w.system.render (origins := true)⟩
+
+/-- A system's text with its origins, `System.render (origins := true)`, for `#eval`. It's
+several lines, so never in parentheses. -/
+instance : Repr System.WithOrigins := ⟨fun w _ => .text (w.system.render (origins := true))⟩
 
 /-- An equation's text, `Equality.render`. -/
 instance : ToString Equality := ⟨Equality.render⟩
@@ -143,6 +205,48 @@ instance : ToString Eqn := ⟨Eqn.render⟩
 /-- A labeled equation's text, `Eqn.render`, for `#eval`. In an argument it's in parentheses:
 `some ((2.2)  v_av = (-x0 + x1)/t1)`. -/
 instance : Repr Eqn := ⟨fun eq prec => Repr.addAppParen (.text eq.render) prec⟩
+
+/-- A step's lines: its text, as equarium.py's `render_step` with the plain hook. A number
+shows as a known's does in a system. One line each until 002, whose conditions add a `where`
+line. -/
+def Step.lines : Step → List String
+  | .add eqs => ["add " ++ labels (eqs.map (·.label))]
+  | .known x (some q) => [s!"known {x.name} = {Printer.rat q}"]
+  | .known x none => [s!"known {x.name}"]
+  | .forget xs => ["forget " ++ listing (xs.map (·.name))]
+  | .want xs => ["want " ++ listing (xs.map (·.name))]
+  | .eliminateZeros [] _ _ => ["eliminate zeros: none"]
+  | .eliminateZeros zeros rewritten dropped =>
+    let done := changes rewritten dropped
+    [s!"eliminate zeros {listing (zeros.map (·.name))}: " ++
+      if done.isEmpty then "no change" else done]
+
+/-- A step's text, its lines joined with `\n`. -/
+def Step.render (st : Step) : String := "\n".intercalate st.lines
+
+/-- A step's text, `Step.render`. -/
+instance : ToString Step := ⟨Step.render⟩
+
+/-- A step's text, `Step.render`, for `#eval`. In an argument it's in parentheses, as an
+equation's is: `some (want x1)`. -/
+instance : Repr Step := ⟨fun st prec => Repr.addAppParen (.text st.render) prec⟩
+
+/-- Each step numbered from 1, `4. known m_v = 15`, a step's later lines indented under its
+text, joined with `\n`, as equarium.py's `render_history` with the plain hook. No steps: the
+empty text. -/
+def History.render (h : History) : String :=
+  "\n".intercalate <| h.steps.zipIdx.flatMap fun ((st, _), i) =>
+    let head := s!"{i + 1}. "
+    match st.lines with
+    | [] => []
+    | first :: rest => (head ++ first) :: rest.map (spaces head.length ++ ·)
+
+/-- A history's text, `History.render`. -/
+instance : ToString History := ⟨History.render⟩
+
+/-- A history's text, `History.render`, for `#eval`. It's several lines, so never in
+parentheses. -/
+instance : Repr History := ⟨fun h _ => .text h.render⟩
 
 /-- A root's lines, as equarium.py's `_root_lines`, plus the conditions, each line after
 `indent`. For each want, in the wants' order, its formula, then its number when it has one: a

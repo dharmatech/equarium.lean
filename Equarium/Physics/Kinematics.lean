@@ -1,4 +1,4 @@
-import Equarium.System
+import Equarium.Equations
 import Equarium.Physics.Particles
 
 /-!

@@ -1,6 +1,7 @@
 # 012 rewrites as steps, and history, checkpoint 001: the history
 
-**Status:** Approved by the user as written (2026-12-03). Not started.
+**Status:** Done (2026-12-03). Approved by the user as written (2026-12-03). What was done, and
+what the work found, is in the [series README](../README.md#001-the-history).
 
 If you've been told to read this file, this is the whole assignment. Build it, check it, stop
 for the user's go-ahead to commit, and then stop: checkpoint 002, the rewrites and the three

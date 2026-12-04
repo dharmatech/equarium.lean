@@ -3,7 +3,10 @@ import Equarium.Printer
 import Equarium.Expr
 import Equarium.Isolate
 import Equarium.Error
+import Equarium.Equations
+import Equarium.Steps
 import Equarium.System
+import Equarium.Rewrite
 import Equarium.Analysis
 import Equarium.Solution
 import Equarium.Solve

@@ -349,14 +349,21 @@ ball := ball.known b1.t (sol_1.number b1.t)                   -- the float's exa
   only, so this is the piece that SymLean 1.0 lacks.
 - `Equarium/Error.lean`: `Error`, a misuse or a contradiction, with the symbol and the labels
   it concerns.
+- `Equarium/Equations.lean`: `lhs ≐ rhs`, an equation with no label, and `Eqn`, one in a
+  system, with its label and its origin, given or derived by an operation from its parents, as
+  equarium.py's `Equation`; two compare by label and sides.
+- `Equarium/Steps.lean`: `Step`, what each step of a system did, as equarium.py's step types.
 - `Equarium/System.lean`: `System`, its equations, knowns and wants, built one call at a time,
-  and `eliminateZeros`.
+  each call a new system holding its step and the system it was made from, so `s.history` is its
+  steps from the first; two systems are equal by their content.
+- `Equarium/Rewrite.lean`: the rewrites of a system's equations, each a step that records its
+  equations' origins: `eliminateZeros`, and `cleanup`.
 - `Equarium/Analysis.lean`: `analyze`.
 - `Equarium/Solution.lean`: `Root` and `Solution`, what `solve` finds.
 - `Equarium/Solve.lean`: `solve`, Equarium's elimination: isolate an unknown, substitute it
   everywhere, repeat, branching on a quadratic, then substitute back.
-- `Equarium/Display.lean`: what `#eval` shows of a system and a solution, as equarium.py shows
-  them.
+- `Equarium/Display.lean`: what `#eval` shows of a system, with its origins, `s.withOrigins`, of
+  its history, `s.history`, and of a solution, as equarium.py shows them.
 - `Equarium/Answers.lean`: `Answer`, the book's answers for a solution, and `check`, which
   shows whether they match.
 - `Equarium/Physics/`: the physics layer for one axis, as equarium.py's: a particle,
@@ -378,8 +385,8 @@ ball := ball.known b1.t (sol_1.number b1.t)                   -- the float's exa
   elaborates it, evaluates it as `#eval` does, runs it, and hands what the steps logged, and where
   the block stopped, to `Transcript`.
 
-Not here yet: Equarium's step history, `eliminate` and `isolate` as steps,
-strategies, units, the physics layer beyond one axis, and the proofs.
+Not here yet: `eliminate` and `isolate` as steps, strategies, units, the physics layer beyond one
+axis, and the proofs.
 
 ## Docs
 

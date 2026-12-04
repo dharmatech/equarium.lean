@@ -6,8 +6,9 @@ import EquariumExamples.Core
 After equarium.py's `tests/test_display.py`, for what Lean shows so far: an expression in
 SymPy's syntax and order, without SymPy's evaluation and with `^` for powers; a solution's number
 in SymPy's float format; a known's number as an integer, a decimal or a fraction; a system, as
-equarium.py's `render` shows it with the plain hook and no origins; and a solution, as its
-`render_solution` shows it, with the conditions on a `where` line.
+equarium.py's `render` shows it with the plain hook and no origins; a solution, as its
+`render_solution` shows it, with the conditions on a `where` line; and a system's origins and its
+history, as `render(…, origins=True)` and `render_history` show them with the plain hook.
 
 Each table is checked by one `#guard_msgs`, so it is evaluated once: `misses` lists each case
 whose text isn't the expected one, with what was printed, and the check expects none. Each case
@@ -641,5 +642,147 @@ info: [x = sqrt(16)/2
 -/
 #guard_msgs (whitespace := exact) in
 #eval squares.roots
+
+/-! ## Origins and the history
+
+`test_display.py`'s tests of `render(…, origins=True)`, `render_step` and `render_history`, with
+the plain hook. Each text is equarium.py's (2026-12-03) but for (2.10)'s form, as above, and a
+dict of knowns, which is a chain of `known`s here. -/
+
+def y0 := sym "y0"
+def y1 := sym "y1"
+
+/-- `test_display.py`'s `two_zeros`, its dict of knowns a chain. -/
+def twoZeros :=
+  System.empty.add [x1 ≐ x0 + v0 * (t1 - t0), v0 ≐ x1 / t1, y1 ≐ y0 + v0 * t1, y0 ≐ t0]
+  |>.known t0 0 |>.known y0 0 |>.eliminateZeros
+
+/-- Each step's text: a system, and the text of the step that made it. -/
+def stepCases : List (System × String) := [
+  (System.empty.add [x1 ≐ x0, v0 ≐ t1], "add (1), (2)"),
+  (System.empty.add [x0 ≐ x0], "add none"),                  -- always holds, so dropped
+  (System.empty.addAs "2.2" eq_2_2, "add (2.2)"),
+  (System.empty.addAs "2.2" (x0 ≐ x0), "add none"),
+  (System.empty.known g 9.8, "known g = 9.8"),
+  (System.empty.known g (1 / 3), "known g = 1/3"),
+  (System.empty.knownSymbol D, "known D"),
+  (System.empty.known t1 2 |>.forget [t1], "forget t1"),
+  (System.empty.known t1 2 |>.known x0 1 |>.forget [t1, x0], "forget t1, x0"),
+  (System.empty.want [x1, v1], "want x1, v1"),
+  (System.empty.want [], "want none"),
+  (twoZeros, "eliminate zeros t0, y0: into (1), (3), dropped (4)"),
+  (System.empty.add [t0 ≐ 0] |>.known t0 0 |>.eliminateZeros, "eliminate zeros t0: dropped (1)"),
+  (System.empty.add [x1 ≐ x0] |>.known t0 0 |>.eliminateZeros, "eliminate zeros t0: no change"),
+  (System.empty.add [x1 ≐ x0] |>.eliminateZeros, "eliminate zeros: none"),
+  (base.eliminateZeros, "eliminate zeros: none"),            -- t0 fixed, and nothing to change
+  -- t0 fixed, but it changed the (1) added since
+  (base.add [x1 ≐ t0 + v0 * t1] |>.eliminateZeros, "eliminate zeros t0: into (1)")]
+
+/-- info: [] -/
+#guard_msgs in
+#eval misses (fun s => (s.step.map Step.render).getD "no step") stepCases
+
+/-! A step in an argument is in parentheses, as an equation is. -/
+
+/-- info: some (want x1, v1) -/
+#guard_msgs (whitespace := exact) in
+#eval Core.partA.step
+
+/-! The origins after `eliminateZeros`, as `test_render_origins_after_eliminating_zeros`, whose
+(2.10) is `v0/2 + v1/2`. A given equation has no origin line. -/
+
+/--
+info:  (2.2)  v_av = (-x0 + x1)/t1
+        (2.2) ← (2.2), t0 = 0
+ (2.7)  a    = (-v0 + v1)/t1
+        (2.7) ← (2.7), t0 = 0
+(2.10)  v_av = (v0 + v1)/2
+knowns: t0 = 0, x0 = 5, v0 = 15, a = 4
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval base.withOrigins
+
+/-! An equation two zeros rewrote shows the second, the last operation only. -/
+
+/--
+info: (1)  x1 = t1*v0
+     (1) ← (1), x0 = 0
+knowns: t0 = 0, x0 = 0
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval rewrittenTwice.withOrigins
+
+/-! `two_zeros`: (2) untouched, so no origin line, and (4) dropped. -/
+
+/--
+info: (1)  x1 = t1*v0 + x0
+     (1) ← (1), t0 = 0
+(2)  v0 = x1/t1
+(3)  y1 = t1*v0
+     (3) ← (3), y0 = 0
+knowns: t0 = 0, y0 = 0
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval twoZeros.withOrigins
+
+-- Without origins, the text is as it was: the lines without `←`.
+#guard base.render (origins := false) == base.render
+#guard ((base.render (origins := true)).splitOn "\n").filter (!·.contains '←') ==
+  base.render.splitOn "\n"
+#guard toString base.withOrigins == base.render (origins := true)
+
+-- The origin lines of 002's `eliminate` and `isolate`, on equations written out.
+#guard ({ label := "1", lhs := x, rhs := y,
+          origin := .derived .eliminate (.plain "m_1_t")
+            [{ label := "1", lhs := x, rhs := m_1_t, origin := .given },
+             { label := "11", lhs := m_1_t, rhs := y, origin := .given }] } : Eqn).renderOrigin ==
+  some "(1) ← (1) + (11), eliminate m_1_t"
+#guard ({ label := "2.2", lhs := x, rhs := y,
+          origin := .derived .isolate (.plain "x_2")
+            [{ label := "2.2", lhs := y, rhs := x, origin := .given }] } : Eqn).renderOrigin ==
+  some "(2.2) ← (2.2), isolate x_2"
+#guard base.equations.map (·.renderOrigin) ==
+  [some "(2.2) ← (2.2), t0 = 0", some "(2.7) ← (2.7), t0 = 0", none]
+
+/-! A history past 9 steps: `PART_A_HISTORY`, equarium.py's text as it is. -/
+
+/--
+info: 1. add (2.2)
+2. add (2.7)
+3. add (2.10)
+4. known t0 = 0
+5. known x0 = 5
+6. known v0 = 15
+7. known a = 4
+8. eliminate zeros t0: into (2.2), (2.7)
+9. known t1 = 2
+10. want x1, v1
+-/
+#guard_msgs (whitespace := exact) in
+#eval Core.partA.history
+
+/-! `two_zeros`' history: its dict of knowns is two steps here, where equarium.py's is one,
+`2. known t0 = 0, y0 = 0`, so its last step is the 4th, not the 3rd. -/
+
+/--
+info: 1. add (1), (2), (3), (4)
+2. known t0 = 0
+3. known y0 = 0
+4. eliminate zeros t0, y0: into (1), (3), dropped (4)
+-/
+#guard_msgs (whitespace := exact) in
+#eval twoZeros.history
+
+#guard toString Core.partA.history == Core.partA.history.render
+#guard System.empty.history.render == ""
 
 end EquariumExamples.Display

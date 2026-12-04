@@ -1,5 +1,7 @@
 import Equarium.Analysis
 import Equarium.Solution
+import Equarium.Isolate
+import Equarium.Rewrite
 
 /-!
 # Solving a system

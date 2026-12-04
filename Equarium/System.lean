@@ -1,11 +1,12 @@
 import Equarium.Error
-import Equarium.Isolate
+import Equarium.Steps
 
 /-!
 # Systems
 
 A `System` holds labeled equations, knowns and wants, as equarium.py's `system.py` has it. It is
-built one call at a time, and each call returns a new system:
+built one call at a time, and each call returns a new system that holds the step that made it,
+`step`, and the system it was made from, `previous`:
 
 ```lean
 System.empty
@@ -20,66 +21,31 @@ labels each equation with the next number not in use, and `addAs` takes one equa
 label of its own. A known has a number, or none when it stays a symbol (`knownSymbol`). A
 solution's number, a `Float`, is a known's as its exact value, by a coercion, so one solve's number
 carries into the next as equarium.py's `known(b1.t, sol_1.number(b1.t))` carries it:
-`ball.known b1.t (sol_1.number b1.t)`.
-`eliminateZeros` substitutes the knowns that are zero into the equations, and fixes them.
+`ball.known b1.t (sol_1.number b1.t)`. A dict of knowns, equarium.py's `known({…})`, is a chain
+of `known`s here, a step each.
+
+`s.history` is the steps that made `s`, from the first, each with the system it made, found by
+walking back through `previous`. Two systems are equal, `==`, by their content: their equations,
+knowns, wants and errors, not how they were made, so two derivations of one system are equal.
 
 A misuse or a contradiction is an `Error`. The system keeps the first, and the steps after it
-change nothing, as an exception stops a chain in Python. See `Equarium/Error.lean`.
+change nothing, as an exception stops a chain in Python. The step that failed isn't in the
+history: the system keeps the history it had. See `Equarium/Error.lean`.
 
-`analyze` (`Equarium/Analysis.lean`) and `solve` (`Equarium/Solve.lean`) work on a system, and
-`System.render` (`Equarium/Display.lean`) shows one.
+`Equality`, `≐` and `Eqn` are in `Equarium/Equations.lean`, `Step` in `Equarium/Steps.lean`, and
+`eliminateZeros` in `Equarium/Rewrite.lean`. `analyze` (`Equarium/Analysis.lean`) and `solve`
+(`Equarium/Solve.lean`) work on a system, and `Equarium/Display.lean` shows one, its origins and
+its history.
 
 ## Not yet here
 
-The history of steps and the equations' origins, `eliminate` and `isolate` as steps of a system,
-and `known` with several symbols at once.
+`eliminate` and `isolate` as steps of a system.
 -/
 
 namespace Equarium
 
-/-- An equation with no label, `lhs ≐ rhs`: what `add` takes, as SymPy's `Eq` in equarium.py. -/
-structure Equality where
-  lhs : E
-  rhs : E
-
-@[inherit_doc Equality] scoped infix:50 " ≐ " => Equality.mk
-
-open CAS.Verified.Expr.Alg CAS.Verified.Expr.Alg.Canonical in
-/-- Whether an equation always holds (`some true`), never holds (`some false`), or depends on
-its symbols (`none`). `lhs - rhs` is compiled to one fraction over its atoms, as `isolate` does:
-it holds when the numerator is zero, and never holds when the numerator is a constant multiple
-of the denominator, so that the fraction is a nonzero constant. `compile` is much faster than
-`E.tidy`, whose normal form also cancels common factors, and this check runs on every equation
-`add` takes. -/
-def Equality.truth (eq : Equality) : Option Bool :=
-  let d := eq.lhs - eq.rhs
-  let f := compile (atoms d) d
-  let num := mvNormalize f.num
-  let den := mvNormalize f.den
-  match num.head?, den.head? with
-  | none, _ => some true
-  | some (cn, _), some (cd, _) =>
-    -- The leading terms give the constant, if there is one.
-    if (mvSub num (den.map fun (c, m) => (cn / cd * c, m))).isEmpty then some false else none
-  | some _, none => none
-
-/-- An equation with its label: equarium.py's `Equation`, which also has its origin. -/
-structure Eqn where
-  label : String
-  lhs : E
-  rhs : E
-
-/-- The symbols of an equation that aren't in `knowns`, in order of occurrence, without
-repeats. -/
-def Eqn.unknowns (eq : Eqn) (knowns : List Sym) : List Sym :=
-  ((eq.lhs.vars ++ eq.rhs.vars).filter (!knowns.contains ·)).eraseDups
-
-/-- Whether the symbol `x` occurs in the equation. -/
-def Eqn.mentions (eq : Eqn) (x : Sym) : Bool :=
-  eq.lhs.vars.contains x || eq.rhs.vars.contains x
-
 /-- Equations, knowns and wants. A known's value is a number, or `none` when it stays a
-symbol. -/
+symbol. A system holds the step that made it and the system it was made from. -/
 structure System where
   equations : List Eqn := []
   knowns : List (Sym × Option ℚ) := []
@@ -91,6 +57,38 @@ structure System where
   nextLabel : Nat := 1
   /-- The first error, after which no step changes the system. -/
   error : Option Error := none
+  /-- The step that made this system: `none` for `System.empty`. -/
+  step : Option Step := none
+  /-- The system this one was made from: `none` for `System.empty`. -/
+  previous : Option System := none
+
+/-- Two systems are equal when their equations are, by label and sides, in order; their knowns
+are, as a map, the same symbols with the same numbers in any order; their wants are, in order;
+and their errors are. `fixed`, `nextLabel`, `step` and `previous` don't take part, so two
+derivations of one system are equal, as in equarium.py. A `BEq`, not `=`, since it leaves
+fields out. -/
+instance : BEq System where
+  beq a b :=
+    a.equations == b.equations && a.wants == b.wants && a.error == b.error &&
+      a.knowns.length == b.knowns.length && a.knowns.all (b.knowns.contains ·)
+
+/-- The steps that made a system, from the first, each with the system it made. -/
+structure History where
+  steps : List (Step × System)
+
+/-- The steps that made the system, from the first, each with the system it made: a walk back
+through `previous`, as equarium.py's `render_history` walks. `System.empty`'s is empty. -/
+def System.history (s : System) : History := ⟨go s []⟩
+where
+  /-- The steps up to `s`'s, before `acc`. -/
+  go : System → List (Step × System) → List (Step × System)
+    | s@{ step, previous, .. }, acc =>
+      let acc := match step with
+        | some st => (st, s) :: acc
+        | none => acc
+      match previous with
+      | some p => go p acc
+      | none => acc
 
 /-- A float as a known's number: its exact value, `Printer.exact`, so that `known` takes a
 solution's number, `ball.known b1.t (sol_1.number b1.t)`, and the next solve computes with that
@@ -102,14 +100,17 @@ namespace System
 
 def empty : System := {}
 
-/-- Take a step written with `throw`, as the builders are: nothing happens after an error, and on
-a new error the system stays as it was, with the error. -/
-def attempt (s : System) (f : System → Except Error System) : System :=
+/-- Take a step written with `throw`, as the builders are. `f` gives the step and the new
+system, which gets the step and, as `previous`, the system it was made from. Nothing happens
+after an error. On a new error the system stays as it was, its step and the system before it
+too, with the error: the step that failed isn't in the history, as a Python exception makes no
+system. -/
+def attempt (s : System) (f : System → Except Error (Step × System)) : System :=
   match s.error with
   | some _ => s
   | none =>
     match f s with
-    | .ok s' => s'
+    | .ok (st, t) => { t with step := some st, previous := some s }
     | .error e => { s with error := some e }
 
 /-- The first number from `n` on that no equation has as its label. -/
@@ -120,29 +121,31 @@ private def freeLabel (eqs : List Eqn) (n : Nat) : Nat :=
 
 /-- Add equations, each labeled with the next number not in use, as equarium.py's `add`
 without a label. An equation that always holds is dropped, and one that never does is a
-contradiction. -/
+contradiction. The step holds the equations added. -/
 def add (s : System) (eqs : List Equality) : System := s.attempt fun s => do
   let kept ← eqs.filterM fun eq =>
     match eq.truth with
     | some true => pure false
     | some false => throw (.contradiction "added an equation that is false")
     | none => pure true
-  let (equations, nextLabel) := kept.foldl (init := (s.equations, s.nextLabel))
-    fun (equations, n) eq =>
-      let n := freeLabel equations n
-      (equations ++ [⟨toString n, eq.lhs, eq.rhs⟩], n + 1)
-  return { s with equations, nextLabel }
+  let (added, nextLabel) := kept.foldl (init := (([] : List Eqn), s.nextLabel))
+    fun (added, n) eq =>
+      let n := freeLabel (s.equations ++ added) n
+      (added ++ [{ label := toString n, lhs := eq.lhs, rhs := eq.rhs, origin := .given }], n + 1)
+  return (.add added, { s with equations := s.equations ++ added, nextLabel })
 
 /-- Add one equation with a label of its own, as equarium.py's `add(eq, label="2.2")`. A label
-already in use is refused. -/
+already in use is refused. An equation that always holds is dropped, and the step adds none. -/
 def addAs (s : System) (label : String) (eq : Equality) : System := s.attempt fun s =>
   match eq.truth with
-  | some true => pure s
+  | some true => pure (.add [], s)
   | some false => throw (.contradiction "added an equation that is false" (labels := [label]))
   | none =>
     if s.equations.any (·.label == label) then
       throw (.usage s!"label ({label}) is already in use" (labels := [label]))
-    else pure { s with equations := s.equations ++ [⟨label, eq.lhs, eq.rhs⟩] }
+    else
+      let e : Eqn := { label, lhs := eq.lhs, rhs := eq.rhs, origin := .given }
+      pure (.add [e], { s with equations := s.equations ++ [e] })
 
 private def setKnown (s : System) (x : E) (value : Option ℚ) : System := s.attempt fun s => do
   let some n := x.sym? | throw (.usage s!"a known is a symbol, not {E.pp x}")
@@ -154,7 +157,7 @@ private def setKnown (s : System) (x : E) (value : Option ℚ) : System := s.att
   let knowns :=
     if s.knowns.any (·.1 == n) then s.knowns.map fun (m, v) => (m, if m == n then value else v)
     else s.knowns ++ [(n, value)]
-  return { s with knowns }
+  return (.known n value, { s with knowns })
 
 /-- `x` is known, with the number `value`. -/
 def known (s : System) (x : E) (value : ℚ) : System := s.setKnown x (some value)
@@ -171,7 +174,7 @@ def forget (s : System) (xs : List E) : System := s.attempt fun s => do
       throw (.usage (s!"{n} was substituted by eliminateZeros, so it can't be forgotten; " ++
         "branch from before that step") n)
     pure n
-  return { s with knowns := s.knowns.filter (!syms.contains ·.1) }
+  return (.forget syms, { s with knowns := s.knowns.filter (!syms.contains ·.1) })
 
 /-- Replace the wants. `want []` clears them. -/
 def want (s : System) (xs : List E) : System := s.attempt fun s => do
@@ -181,32 +184,7 @@ def want (s : System) (xs : List E) : System := s.attempt fun s => do
   for (n, i) in syms.zipIdx do
     if s.knowns.any (·.1 == n) then throw (.usage s!"{n} is known, so it can't be a want" n)
     if (syms.take i).contains n then throw (.usage s!"{n} is wanted twice" n)
-  return { s with wants := syms }
-
-/-- An equation that a rewrite made: `none` when it holds, so is dropped, a contradiction when
-it is false, and itself otherwise. `symbol` is the one the rewrite substituted. -/
-def cleanup (eq : Eqn) (symbol : Option Sym := none) : Except Error (Option Eqn) :=
-  match Equality.truth ⟨eq.lhs, eq.rhs⟩ with
-  | some true => .ok none
-  | some false =>
-    .error (.contradiction s!"({eq.label}) became {E.pp eq.lhs} = {E.pp eq.rhs}" symbol
-      [eq.label])
-  | none => .ok (some eq)
-
-/-- Substitute the knowns that are zero into the equations, one zero at a time, as equarium.py's
-`eliminate_zeros`. Only the equations with a zero in them are rewritten, and their sides put in
-normal form; one that becomes `0 = 0` is dropped. Every zero becomes fixed, whether it was in an
-equation or not. -/
-def eliminateZeros (s : System) : System := s.attempt fun s => do
-  let zeros := s.knowns.filterMap fun (n, q) => if q == some 0 then some n else none
-  let mut equations := s.equations
-  for z in zeros do
-    equations ← equations.filterMapM fun eq =>
-      if eq.mentions z then
-        cleanup { eq with lhs := (eq.lhs.subst z (.nat 0)).tidy,
-                          rhs := (eq.rhs.subst z (.nat 0)).tidy } z
-      else pure (some eq)
-  return { s with equations, fixed := s.fixed ++ zeros.filter (!s.fixed.contains ·) }
+  return (.want syms, { s with wants := syms })
 
 /-- The knowns' numbers, as floating point. -/
 def env (s : System) (x : Sym) : Option Float :=
