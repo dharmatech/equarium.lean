@@ -278,12 +278,23 @@ From there it goes on as the Python does: the four knowns, `eliminateZeros`, par
 its two wants, each solved, `m1.pos.x = 43.0` and `m1.vel.x = 23.0`, and the book's answers,
 checked by `check book`. With the setting above, each save writes every step's results.
 
-### Examples 2.6 and 2.7
+### Examples 2.5 to 2.7
 
+[N05Incremental.lean](EquariumExamples/UP15e/Ch02/Examples/N05Incremental.lean), the motorist
+and the police officer,
 [N06Incremental.lean](EquariumExamples/UP15e/Ch02/Examples/N06Incremental.lean), the falling
 coin, and [N07Incremental.lean](EquariumExamples/UP15e/Ch02/Examples/N07Incremental.lean), the
-ball thrown up, are their `main_inc_watch.py` in Lean, transcripts as 2.4's is, of free fall on
-the y axis, `Particle.new "c" 2 .y`. Each solve gives its wants,
+ball thrown up, are their `main_inc_watch.py` in Lean, transcripts as 2.4's is.
+
+2.5 has two particles, `m` and `p`, and the event where they meet. Its links, each state's time,
+then its position, equal to the event's, are equations the system adds:
+
+```lean
+let meet := Event.new "meet" [m1, p1]   -- event meet: m1, p1
+setup := setup.add meet.equations       -- (11) m1.t = meet.t to (14) p1.pos.x = meet.pos.x
+```
+
+2.6 and 2.7 are free fall on the y axis, `Particle.new "c" 2 .y`. Each solve gives its wants,
 `coin.known c1.t 1.0 |>.solve [c1.pos.y, c1.vel.y]`, and in 2.7's part (b), the velocity 5.00 m
 above the railing, both roots are the book's, -11.3 and 11.3 m/s.
 
@@ -316,9 +327,10 @@ above the railing, both roots are the book's, -11.3 and 11.3 m/s.
 - `Equarium/Physics/`: the physics layer for one axis, as equarium.py's: a particle,
   `Particle.new "m" 2 .x`, its states `m0` and `m1` and its edge `m01`, which hold names and
   make their symbols on demand, paths such as `m0.pos.x`; the particle's count of states and its
-  axes in its type, so that each misuse fails the build; and the kinematics equations,
-  `m.kinematics` and `m01.constantAcceleration`. `Equarium/Physics.lean` is its guide. No module
-  of the core imports it.
+  axes in its type, so that each misuse fails the build; the kinematics equations,
+  `m.kinematics` and `m01.constantAcceleration`; and events, `Event.new "meet" [m1, p1]`, with
+  `meet.t`, `meet.pos.x` and their links, `meet.equations`. `Equarium/Physics.lean` is its
+  guide. No module of the core imports it.
 - `Worksheet`, a library of its own that knows nothing of Equarium: `Worksheet/Marks.lean`, how
   a value's lines are marked against what was seen, matched by a longest common subsequence;
   `Worksheet/Show.lean`, how a step's value shows, `Shown`, how an action runs at its step, and

@@ -2,13 +2,14 @@ import Equarium.Physics.Axes
 import Equarium.Physics.Vectors
 import Equarium.Physics.Particles
 import Equarium.Physics.Kinematics
+import Equarium.Physics.Events
 
 /-!
 # The physics layer, for one axis
 
 equarium.py's physics layer, as its `physics/__init__.py` has it, for a model of one axis:
 symbols named by their access paths, for particles, their states and the edges between them, and
-the kinematics equations.
+events; and the kinematics equations.
 
 A symbol of the layer is a path, `Sym.at "m" "0" ["pos", "x"]`, whose name is its access path,
 `m0.pos.x`, and whose identity is its parts. A model's axes, `x` or `y`, are set once, when it's
@@ -43,6 +44,12 @@ and `m0.pos.y` in an `x` model.
 the average velocity and the average acceleration. `m01.constantAcceleration` adds the book's
 2.10 for an edge whose acceleration is constant.
 
+An event is two or more states at the same time and place, `Event.new "meet" [m1, p1]`, as two
+particles meet in 2.5. It has a time and a position, `meet.t` and `meet.pos.x`, and
+`meet.equations` writes its links, each state's time, then its position, equal to the event's,
+for a system to add. Its misuses fail the build too: a bad name, fewer than two states, states in
+different axes, and a state given twice, which Lean sees when it's the same state written twice.
+
 ## Modules
 
 * `Equarium/Physics/Axes.lean`: `Axes`, `x` or `y`, with `HasX` and `HasY`.
@@ -50,9 +57,11 @@ the average velocity and the average acceleration. `m01.constantAcceleration` ad
 * `Equarium/Physics/Particles.lean`: `Particle`, `State`, `Edge` and `Tuple`, the checks and the
   displays.
 * `Equarium/Physics/Kinematics.lean`: `Particle.kinematics` and `Edge.constantAcceleration`.
+* `Equarium/Physics/Events.lean`: `Event`, its symbols, its links and its checks.
 
 ## Not yet here
 
-Two axes at once, `XY`, with vector arithmetic, `.eq`, lone vectors and the polar parts; events;
-the projectile setup; Newton's second law and a particle's mass; and the book's notation.
+Two axes at once, `XY`, with vector arithmetic, `.eq`, lone vectors and the polar parts, and an
+event's links on the axes chosen; the projectile setup; Newton's second law and a particle's mass;
+and the book's notation.
 -/

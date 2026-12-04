@@ -6,7 +6,8 @@ import Equarium
 
 After equarium.py's `tests/test_physics.py` and `tests/physics_misuse.py`, for models of one
 axis: the symbols a particle's states and edges make, the kinematics equations as text, how the
-model shows, each misuse, the first steps of 2.4 as a worksheet, and the layers.
+model shows, an event's symbols, links and display, each misuse, the first steps of 2.4 as a
+worksheet, and the layers.
 
 Each misuse fails the build where it's written, as pyright flags equarium.py's before it runs.
 A `#guard_msgs` pins each one's error, as `physics_misuse.py` pins pyright's, so the build passes
@@ -111,6 +112,67 @@ As equarium.py shows it in transcript mode. `Repr` and `ToString` give the same 
     toString m0.pos, toString m0.pos.x] ==
   ["particle m (x): m0, m1", "particle p (y): p0, p1, p2", "(m0, m1)", "m0", "m01: m0 → m1",
     "[m01: m0 → m1]", "m0.pos", "m0.pos.x"]
+
+/-! ## Events
+
+2.5's meeting, as `test_physics.py` has it: the motorist's last state, `m1`, and the officer's,
+`p1`, of a particle `p` in `x`, another problem's than the `p` in `y` above. An event's symbols
+are paths whose owner is its name, with no place; its links are each state's time, then each
+state's position, in the order of its states; and it shows its states. -/
+
+/-- The officer's last state, in `x`. -/
+def p1 := (Particle.new "p" 2 .x).state 1
+def meet := Event.new "meet" [m1, p1]
+
+#guard [meet.t, meet.pos.x].map (·.pp) == ["meet.t", "meet.pos.x"]
+#guard meet.t.sym?.bind (·.path?) == some ("meet", "", ["t"])
+#guard meet.pos.x.sym?.bind (·.path?) == some ("meet", "", ["pos", "x"])
+#guard meet.pos == ({ owner := "meet", quantity := ["pos"] } : Vector .x)
+-- An event made again is the same event, with the same symbols.
+#guard Event.new "meet" [m1, p1] == meet
+#guard (Event.new "meet" [m1, p1]).pos.x == meet.pos.x
+#guard meet.states == [m1, p1]
+
+#guard meet.equations.map toString == [
+  "m1.t = meet.t",
+  "p1.t = meet.t",
+  "m1.pos.x = meet.pos.x",
+  "p1.pos.x = meet.pos.x"]
+
+-- Three states, in the order given; and in `y`.
+#guard (Event.new "meet" [p1, m0, m1]).equations.map toString == [
+  "p1.t = meet.t", "m0.t = meet.t", "m1.t = meet.t",
+  "p1.pos.x = meet.pos.x", "m0.pos.x = meet.pos.x", "m1.pos.x = meet.pos.x"]
+#guard (Event.new "top" [p.state 2, p0]).equations.map toString == [
+  "p2.t = top.t", "p0.t = top.t", "p2.pos.y = top.pos.y", "p0.pos.y = top.pos.y"]
+
+/-- info: event meet: m1, p1 -/
+#guard_msgs in
+#eval meet
+
+#guard toString meet == "event meet: m1, p1"
+
+/-! In a block, from the particles' states as a pattern destructures them, as 2.5's transcript
+makes its event. -/
+
+/--
+info: (m0, m1)
+---
+info: (p0, p1)
+---
+info: event meet: m1, p1
+---
+info: [m1.t = meet.t,
+ p1.t = meet.t,
+ m1.pos.x = meet.pos.x,
+ p1.pos.x = meet.pos.x]
+-/
+#guard_msgs (whitespace := exact) in
+#worksheet
+  let (_, m1) := (Particle.new "m" 2 .x).states
+  let (_, p1) := (Particle.new "p" 2 .x).states
+  let meet := Event.new "meet" [m1, p1]
+  meet.equations
 
 /-! ## Misuses
 
@@ -232,6 +294,126 @@ example :=
   let (a, b, c) := m.states
   [a, b, c]
 
+/-! An event's misuses. Its name, its count of states and a state given twice are each checked
+when the file is elaborated, and fail with the layer's message and the goal; states in different
+axes, and an axis the event doesn't have, are Lean's own errors. -/
+
+/--
+error: could not synthesize default value for parameter '_name' using tactics
+---
+error: an event's name is an identifier that doesn't end in a digit
+⊢ Event.validName "e2" = true
+-/
+#guard_msgs (whitespace := exact) in
+example := Event.new "e2" [m1, p1]
+
+/--
+error: could not synthesize default value for parameter '_name' using tactics
+---
+error: an event's name is an identifier that doesn't end in a digit
+⊢ Event.validName "m.x" = true
+-/
+#guard_msgs (whitespace := exact) in
+example := Event.new "m.x" [m1, p1]
+
+/--
+error: could not synthesize default value for parameter '_name' using tactics
+---
+error: an event's name is an identifier that doesn't end in a digit
+⊢ Event.validName "" = true
+-/
+#guard_msgs (whitespace := exact) in
+example := Event.new "" [m1, p1]
+
+/--
+error: could not synthesize default value for parameter '_count' using tactics
+---
+error: an event has two or more states
+⊢ 2 ≤ [m1].length
+-/
+#guard_msgs (whitespace := exact) in
+example := Event.new "meet" [m1]
+
+/--
+error: could not synthesize default value for parameter '_twice' using tactics
+---
+error: an event has a state twice
+⊢ Event.NoStateTwice [m1, p1, m1]
+-/
+#guard_msgs (whitespace := exact) in
+example := Event.new "meet" [m1, p1, m1]
+
+-- `m.state 1` unfolds to `m1`, so Lean sees one state twice.
+/--
+error: could not synthesize default value for parameter '_twice' using tactics
+---
+error: an event has a state twice
+⊢ Event.NoStateTwice [m1, p1, m.state 1 ⋯]
+-/
+#guard_msgs (whitespace := exact) in
+example := Event.new "meet" [m1, p1, m.state 1]
+
+/--
+error: Application type mismatch: The argument
+  p0
+has type
+  State Axes.y
+but is expected to have type
+  State Axes.x
+in the application
+  List.cons p0
+-/
+#guard_msgs (whitespace := exact) in
+example := Event.new "hit" [m1, p0]
+
+/--
+error: failed to synthesize instance of type class
+  HasY Axes.x
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+-/
+#guard_msgs (whitespace := exact) in
+example := meet.pos.y
+
+/-! In a block, a state given twice is seen when it's the same variable, as `m1` here, the error
+at its step. -/
+
+/--
+info: (m0, m1)
+---
+info: (p0, p1)
+---
+error: could not synthesize default value for parameter '_twice' using tactics
+---
+error: an event has a state twice
+⊢ Event.NoStateTwice [m1, p1, m1]
+-/
+#guard_msgs (whitespace := exact) in
+#worksheet
+  let (_, m1) := (Particle.new "m" 2 .x).states
+  let (_, p1) := (Particle.new "p" 2 .x).states
+  let meet := Event.new "meet" [m1, p1, m1]
+  meet.equations
+
+/-! What Lean can't see: two different variables that are one state, `m1` of the pattern and
+`m.state 1`, which has no value to compare with `m1`'s when the file is elaborated. -/
+
+/--
+info: particle m (x): m0, m1
+---
+info: (m0, m1)
+---
+info: (p0, p1)
+---
+info: event meet: m1, p1, m1
+-/
+#guard_msgs (whitespace := exact) in
+#worksheet
+  let m := Particle.new "m" 2 .x
+  let (_, m1) := m.states
+  let (_, p1) := (Particle.new "p" 2 .x).states
+  Event.new "meet" [m1, p1, m.state 1]
+
 /-! ## 2.4's first steps, as a worksheet
 
 As `main_incremental_watch.py` starts, with the layer's names: the particle, its states,
@@ -258,7 +440,7 @@ info: [m0.pos.x, m1.pos.x]
 
 The layer imports the core, and no module of the core imports the layer, as `test_physics.py`
 checks that `import equarium` loads no physics. Every module of `Equarium` is loaded here, through
-`import Equarium`, with the imports each was built with, the layer's five among them. -/
+`import Equarium`, with the imports each was built with, the layer's six among them. -/
 
 open Lean in
 /-- The modules of `Equarium` outside `Equarium.Physics`, other than `Equarium` itself, that
@@ -284,7 +466,7 @@ def layerModules : CoreM (List Name) := do
 
 /--
 info: [`Equarium.Physics.Axes, `Equarium.Physics.Vectors, `Equarium.Physics.Particles,
-  `Equarium.Physics.Kinematics, `Equarium.Physics]
+  `Equarium.Physics.Kinematics, `Equarium.Physics.Events, `Equarium.Physics]
 -/
 #guard_msgs (whitespace := lax) in
 #eval layerModules

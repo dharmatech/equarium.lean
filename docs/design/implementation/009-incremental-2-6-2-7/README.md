@@ -1,6 +1,6 @@
 # 009 incremental 2.6 and 2.7
 
-**Status:** Done (2026-12-03), in the commit after `39cd17b`.
+**Status:** Done (2026-12-03), `9958f38`.
 
 Examples 2.6 and 2.7 as equarium.py's `main_inc_watch.py` writes them, in Lean, without units:
 `EquariumExamples/UP15e/Ch02/Examples/N06Incremental.lean`, the falling coin, and

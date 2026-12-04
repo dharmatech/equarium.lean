@@ -10,6 +10,7 @@ import EquariumExamples.Physics
 import EquariumExamples.UP15e.Ch02.Examples.N04Incremental
 import EquariumExamples.UP15e.Ch02.Examples.N06Incremental
 import EquariumExamples.UP15e.Ch02.Examples.N07Incremental
+import EquariumExamples.UP15e.Ch02.Examples.N05Incremental
 
 /-!
 # Examples
@@ -19,8 +20,9 @@ so `lake build` checks them all. N04 and Core list the book's answers, which `ch
 a ✗ fails the build. `Worksheet.lean` checks what each step of a worksheet shows, and how it's
 marked against what was shown before. `Transcript.lean` checks how a worksheet's results are
 written into the file. `Physics.lean` checks the physics layer: its symbols, its equations, how
-its model shows, and each misuse, pinned as the error it gives. `N04Incremental.lean` is 2.4 as
-`main_incremental_watch.py` builds it, on the physics layer, a transcript that checks its own
-results, its book's answers among them; `N06Incremental.lean` and `N07Incremental.lean` are 2.6
-and 2.7 as their `main_inc_watch.py` build them, the same way.
+its model shows, its events, and each misuse, pinned as the error it gives.
+`N04Incremental.lean` is 2.4 as `main_incremental_watch.py` builds it, on the physics layer, a
+transcript that checks its own results, its book's answers among them; `N06Incremental.lean` and
+`N07Incremental.lean` are 2.6 and 2.7 as their `main_inc_watch.py` build them, the same way, and
+`N05Incremental.lean` is 2.5, two particles and the event where they meet.
 -/

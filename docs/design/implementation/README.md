@@ -27,8 +27,8 @@ what it changed marked, and the book's answers checked. Series 001 to 007 build 
 from the most basic up, and 008 writes it.
 
 008 reached it on 2026-12-03. The series after it bring chapter 2's other examples over the same
-way, each as its `main_inc_watch.py` builds it: from 009, 2.6 and 2.7, which need nothing new of
-the physics layer; then 2.5, which needs events and two particles.
+way, each as its `main_inc_watch.py` builds it: in 009, 2.6 and 2.7, which need nothing new of
+the physics layer; then in 010, 2.5, which needs events and two particles.
 
 equarium.py is the reference for what each feature does: its code under `src/equarium/`, its
 docs under `docs/`, and its series records. The Lean version keeps its behavior and its names
@@ -47,7 +47,8 @@ where Lean allows, and says so where it differs.
 | 006 | [worksheet steps](006-worksheet-steps/README.md) | charter, spec, checkpoints | 002, 003 | Done (2026-12-02), `7ca911e` |
 | 007 | [transcript mode](007-transcript-mode/README.md) | charter, spec, checkpoints | 006 | Done (2026-12-03), `ee5d65a` |
 | 008 | [incremental 2.4](008-incremental-2-4/README.md) | README | 001 to 007 | Done (2026-12-03), `39cd17b` |
-| 009 | [incremental 2.6 and 2.7](009-incremental-2-6-2-7/README.md) | README | 008 | Done (2026-12-03) |
+| 009 | [incremental 2.6 and 2.7](009-incremental-2-6-2-7/README.md) | README | 008 | Done (2026-12-03), `9958f38` |
+| 010 | [incremental 2.5](010-incremental-2-5/README.md) | README | 005, 009 | Done (2026-12-03) |
 
 The forms are a first guess, and a series can change its own when it starts. The order can move
 where the "builds on" column allows: 003 can go anywhere before 006, and 005 is independent of
@@ -174,10 +175,24 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
   `known` takes one symbol, and the Python's dict is a chain of `known`s. SymLean's forms where
   SymPy's differ, (b)'s roots in the other order, and `15` for `15.0` are recorded. See
   [009's README](009-incremental-2-6-2-7/README.md).)*
+- **010 incremental 2.5:** the Lean `main_inc_watch` of 2.5, the motorist and the police officer,
+  without units, as a transcript, as 009 did for 2.6 and 2.7: two particles on the x axis and the
+  event where they meet, which the physics layer gets, as equarium.py's `Event`. *(2026-12-03,
+  done: `Event.new "meet" [m1, p1]`, in `Equarium/Physics/Events.lean`, with `meet.t` and
+  `meet.pos.x`, paths with no place, and `meet.equations`, its four links, each state's time,
+  then its position, equal to the event's. Each misuse fails the build where it's written: a bad
+  name, fewer than two states, states in different axes, and a state given twice, which a tactic
+  of the layer's sees when it's the same state written twice, though not two different variables
+  of a pattern that are one state. `EquariumExamples/Physics.lean` pins them.
+  `N05Incremental.lean`, beside N04Incremental, is the script step for step, each system marked
+  as equarium.py marks it, and checks its own results and its book, 10 s, 30 m/s and 150 m; the
+  dict of six knowns is a chain of `known`s, as in 009. See
+  [010's README](010-incremental-2-5/README.md).)*
 
 ## Left for later
 
 Units; the step history (`show_history`, equations' origins); `eliminate` and `isolate` as steps
 of a system; the `eliminating` strategy; the physics layer's `XY` vectors, polar form,
-projectiles, events and Newton's laws; the book notation and the sketches; numbers from SymLean's
-certified digits; and proofs, each solution a theorem that Lean's kernel checks.
+projectiles, an event's links on the axes chosen, and Newton's laws; the book notation and the
+sketches; numbers from SymLean's certified digits; and proofs, each solution a theorem that Lean's
+kernel checks.
