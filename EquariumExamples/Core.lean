@@ -162,6 +162,39 @@ solution's system has them. None given, the system's are solved for. -/
 #guard (base.solve [x1, x1]).error.map (·.kind) == some .usage
 #guard (broken.solve [x1]).error == broken.error
 
+/-! ## `keep`, and a solution's number as a known
+
+`keep` is equarium.py's `where`, the roots for which a test holds. The test sees a root's numbers
+for its wants, then the knowns' numbers, as `where` substitutes the knowns' values, so it can
+compare a want with a known, as 2.7's time order does. The roots kept are as they were. -/
+
+/-- When is the motorcycle at 55 m? Two roots, 2.5 s and -10 s. -/
+def at55 := base.known x1 55 |>.solve [t1]
+
+#guard at55.roots.map (·.number t1) == [2.5, -10.0]
+-- After the start, `t0`, a known: 0.
+#guard (at55.keep fun r => r.number t1 > r.number t0).roots.map (·.number t1) == [2.5]
+-- Before `v0`'s number, 15: both; after `x0`'s, 5: none, with the reason.
+#guard (at55.keep fun r => r.number t1 < r.number v0).roots.length == 2
+#guard (at55.keep fun r => r.number t1 > r.number x0).roots.isEmpty
+#guard (at55.keep fun r => r.number t1 > r.number x0).reason ==
+  some "no root satisfies the condition"
+-- A root kept has its own numbers only, and a symbol that is neither has none, so a test of it
+-- fails.
+#guard (at55.keep (·.number t1 > 0)).roots.map (·.numbers.length) == [1]
+#guard (at55.keep fun r => r.number t1 > r.number D).roots.isEmpty
+
+/-! A solution's number, a `Float`, is a known's as its exact value, by a coercion, so the next
+solve computes with that float exactly, as 2.7's segments carry each solve's numbers into the
+next. A NaN, the number of a want a solution has none for, is 0. -/
+
+#guard Printer.exact (1.0 / 3.0) == 6004799503160661 / 18014398509481984
+#guard Printer.exact (-2.5) == -5 / 2 && Printer.exact (0 / 0) == 0
+#guard (base.known t1 ((at55.keep (·.number t1 > 0)).number t1)).knowns.lookup (.plain "t1") ==
+  some (some (5 / 2))
+#guard (base.known t1 (1.0 / 3.0 : Float)).env (.plain "t1") == some (1.0 / 3.0)
+#guard (base.known t1 (at55.number t1)).knowns.lookup (.plain "t1") == some (some 0)
+
 /-! ## The analysis -/
 
 def analysisA := partA.analyze

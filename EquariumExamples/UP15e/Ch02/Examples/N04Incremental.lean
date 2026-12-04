@@ -15,7 +15,7 @@ transcript: each step's results are written under it, as `-->` lines, as equariu
 transcript mode writes `#> ` lines, and the block checks them itself. A stale result is an error
 at its step, and a ✗ in the book an error at `check book`, so either fails the build; when all
 is well, `lake build` prints nothing for it. Part (b), as `main_handwritten.py` asks it, is in
-`N04.lean`.
+`N04Handwritten.lean`.
 
 Each system is marked against what was last shown of its name, `* ` a line new or different:
 each `add`, its new equations; each `known`, its `knowns:` line; `eliminateZeros`, (1);

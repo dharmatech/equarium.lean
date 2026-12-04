@@ -32,8 +32,10 @@ System.empty
 
 A state, `m0`, has its position and velocity, `m0.pos` and `m0.vel`, and its time, `m0.t`. An
 edge, `m01`, has its time, `m01.dt`, its average acceleration, `m01.a`, and its average velocity,
-`m01.v_av`. A vector's component on an axis is a symbol, `m0.pos.x`, which goes into equations,
-`known` and `want` as any symbol does.
+`m01.v_av`. A particle's edges join consecutive states; `Edge.new b0 b2` joins any two, as
+equarium.py's `Edge(b0, b2)`, unchecked as it is, and `b02.dt` is its time. A vector's component
+on an axis is a symbol, `m0.pos.x`, which goes into equations, `known` and `want` as any symbol
+does.
 
 The particle holds its name, with its count of states and its axes in its type, `Particle 2 .x`,
 and its states and edges are made on demand. So every misuse fails the build where it's written:
@@ -54,8 +56,8 @@ different axes, and a state given twice, which Lean sees when it's the same stat
 
 * `Equarium/Physics/Axes.lean`: `Axes`, `x` or `y`, with `HasX` and `HasY`.
 * `Equarium/Physics/Vectors.lean`: `Vector`, whose components are path symbols.
-* `Equarium/Physics/Particles.lean`: `Particle`, `State`, `Edge` and `Tuple`, the checks and the
-  displays.
+* `Equarium/Physics/Particles.lean`: `Particle`, `State`, `Edge`, `Edge.new` and `Tuple`, the
+  checks and the displays.
 * `Equarium/Physics/Kinematics.lean`: `Particle.kinematics` and `Edge.constantAcceleration`.
 * `Equarium/Physics/Events.lean`: `Event`, its symbols, its links and its checks.
 

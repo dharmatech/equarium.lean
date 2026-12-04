@@ -41,6 +41,7 @@ The printer never normalizes: no `tidy`, no `compile`. It prints what is stored.
 * `Printer.expr`: the text of an expression. `Expr.lean`'s `E.pp` is this.
 * `Printer.decimal`: SymPy's float format of an exact value.
 * `Printer.float`: a float, a solution's number: `43.0`.
+* `Printer.exact`: a float's exact value, as a known's number.
 * `Printer.rat`: a rational, a known's number: `5`, `9.8`, `1/3`.
 -/
 
@@ -312,6 +313,10 @@ def magnitude (x : Float) : ℚ :=
   let (m, e) := x.abs.frExp
   let mant : Nat := (m.scaleB 53).toUInt64.toNat
   if e ≥ 53 then ((mant * 2 ^ (e - 53).toNat : Nat) : ℚ) else mkRat mant (2 ^ (53 - e).toNat)
+
+/-- A finite float's exact value, a dyadic rational. A NaN or an infinity, which has none, is 0. -/
+def exact (x : Float) : ℚ :=
+  if x.isNaN || x.isInf then 0 else if x < 0 then -magnitude x else magnitude x
 
 /-- A float as SymPy prints it: `43.0`, `0.333333333333333`, `1.0e-7`, and `nan`, `oo`, `-oo`. -/
 def float (x : Float) : String :=

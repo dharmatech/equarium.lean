@@ -26,7 +26,8 @@ A name that isn't a literal needs its proof passed by hand.
 ## Main definitions
 
 * `State`: one instant of a particle, `m0`, with `pos`, `vel` and `t`.
-* `Edge`: the interval between two consecutive states, `m01`, with `dt`, `a` and `v_av`.
+* `Edge`: the interval between two states, `m01`, with `dt`, `a` and `v_av`; `Edge.new b0 b2`,
+  between any two.
 * `Particle`, `Particle.new`: a particle with its count of states and its axes in its type.
 * `Particle.states`, `Particle.state`, `Particle.edges`, `Particle.edge`: its states and edges.
 * `Tuple`: `n` values as a tuple, the type of `m.states`.
@@ -71,9 +72,10 @@ instance : Repr (State A) := ⟨fun s _ => .text (toString s)⟩
 
 end State
 
-/-- The interval between two consecutive states of a particle: its time, average velocity and
-average acceleration, `m01.dt`, `m01.v_av` and `m01.a`. Made only by its particle, so its states
-are consecutive. `finish` is equarium.py's `end`, a keyword in Lean. -/
+/-- The interval between two states of a particle: its time, average velocity and average
+acceleration, `m01.dt`, `m01.v_av` and `m01.a`. Made by its particle between consecutive states,
+`m.edge 0 1`, or by `Edge.new` between any two, `Edge.new b0 b2`. `finish` is equarium.py's `end`,
+a keyword in Lean. -/
 structure Edge (A : Axes) where
   private mk ::
   start : State A
@@ -98,6 +100,12 @@ def a (e : Edge A) : Vector A := ⟨e.owner, e.place, ["a"]⟩
 
 /-- The average velocity, `m01.v_av`. -/
 def v_av (e : Edge A) : Vector A := ⟨e.owner, e.place, ["v_av"]⟩
+
+/-- The edge from `start` to `finish`, any two states, as equarium.py's `Edge(b0, b2)`: 2.7's star
+joins each moment straight to the throw, where a particle's `m.edge` joins only consecutive
+states. Its symbols are named by both indexes, `b02.dt`. Nothing is checked, as in equarium.py:
+Lean can't tell two states of a pattern apart when the file is checked. -/
+def new (start finish : State A) : Edge A := ⟨start, finish⟩
 
 /-- An edge and its states, `m01: m0 → m1`. -/
 instance : ToString (Edge A) := ⟨fun e => s!"{e.owner}{e.place}: {e.start} → {e.finish}"⟩

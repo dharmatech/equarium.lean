@@ -1,6 +1,6 @@
 # 010 incremental 2.5
 
-**Status:** Done (2026-12-03).
+**Status:** Done (2026-12-03), `961ff21`.
 
 Example 2.5 as equarium.py's `main_inc_watch.py` writes it, in Lean, without units:
 `EquariumExamples/UP15e/Ch02/Examples/N05Incremental.lean`, the motorist and the police

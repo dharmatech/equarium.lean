@@ -9,6 +9,11 @@ expressions that must be nonzero and those that must be nonnegative, stated on t
 wants. Or the reason there are no roots, which is a result, not an error. Or the error that
 stopped solving.
 
+`keep` is equarium.py's `where`, which `where`, a keyword in Lean, can't name: the roots for which
+a test holds, `sol.keep (·.number b1.t > 0)`. The test sees the knowns' numbers too, as `where`
+substitutes the knowns' values, so a time order can name a known's time:
+`sol.keep fun r => r.number b1.t < r.number b2.t`.
+
 `solve`, in `Equarium/Solve.lean`, makes one, and `Equarium/Display.lean` shows it; both import
 this module.
 -/
@@ -45,10 +50,14 @@ end Root
 
 namespace Solution
 
-/-- The roots for which `p` holds, such as `fun r => r.number t1 > 0`: Equarium's `where`. -/
+/-- The roots for which `p` holds, such as `fun r => r.number t1 > 0`: equarium.py's `where`. The
+test sees a root's numbers for its wants, then the knowns' numbers, as `where` substitutes a
+root's numbers, then the knowns' values, so `r.number b2.t` is a known's number in a test of the
+time order, `r.number b1.t < r.number b2.t`. The roots kept are as they were. -/
 def keep (sol : Solution) (p : Root → Bool) : Solution :=
   if sol.roots.isEmpty then sol else
-  match sol.roots.filter p with
+  let knowns := sol.system.knowns.filterMap fun (x, _) => (sol.system.env x).map (x, ·)
+  match sol.roots.filter (fun r => p { r with numbers := r.numbers ++ knowns }) with
   | [] => { sol with roots := [], reason := some "no root satisfies the condition" }
   | kept => { sol with roots := kept }
 

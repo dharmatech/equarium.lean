@@ -1,7 +1,7 @@
 import Equarium
 
 /-!
-# University Physics, 15th edition, Example 2.4
+# University Physics, 15th edition, Example 2.4, with the equations written out
 
 A motorcycle at 15 m/s, 5 m past a signpost at t = 0, accelerating at 4 m/s². Where is it, and
 how fast is it going, at t = 2 s? Where is it when its speed is 25 m/s?
@@ -12,7 +12,7 @@ with its equations written out. `book` lists the book's answers, as its `BOOK` d
 the `#eval` under it shows.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Examples.N04
+namespace EquariumExamples.UP15e.Ch02.Examples.N04Handwritten
 
 open Equarium
 
@@ -89,4 +89,4 @@ info: ✓ x1: book 43, found 43.0
 #guard_msgs (info, whitespace := exact) in
 #eval check book
 
-end EquariumExamples.UP15e.Ch02.Examples.N04
+end EquariumExamples.UP15e.Ch02.Examples.N04Handwritten

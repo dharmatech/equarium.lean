@@ -8,9 +8,9 @@ since its formula and number are on the lines above, and an unknown that isn't w
 by its formula. Each `≠ 0` condition is split into its parts, each part signed so that its first
 term, as printed, is positive, and a part dropped when it prints as an earlier one does.
 
-On Example 2.4, with N04's names, where the time is eliminated without being wanted. N04's own
-conditions, and the incremental 2.4's in Core, are checked where they're solved. This module
-imports only `Equarium`, so it builds beside Core and N04.
+On Example 2.4, with N04Handwritten's names, where the time is eliminated without being wanted.
+N04Handwritten's own conditions, and the incremental 2.4's in Core, are checked where they're
+solved. This module imports only `Equarium`, so it builds beside Core and N04Handwritten.
 -/
 
 namespace EquariumExamples.Conditions
@@ -28,7 +28,7 @@ def a := sym "a"
 def x := sym "x"
 def y := sym "y"
 
-/-- Example 2.4, as N04 and Core have it. -/
+/-- Example 2.4, as N04Handwritten and Core have it. -/
 def base : System :=
   System.empty
   |>.addAs "2.2" (v_av ≐ (x1 - x0) / (t1 - t0))
@@ -45,7 +45,7 @@ def base : System :=
 `t1` is eliminated without being wanted, so its condition is its formula, `(-v0 + v1)/a ≠ 0`,
 which splits into `v0 - v1 ≠ 0` and `a ≠ 0`, both of which the elimination had recorded already.
 The formula's shape is SymLean's normal form's, not SymPy's `(2*a*x0 - v0**2 + v1**2)/(2*a)`.
-N04's part (b) asks this too, since series 004, and checks the book's answer, 55 m. -/
+N04Handwritten's part (b) asks this too, since series 004, and checks the book's answer, 55 m. -/
 
 /--
 info: x1 = (a*x0 - v0^2/2 + v1^2/2)/a

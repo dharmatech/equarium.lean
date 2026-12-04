@@ -96,8 +96,8 @@ A number matches within half a unit in the book's last digit, and a formula,
 solver's.
 
 The full example is in
-[EquariumExamples/UP15e/Ch02/Examples/N04.lean](EquariumExamples/UP15e/Ch02/Examples/N04.lean),
-and the checks of `Answer` in [EquariumExamples/Answers.lean](EquariumExamples/Answers.lean).
+[N04Handwritten.lean](EquariumExamples/UP15e/Ch02/Examples/N04Handwritten.lean), and the checks
+of `Answer` in [EquariumExamples/Answers.lean](EquariumExamples/Answers.lean).
 
 ### Several equations, and the analysis
 
@@ -298,6 +298,41 @@ setup := setup.add meet.equations       -- (11) m1.t = meet.t to (14) p1.pos.x =
 `coin.known c1.t 1.0 |>.solve [c1.pos.y, c1.vel.y]`, and in 2.7's part (b), the velocity 5.00 m
 above the railing, both roots are the book's, -11.3 and 11.3 m/s.
 
+### Chapter 2's other scripts
+
+[N05.lean](EquariumExamples/UP15e/Ch02/Examples/N05.lean),
+[N06.lean](EquariumExamples/UP15e/Ch02/Examples/N06.lean),
+[N07.lean](EquariumExamples/UP15e/Ch02/Examples/N07.lean) and
+[N08.lean](EquariumExamples/UP15e/Ch02/Examples/N08.lean) are Examples 2.5 to 2.8 as their
+`main.py` solve them, and
+[N05Handwritten.lean](EquariumExamples/UP15e/Ch02/Examples/N05Handwritten.lean) is 2.5 with its
+equations written out, as 2.4's `N04Handwritten.lean` is: `def`s, each value the script prints
+checked by `#guard_msgs`, and its book's answers by `check book`. 2.8 is 2.7's ball 5.00 m below
+the railing, `ball` imported from `N07.lean`, and the book's choice of its two roots, after
+release, is `keep`:
+
+```lean
+def sol := ball.known b1.pos.y (-5.0) |>.want [b1.t] |>.solve   -- b1.t = -0.30 and 3.36
+#eval sol.keep (·.number b1.t > 0)                             -- b1.t = 3.36451028118484
+```
+
+Three more transcripts are 2.7 with a state for each moment the book asks about, as equarium.py's
+variants of `main_inc_watch.py` build it:
+[N07IncrementalStar.lean](EquariumExamples/UP15e/Ch02/Examples/N07IncrementalStar.lean), each
+moment joined straight to the throw;
+[N07IncrementalChronoStar.lean](EquariumExamples/UP15e/Ch02/Examples/N07IncrementalChronoStar.lean),
+the moments in time order, one solve of four roots, and the time order keeping one; and
+[N07IncrementalChronoSegments.lean](EquariumExamples/UP15e/Ch02/Examples/N07IncrementalChronoSegments.lean),
+a segment at a time, each solve's numbers the next one's knowns. An edge between any two states
+is `Edge.new b0 b2`; `keep`'s test sees the knowns' numbers too, so a time order can name a known
+time; and a solution's number goes to `known` as it is:
+
+```lean
+let b02 := Edge.new b0 b2                                     -- b02: b0 → b2
+let sol := ball.solve [b1.t, …] |>.keep fun r => r.number b1.t < r.number b2.t && …
+ball := ball.known b1.t (sol_1.number b1.t)                   -- the float's exact value
+```
+
 ## How it works
 
 - `Equarium/Sym.lean`: a symbol, plain, `x0`, or named by its access path, `m0.pos.x`, holding
@@ -328,9 +363,10 @@ above the railing, both roots are the book's, -11.3 and 11.3 m/s.
   `Particle.new "m" 2 .x`, its states `m0` and `m1` and its edge `m01`, which hold names and
   make their symbols on demand, paths such as `m0.pos.x`; the particle's count of states and its
   axes in its type, so that each misuse fails the build; the kinematics equations,
-  `m.kinematics` and `m01.constantAcceleration`; and events, `Event.new "meet" [m1, p1]`, with
-  `meet.t`, `meet.pos.x` and their links, `meet.equations`. `Equarium/Physics.lean` is its
-  guide. No module of the core imports it.
+  `m.kinematics` and `m01.constantAcceleration`; an edge between any two states,
+  `Edge.new b0 b2`; and events, `Event.new "meet" [m1, p1]`, with `meet.t`, `meet.pos.x` and
+  their links, `meet.equations`. `Equarium/Physics.lean` is its guide. No module of the core
+  imports it.
 - `Worksheet`, a library of its own that knows nothing of Equarium: `Worksheet/Marks.lean`, how
   a value's lines are marked against what was seen, matched by a longest common subsequence;
   `Worksheet/Show.lean`, how a step's value shows, `Shown`, how an action runs at its step, and
@@ -350,6 +386,8 @@ strategies, units, the physics layer beyond one axis, and the proofs.
 - [Implementation series](docs/design/implementation/README.md): one numbered folder per series
   of changes, from the [project setup](docs/design/implementation/000-project-setup/README.md)
   on, and the plan up to an incremental Example 2.4.
+- [Parity with equarium.py](docs/design/implementation/parity.md): every feature of equarium.py
+  and every example script, each with its Lean status.
 
 ## Building
 

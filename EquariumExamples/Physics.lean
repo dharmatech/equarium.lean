@@ -6,8 +6,8 @@ import Equarium
 
 After equarium.py's `tests/test_physics.py` and `tests/physics_misuse.py`, for models of one
 axis: the symbols a particle's states and edges make, the kinematics equations as text, how the
-model shows, an event's symbols, links and display, each misuse, the first steps of 2.4 as a
-worksheet, and the layers.
+model shows, an edge between any two states, an event's symbols, links and display, each misuse,
+the first steps of 2.4 as a worksheet, and the layers.
 
 Each misuse fails the build where it's written, as pyright flags equarium.py's before it runs.
 A `#guard_msgs` pins each one's error, as `physics_misuse.py` pins pyright's, so the build passes
@@ -112,6 +112,50 @@ As equarium.py shows it in transcript mode. `Repr` and `ToString` give the same 
     toString m0.pos, toString m0.pos.x] ==
   ["particle m (x): m0, m1", "particle p (y): p0, p1, p2", "(m0, m1)", "m0", "m01: m0 → m1",
     "[m01: m0 → m1]", "m0.pos", "m0.pos.x"]
+
+/-! ## Edges between any two states
+
+`Edge.new p0 p2`, as equarium.py's `Edge(b0, b2)`, which 2.7's star and its time-ordered form
+use, where a particle's `m.edge` joins only consecutive states. Its symbols are named by both
+indexes, and its 2.10 is a consecutive edge's. Nothing is checked, as in equarium.py: an edge
+backwards, or between two particles' states, is made as written. -/
+
+def p02 := Edge.new p0 (p.state 2)
+
+#guard [p02.dt, p02.a.y, p02.v_av.y].map (·.pp) == ["p02.dt", "p02.a.y", "p02.v_av.y"]
+#guard p02.a.y.sym?.bind (·.path?) == some ("p", "02", ["a", "y"])
+#guard p02.constantAcceleration.map toString == ["p02.v_av.y = (p0.vel.y + p2.vel.y)/2"]
+-- Between consecutive states, it's the particle's own edge.
+#guard Edge.new m0 m1 == m01
+-- Not checked: backwards, and between two particles' states.
+#guard toString (Edge.new m1 m0) == "m10: m1 → m0"
+#guard toString (Edge.new m0 ((Particle.new "q" 2 .x).state 1)) == "m01: m0 → q1"
+
+/-- info: p02: p0 → p2 -/
+#guard_msgs in
+#eval p02
+
+/-! In a block, from a pattern's states, as 2.7's star makes its edges, with its own function
+for an edge's 2.2 and 2.4. -/
+
+/--
+info: (b0, b1, b2)
+---
+info: (b02: b0 → b2, b01: b0 → b1)
+---
+info: [b02.dt = -b0.t + b2.t,
+ b02.v_av.y = (-b0.pos.y + b2.pos.y)/b02.dt,
+ b02.a.y = (-b0.vel.y + b2.vel.y)/b02.dt]
+-/
+#guard_msgs (whitespace := exact) in
+#worksheet
+  let edgeKinematics (e : Edge .y) : List Equality := [
+    e.dt ≐ e.finish.t - e.start.t,
+    e.v_av.y ≐ (e.finish.pos.y - e.start.pos.y) / e.dt,
+    e.a.y ≐ (e.finish.vel.y - e.start.vel.y) / e.dt]
+  let (b0, b1, b2) := (Particle.new "b" 3 .y).states
+  (Edge.new b0 b2, Edge.new b0 b1)
+  edgeKinematics (Edge.new b0 b2)
 
 /-! ## Events
 

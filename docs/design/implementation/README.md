@@ -30,6 +30,11 @@ from the most basic up, and 008 writes it.
 way, each as its `main_inc_watch.py` builds it: in 009, 2.6 and 2.7, which need nothing new of
 the physics layer; then in 010, 2.5, which needs events and two particles.
 
+The goal after it is parity with equarium.py, then a pause to review what exists before going
+beyond it. [Parity with equarium.py](parity.md), written in 011, makes it concrete: every
+feature of equarium.py and every example script, each with its Lean status, done, planned in one
+of the series 012 to 017, or covered by another; parity is reached when every row is ticked.
+
 equarium.py is the reference for what each feature does: its code under `src/equarium/`, its
 docs under `docs/`, and its series records. The Lean version keeps its behavior and its names
 where Lean allows, and says so where it differs.
@@ -48,7 +53,8 @@ where Lean allows, and says so where it differs.
 | 007 | [transcript mode](007-transcript-mode/README.md) | charter, spec, checkpoints | 006 | Done (2026-12-03), `ee5d65a` |
 | 008 | [incremental 2.4](008-incremental-2-4/README.md) | README | 001 to 007 | Done (2026-12-03), `39cd17b` |
 | 009 | [incremental 2.6 and 2.7](009-incremental-2-6-2-7/README.md) | README | 008 | Done (2026-12-03), `9958f38` |
-| 010 | [incremental 2.5](010-incremental-2-5/README.md) | README | 005, 009 | Done (2026-12-03) |
+| 010 | [incremental 2.5](010-incremental-2-5/README.md) | README | 005, 009 | Done (2026-12-03), `961ff21` |
+| 011 | [parity catalog and chapter 2](011-parity-and-chapter-2/README.md) | README | 010 | Done (2026-12-03) |
 
 The forms are a first guess, and a series can change its own when it starts. The order can move
 where the "builds on" column allows: 003 can go anywhere before 006, and 005 is independent of
@@ -188,11 +194,27 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
   as equarium.py marks it, and checks its own results and its book, 10 s, 30 m/s and 150 m; the
   dict of six knowns is a chain of `known`s, as in 009. See
   [010's README](010-incremental-2-5/README.md).)*
+- **011 parity catalog and chapter 2:** a checklist that makes parity with equarium.py concrete,
+  every feature and every example script with its Lean status, so the work can pause for a review
+  when every row is ticked; and chapter 2's scripts that need nothing new of the library: 2.5's
+  to 2.8's `main.py`, 2.5's `main_handwritten.py`, and 2.7's variants with a state for each
+  moment. *(2026-12-03, done: [Parity with equarium.py](parity.md), 89 features and 39 scripts,
+  each done, planned in 012 to 017, covered or not ported, as the user agreed the scope.
+  `N05.lean` to `N08.lean` and `N05Handwritten.lean` are the scripts as `N04Handwritten.lean`,
+  `N04.lean` renamed, is `main_handwritten.py`'s, each value they print under `#guard_msgs` and
+  their books checked, `N08.lean` on `N07.lean`'s `ball`; `N07IncrementalStar.lean`,
+  `N07IncrementalChronoStar.lean` and `N07IncrementalChronoSegments.lean` are three transcripts.
+  They needed three pieces, each equarium.py's: `Edge.new b0 b2`, an edge between any two
+  states; `keep`'s test seeing the knowns' numbers; and a solution's number given to `known`, its
+  exact value by a coercion. The segments script waits on SymLean's speed: one `canonicalForm` in
+  its first solve takes 111 s. See [011's README](011-parity-and-chapter-2/README.md).)*
 
 ## Left for later
 
 Units; the step history (`show_history`, equations' origins); `eliminate` and `isolate` as steps
 of a system; the `eliminating` strategy; the physics layer's `XY` vectors, polar form,
 projectiles, an event's links on the axes chosen, and Newton's laws; the book notation and the
-sketches; numbers from SymLean's certified digits; and proofs, each solution a theorem that Lean's
-kernel checks.
+sketches, all of which [the parity catalog](parity.md) plans in 012 to 017; the solver's speed on
+2.7's `main_inc_watch_segments.py`, whose first solve takes 111 s in one SymLean `canonicalForm`;
+numbers from SymLean's certified digits; and proofs, each solution a theorem that Lean's kernel
+checks.

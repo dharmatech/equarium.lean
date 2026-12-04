@@ -91,9 +91,6 @@ def value (d : Int × Int) : ℚ := d.1 * Printer.pow10 d.2
 /-- Half a unit in a printed number's last digit: 0.5 for `"43"`, 0.005 for `"1.70"`. -/
 def halfUnit (d : Int × Int) : ℚ := Printer.pow10 d.2 / 2
 
-/-- A finite float's exact value. -/
-def exact (x : Float) : ℚ := if x < 0 then -Printer.magnitude x else Printer.magnitude x
-
 /-! ## Matching -/
 
 /-- The symbols of a solution: those of its equations, knowns, wants and formulas. -/
@@ -153,7 +150,7 @@ def mismatch : Answer → Option String
       return some s!"{where_}: {printed.length} printed for {numbers.length} {roots}"
     let expected := (printed.filterMap fun p => (decimal? p).map (p, ·)).mergeSort
       fun a b => value a.2 ≤ value b.2
-    let actual := (numbers.map exact).mergeSort (· ≤ ·)
+    let actual := (numbers.map Printer.exact).mergeSort (· ≤ ·)
     for ((p, d), ours) in expected.zip actual do
       if |ours - value d| > halfUnit d then
         return some s!"{where_}: {p} allows ±{Printer.rat (halfUnit d)}"

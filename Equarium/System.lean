@@ -17,7 +17,10 @@ System.empty
 
 `lhs ≐ rhs` is an equation with no label, as SymPy's `Eq(lhs, rhs)` is in equarium.py. `add`
 labels each equation with the next number not in use, and `addAs` takes one equation with a
-label of its own. A known has a number, or none when it stays a symbol (`knownSymbol`).
+label of its own. A known has a number, or none when it stays a symbol (`knownSymbol`). A
+solution's number, a `Float`, is a known's as its exact value, by a coercion, so one solve's number
+carries into the next as equarium.py's `known(b1.t, sol_1.number(b1.t))` carries it:
+`ball.known b1.t (sol_1.number b1.t)`.
 `eliminateZeros` substitutes the knowns that are zero into the equations, and fixes them.
 
 A misuse or a contradiction is an `Error`. The system keeps the first, and the steps after it
@@ -88,6 +91,12 @@ structure System where
   nextLabel : Nat := 1
   /-- The first error, after which no step changes the system. -/
   error : Option Error := none
+
+/-- A float as a known's number: its exact value, `Printer.exact`, so that `known` takes a
+solution's number, `ball.known b1.t (sol_1.number b1.t)`, and the next solve computes with that
+float exactly. A NaN, the number of a want a solution has none for, is 0. Scoped, so it's there
+where `Equarium` is open. -/
+scoped instance : Coe Float ℚ := ⟨Printer.exact⟩
 
 namespace System
 
