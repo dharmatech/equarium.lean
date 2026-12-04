@@ -1,7 +1,8 @@
 # 012 rewrites as steps, and history
 
-**Status:** 1 of 2 checkpoints done (2026-12-03). The charter and the spec were agreed on
-2026-12-03.
+**Status:** 1 of 2 checkpoints done (2026-12-03). Checkpoint 002's
+[document](checkpoints/002-the-rewrites-and-the-three-scripts.md) is approved (2026-12-03); its
+work hasn't started. The charter and the spec were agreed on 2026-12-03.
 
 equarium.py's steps and history, and its rewrites: each system holds the step that made it and
 the system before it, so its history is a walk back; each equation holds its origin; two systems
@@ -29,8 +30,8 @@ From the [spec](spec.md#checkpoints). 1 of 2 done.
 
 | # | Checkpoint | Document | Status | Commit |
 |---|---|---|---|---|
-| 001 | the history | [001](checkpoints/001-the-history.md) | Done (2026-12-03) | the commit after `9630180` |
-| 002 | the rewrites, and the three scripts | | To come | |
+| 001 | the history | [001](checkpoints/001-the-history.md) | Done (2026-12-03) | `ad71488` |
+| 002 | the rewrites, and the three scripts | [002](checkpoints/002-the-rewrites-and-the-three-scripts.md) | Approved, not started | |
 
 A commit can't name its own hash, so each checkpoint's commit cell is filled in by the next.
 
@@ -272,5 +273,7 @@ Where 001 differs from the spec, the list of decisions above says so; the spec i
 Checkpoint 002, the rewrites and the three scripts: `eliminate`, `eliminateUsing` and `isolate`,
 their steps, origins and conditions, the two error kinds, `equation` and the lift, the
 both-sides helpers and `Equality.tidy`; `N05StepByStep.lean`, `N05HandwrittenStepByStep.lean` and
-`Tables/N05.lean`; and the parity catalog ticked. Its document is written from the spec once this
-checkpoint has been reviewed.
+`Tables/N05.lean`; and the parity catalog ticked. Its
+[document](checkpoints/002-the-rewrites-and-the-three-scripts.md), written from the spec and a
+prototype that took the three scripts to their ends, is approved by the user as written
+(2026-12-03); its code is a later conversation's.
