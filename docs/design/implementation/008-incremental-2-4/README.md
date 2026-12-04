@@ -1,6 +1,6 @@
 # 008 incremental 2.4
 
-**Status:** Done (2026-12-03), in the commit after `f4571e0`.
+**Status:** Done (2026-12-03), in `39cd17b`.
 
 Example 2.4 as equarium.py's `main_incremental_watch.py` writes it, in Lean, without units:
 `EquariumExamples/UP15e/Ch02/Examples/N04Incremental.lean`, beside N04, a transcript on the

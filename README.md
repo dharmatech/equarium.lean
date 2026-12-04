@@ -51,6 +51,9 @@ v1 = 23.0
 where t1 ≠ 0
 ```
 
+`solve` also takes the wants itself, as equarium.py's `solve(*wants)` does:
+`motorcycle.known t1 2 |>.solve [x1, v1]` is the same solve.
+
 When is the motorcycle at x = 55 m? The quadratic gives two roots, and `keep` keeps those with
 t1 > 0:
 
@@ -274,6 +277,15 @@ open Equarium Physics
 From there it goes on as the Python does: the four knowns, `eliminateZeros`, part (a)'s time and
 its two wants, each solved, `m1.pos.x = 43.0` and `m1.vel.x = 23.0`, and the book's answers,
 checked by `check book`. With the setting above, each save writes every step's results.
+
+### Examples 2.6 and 2.7
+
+[N06Incremental.lean](EquariumExamples/UP15e/Ch02/Examples/N06Incremental.lean), the falling
+coin, and [N07Incremental.lean](EquariumExamples/UP15e/Ch02/Examples/N07Incremental.lean), the
+ball thrown up, are their `main_inc_watch.py` in Lean, transcripts as 2.4's is, of free fall on
+the y axis, `Particle.new "c" 2 .y`. Each solve gives its wants,
+`coin.known c1.t 1.0 |>.solve [c1.pos.y, c1.vel.y]`, and in 2.7's part (b), the velocity 5.00 m
+above the railing, both roots are the book's, -11.3 and 11.3 m/s.
 
 ## How it works
 

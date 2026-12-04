@@ -26,6 +26,10 @@ the problem built up a step at a time on the physics layer, each step's value sh
 what it changed marked, and the book's answers checked. Series 001 to 007 build what it needs,
 from the most basic up, and 008 writes it.
 
+008 reached it on 2026-12-03. The series after it bring chapter 2's other examples over the same
+way, each as its `main_inc_watch.py` builds it: from 009, 2.6 and 2.7, which need nothing new of
+the physics layer; then 2.5, which needs events and two particles.
+
 equarium.py is the reference for what each feature does: its code under `src/equarium/`, its
 docs under `docs/`, and its series records. The Lean version keeps its behavior and its names
 where Lean allows, and says so where it differs.
@@ -42,7 +46,8 @@ where Lean allows, and says so where it differs.
 | 005 | [physics, 1-D](005-physics-1d/README.md) | charter, spec, checkpoints | 001, 002 | Done (2026-12-03), `f4571e0` |
 | 006 | [worksheet steps](006-worksheet-steps/README.md) | charter, spec, checkpoints | 002, 003 | Done (2026-12-02), `7ca911e` |
 | 007 | [transcript mode](007-transcript-mode/README.md) | charter, spec, checkpoints | 006 | Done (2026-12-03), `ee5d65a` |
-| 008 | [incremental 2.4](008-incremental-2-4/README.md) | README | 001 to 007 | Done (2026-12-03) |
+| 008 | [incremental 2.4](008-incremental-2-4/README.md) | README | 001 to 007 | Done (2026-12-03), `39cd17b` |
+| 009 | [incremental 2.6 and 2.7](009-incremental-2-6-2-7/README.md) | README | 008 | Done (2026-12-03) |
 
 The forms are a first guess, and a series can change its own when it starts. The order can move
 where the "builds on" column allows: 003 can go anywhere before 006, and 005 is independent of
@@ -159,6 +164,16 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
   worksheet examples' 2.4 gave way to it, so `EquariumExamples/Worksheet.lean` imports only the
   library, and the README shows its first steps. See
   [008's README](008-incremental-2-4/README.md).)*
+- **009 incremental 2.6 and 2.7:** the Lean `main_inc_watch` of 2.6, the falling coin, and of
+  2.7, the ball thrown up, without units, as transcripts, as 008 did for 2.4: free fall on the y
+  axis, which needs nothing new of the physics layer. *(2026-12-03, done: `N06Incremental.lean`
+  and `N07Incremental.lean`, beside N04Incremental, are the two scripts step for step, each
+  system marked as equarium.py marks it, and each checks its own results and its book, six
+  answers each, 2.7's (b) with its two roots, -11.3 and 11.3. `solve` takes the wants, as
+  equarium.py's `solve(*wants)` does, `coin.known c1.t 1.0 |>.solve [c1.pos.y, c1.vel.y]`;
+  `known` takes one symbol, and the Python's dict is a chain of `known`s. SymLean's forms where
+  SymPy's differ, (b)'s roots in the other order, and `15` for `15.0` are recorded. See
+  [009's README](009-incremental-2-6-2-7/README.md).)*
 
 ## Left for later
 

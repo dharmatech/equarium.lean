@@ -18,8 +18,10 @@ is beside them, and any other unknown is replaced by its formula. Each `≠ 0` c
 into the parts that must each be nonzero, which are signed and deduplicated
 (`Conditions.nonzero`).
 
-A system with an error, or with no wants, isn't solved: the solution has the error. A solution
-with no roots says why, which is a result, not an error, as in equarium.py.
+Wants given to `solve` replace the system's first, as equarium.py's `solve(*wants)`:
+`s.solve [x1, v1]` is `(s.want [x1, v1]).solve`. A system with an error, or with no wants, isn't
+solved: the solution has the error. A solution with no roots says why, which is a result, not an
+error, as in equarium.py.
 
 `Root` and `Solution` are in `Equarium/Solution.lean`, and `Equarium/Display.lean` shows a
 solution.
@@ -28,8 +30,7 @@ The search proves nothing yet, and the numbers are floating point, not certified
 
 ## Not yet here
 
-equarium.py's strategies, its default `all_at_once` among them, and its `solve(*wants)`, whose
-wants replace the system's: here, call `want` first.
+equarium.py's strategies, its default `all_at_once` among them.
 -/
 
 namespace Equarium
@@ -104,11 +105,15 @@ private def backSubstitute (wants : List Sym) (p : Partial) :
   let close (expr : E) := (others.foldl (fun acc (w, f) => acc.subst w f) expr).tidy
   (final, Conditions.nonzero (p.nonzero.map close), (p.nonneg.map close).eraseDups)
 
-/-- Solve for the wants. -/
-def solve (s : System) : Solution :=
+/-- Solve for the wants. Wants given here replace the system's first, as `want` does, as
+equarium.py's `solve(*wants)`: `s.solve [x1, v1]` is `(s.want [x1, v1]).solve`, and the
+solution's system has them. -/
+def solve (s : System) (wants : List E := []) : Solution :=
+  let s := if wants.isEmpty then s else s.want wants
   if let some e := s.error then { system := s, roots := [], error := some e } else
   if s.wants.isEmpty then
-    { system := s, roots := [], error := some (.usage "solve needs wants: call want first") }
+    { system := s, roots := [],
+      error := some (.usage "solve needs wants: pass them to solve, or call want first") }
   else
   let a := s.analyze
   let eqs := s.equations.filter (a.connectedLabels.contains ·.label)

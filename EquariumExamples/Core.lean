@@ -142,7 +142,25 @@ def broken := base.want [x0] |>.known t1 2 |>.want [x1]
 #guard broken.wants == [] && !(broken.knowns.any (·.1 == .plain "t1"))
 #guard broken.solve.error == broken.error
 #guard (base.solve.error.map (·.kind)) == some .usage   -- no wants
+#guard base.solve.error.map toString ==
+  some "UsageError: solve needs wants: pass them to solve, or call want first"
 #guard (base.addAs "2.2" eq_2_10).error.map (·.labels) == some ["2.2"]
+
+/-! ## Wants given to `solve`
+
+As equarium.py's `solve(*wants)`, they replace the system's first, as `want` does, and the
+solution's system has them. None given, the system's are solved for. -/
+
+#guard toString (base.known t1 2 |>.solve [x1, v1]) == toString partA.solve
+#guard (base.known t1 2 |>.solve [x1, v1]).system.wants == partA.wants
+#guard (partA.solve [v1]).system.wants.map (·.name) == ["v1"]
+#guard toString (partA.solve [v1]) == toString (partA.want [v1]).solve
+#guard toString (partA.solve []) == toString partA.solve
+-- A misuse is `want`'s, and an earlier error stays.
+#guard (base.solve [x0]).error ==
+  some (.usage "x0 is known, so it can't be a want" (Sym.plain "x0"))
+#guard (base.solve [x1, x1]).error.map (·.kind) == some .usage
+#guard (broken.solve [x1]).error == broken.error
 
 /-! ## The analysis -/
 

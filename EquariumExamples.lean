@@ -8,6 +8,8 @@ import EquariumExamples.Worksheet
 import EquariumExamples.Transcript
 import EquariumExamples.Physics
 import EquariumExamples.UP15e.Ch02.Examples.N04Incremental
+import EquariumExamples.UP15e.Ch02.Examples.N06Incremental
+import EquariumExamples.UP15e.Ch02.Examples.N07Incremental
 
 /-!
 # Examples
@@ -19,5 +21,6 @@ marked against what was shown before. `Transcript.lean` checks how a worksheet's
 written into the file. `Physics.lean` checks the physics layer: its symbols, its equations, how
 its model shows, and each misuse, pinned as the error it gives. `N04Incremental.lean` is 2.4 as
 `main_incremental_watch.py` builds it, on the physics layer, a transcript that checks its own
-results, its book's answers among them.
+results, its book's answers among them; `N06Incremental.lean` and `N07Incremental.lean` are 2.6
+and 2.7 as their `main_inc_watch.py` build them, the same way.
 -/
