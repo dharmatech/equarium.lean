@@ -55,7 +55,7 @@ where Lean allows, and says so where it differs.
 | 009 | [incremental 2.6 and 2.7](009-incremental-2-6-2-7/README.md) | README | 008 | Done (2026-12-03), `9958f38` |
 | 010 | [incremental 2.5](010-incremental-2-5/README.md) | README | 005, 009 | Done (2026-12-03), `961ff21` |
 | 011 | [parity catalog and chapter 2](011-parity-and-chapter-2/README.md) | README | 010 | Done (2026-12-03), `dd7eaf9` |
-| 012 | [rewrites as steps, and history](012-rewrites-and-history/spec.md) | charter, spec, checkpoints | 011 | Spec agreed (2026-12-03), no checkpoint yet |
+| 012 | [rewrites as steps, and history](012-rewrites-and-history/README.md) | charter, spec, checkpoints | 011 | Spec agreed; [checkpoint 001](012-rewrites-and-history/checkpoints/001-the-history.md) approved, not started (2026-12-03) |
 
 The forms are a first guess, and a series can change its own when it starts. The order can move
 where the "builds on" column allows: 003 can go anywhere before 006, and 005 is independent of
@@ -226,7 +226,11 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
   [spec](012-rewrites-and-history/spec.md): a system's step and the system before it, equality
   by content, `eliminate` picking by the root's size, a rewrite's conditions shown in the
   history, `withOrigins` and `history` values that show, two more error kinds, and two
-  checkpoints, the history, then the rewrites with the three scripts.)*
+  checkpoints, the history, then the rewrites with the three scripts.)* *(2026-12-03: checkpoint
+  001's [document](012-rewrites-and-history/checkpoints/001-the-history.md) is approved by the
+  user as written: the equations and steps in modules of their own, each builder's step recorded
+  by `attempt`, `history` a structural walk back, and every text its tests expect from
+  equarium.py with the plain hook.)*
 
 ## Left for later
 
