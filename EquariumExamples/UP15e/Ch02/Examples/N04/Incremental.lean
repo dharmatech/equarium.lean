@@ -15,7 +15,7 @@ transcript: each step's results are written under it, as `-->` lines, as equariu
 transcript mode writes `#> ` lines, and the block checks them itself. A stale result is an error
 at its step, and a ✗ in the book an error at `check book`, so either fails the build; when all
 is well, `lake build` prints nothing for it. Part (b), as `main_handwritten.py` asks it, is in
-`N04Handwritten.lean`.
+`N04/Handwritten.lean`.
 
 Each system is marked against what was last shown of its name, `* ` a line new or different:
 each `add`, its new equations; each `known`, its `knowns:` line; `eliminateZeros`, (1);
@@ -36,7 +36,7 @@ where SymPy distributes the `1/2`; `^` for `**`; each solution's conditions, `wh
 `tests/test_transcript.py` checks the results.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Examples.N04Incremental
+namespace EquariumExamples.UP15e.Ch02.Examples.N04.Incremental
 
 open Equarium Physics
 
@@ -164,4 +164,4 @@ open Equarium Physics
   --> ✓ m1.pos.x: book 43, found 43.0
   --> ✓ m1.vel.x: book 23, found 23.0
 
-end EquariumExamples.UP15e.Ch02.Examples.N04Incremental
+end EquariumExamples.UP15e.Ch02.Examples.N04.Incremental

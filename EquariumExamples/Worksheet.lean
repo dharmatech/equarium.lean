@@ -20,7 +20,7 @@ order. None of them has results, so none is a transcript. The file imports only 
 which knows nothing of Equarium.
 
 2.4 as a worksheet, `main_incremental_watch.py` in Lean, is a transcript of its own,
-`EquariumExamples/UP15e/Ch02/Examples/N04Incremental.lean`, each system marked against what was
+`EquariumExamples/UP15e/Ch02/Examples/N04/Incremental.lean`, each system marked against what was
 last shown of its name and its book checked by `check book` as a step. It checks its own results.
 -/
 

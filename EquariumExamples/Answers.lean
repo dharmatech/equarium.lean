@@ -4,7 +4,7 @@ import Equarium
 # The book's answers
 
 How an answer matches a solution, and how it prints: equarium.py's `tests/test_examples.py`,
-its tests of `Answer` and `Formula`, on Example 2.4's part (a) and on small systems. N04Handwritten
+its tests of `Answer` and `Formula`, on Example 2.4's part (a) and on small systems. N04/Handwritten
 and Core list their book's answers and check them with `check`. This module imports only
 `Equarium`, so it builds beside them.
 -/
@@ -25,7 +25,7 @@ def b := sym "b"
 def x := sym "x"
 def D := sym "D"
 
-/-- Example 2.4, as N04Handwritten has it. -/
+/-- Example 2.4, as N04/Handwritten has it. -/
 def motorcycle : System :=
   System.empty
   |>.addAs "2.2" (v_av ≐ (x1 - x0) / (t1 - t0))

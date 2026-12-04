@@ -1,5 +1,5 @@
 import Equarium
-import EquariumExamples.UP15e.Ch02.Examples.N07
+import EquariumExamples.UP15e.Ch02.Examples.N07.Main
 
 /-!
 # University Physics, 15th edition, Example 2.8, with the physics code
@@ -8,23 +8,23 @@ For the ball of Example 2.7, at what time after release is it 5.00 m below the r
 book's Fig. 2.25a shows both times.)
 
 The Lean version of `examples/up_15e/ch02/examples/n08/main.py` in `../equarium.py`, on Example
-2.7's base system, `ball`, which has its zeros eliminated already, imported from `N07.lean` as
+2.7's base system, `ball`, which has its zeros eliminated already, imported from `N07/Main.lean` as
 `n08/main.py` imports it from `n07/main.py`. The solve has two roots, and the book's choice,
 equarium.py's `where(b1.t > 0)`, is `keep (·.number b1.t > 0)`. `book` lists the book's answers,
 as its `BOOK` does, and `check` checks them when `lake build` runs: a ✗ fails the build. Each
 `#guard_msgs` checks what the `#eval` under it shows, what `main.py` prints.
 
 What differs from `main.py`: `b1.pos.y = -5` for `-5.0`, and `b0.vel.y = 15` for `15.0`, since a
-known's number is exact; (4) `(b0.vel.y + b1.vel.y)/2`, SymLean's form, as in `N07.lean`; the
-roots in the other order, `sqrt(…)` first, as in `N07.lean`'s (b), so the negative time is root 1;
-`^` for `**`; each root's conditions, its `where` lines; and `keep (·.number b1.t > 0)` for
-`where(b1.t > 0)`, since `where` is a keyword in Lean.
+known's number is exact; (4) `(b0.vel.y + b1.vel.y)/2`, SymLean's form, as in `N07/Main.lean`; the
+roots in the other order, `sqrt(…)` first, as in `N07/Main.lean`'s (b), so the negative time is
+root 1; `^` for `**`; each root's conditions, its `where` lines; and `keep (·.number b1.t > 0)`
+for `where(b1.t > 0)`, since `where` is a keyword in Lean.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Examples.N08
+namespace EquariumExamples.UP15e.Ch02.Examples.N08.Main
 
 open Equarium Physics
-open EquariumExamples.UP15e.Ch02.Examples.N07 (ball b1)
+open EquariumExamples.UP15e.Ch02.Examples.N07.Main (ball b1)
 
 def below := ball.known b1.pos.y (-5.0) |>.want [b1.t]  -- m
 
@@ -89,4 +89,4 @@ info: ✓ b1.t: book -0.30, 3.36, found -0.303285791388921, 3.36451028118484
 #guard_msgs (info, whitespace := exact) in
 #eval check book
 
-end EquariumExamples.UP15e.Ch02.Examples.N08
+end EquariumExamples.UP15e.Ch02.Examples.N08.Main

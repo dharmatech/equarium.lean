@@ -29,7 +29,7 @@ its `simplified`, which changes nothing here, since each helper already puts eac
 normal form; and each equation an `#eval` of its own, where the script prints the five in a loop.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Tables.N05
+namespace EquariumExamples.UP15e.Ch02.Tables.N05.Main
 
 open Equarium
 
@@ -104,4 +104,4 @@ def eq_2_12 : Except Error Equality := return (← positions.equation "2.2").eq
 #guard_msgs (whitespace := exact) in
 #eval eq_2_12
 
-end EquariumExamples.UP15e.Ch02.Tables.N05
+end EquariumExamples.UP15e.Ch02.Tables.N05.Main

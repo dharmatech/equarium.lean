@@ -14,7 +14,7 @@ particles, `m` the motorist and `p` the officer, their states and edges, and the
 meet, to parts (a) to (c) and the book's answers. The meeting is an event,
 `Event.new "meet" [m1, p1]`, whose four links are (11) to (14): each state's time, then its
 position, equal to the event's. The motorist's constant speed is a plain symbol, `m_v`, in two
-equations written by hand, (9) and (10). It is a transcript, as `N04Incremental.lean` is: each
+equations written by hand, (9) and (10). It is a transcript, as `N04/Incremental.lean` is: each
 step's results are written under it, as `-->` lines, and the block checks them itself, so a stale
 result or a ✗ in the book fails the build.
 
@@ -34,11 +34,11 @@ step; (4) and (8) print `(m0.vel.x + m1.vel.x)/2`, where SymPy distributes the `
 `**`; each solution's conditions, its `where` line; `Event.new "meet" [m1, p1]` for
 `Event("meet", m1, p1)`, `sym "m_v"` for `sp.Symbol("m_v")`, `m0.vel.x ≐ m_v` for
 `sp.Eq(m0.vel.x, m_v)`, and `want [meet.t]` for `want(meet.t)`; and, as in
-`N04Incremental.lean`, `Particle.new "m" 2 .x` for `Particle("m", 2, X)`, `let mut` once and then
+`N04/Incremental.lean`, `Particle.new "m" 2 .x` for `Particle("m", 2, X)`, `let mut` once and then
 `:=` for rebinding a name, and the checks the block's, `check book` among them.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Examples.N05Incremental
+namespace EquariumExamples.UP15e.Ch02.Examples.N05.Incremental
 
 open Equarium Physics
 
@@ -298,4 +298,4 @@ open Equarium Physics
   --> ✓ p1.vel.x: book 30, found 30.0
   --> ✓ meet.pos.x: book 150, found 150.0
 
-end EquariumExamples.UP15e.Ch02.Examples.N05Incremental
+end EquariumExamples.UP15e.Ch02.Examples.N05.Incremental

@@ -14,11 +14,11 @@ the book's answers, as its `BOOK` does, and `check` checks them when `lake build
 the build. Each `#guard_msgs` checks what the `#eval` under it shows, what `main.py` prints.
 
 What differs from `main.py`: the three zero knowns, a dict there, are three `known`s; `^` for `**`;
-each solution's conditions, its `where` line; and, as in `N06Incremental.lean`,
+each solution's conditions, its `where` line; and, as in `N06/Incremental.lean`,
 `Particle.new "c" 2 .y` for `Particle("c", 2, Y)`, with `c.state 0` for a state outside a block.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Examples.N06
+namespace EquariumExamples.UP15e.Ch02.Examples.N06.Main
 
 open Equarium Physics
 
@@ -111,4 +111,4 @@ info: ✓ c1.pos.y: book -4.9, found -4.9
 #guard_msgs (info, whitespace := exact) in
 #eval check book
 
-end EquariumExamples.UP15e.Ch02.Examples.N06
+end EquariumExamples.UP15e.Ch02.Examples.N06.Main

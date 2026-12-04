@@ -95,7 +95,7 @@ def exprCases : List (E × String) := [
 /-! More cases, each pinning a rule of the printer, in small tables: Lean takes about 2 s to
 elaborate these as one list literal, and under 0.1 s as five. -/
 
-/-- 2.4's other equations, with N04Handwritten's names, and `v1`'s formula. -/
+/-- 2.4's other equations, with N04/Handwritten's names, and `v1`'s formula. -/
 def twoFourCases : List (E × String) := [
   ((x1 - x0) / (t1 - t0), "(-x0 + x1)/(-t0 + t1)"),                   -- (-x0 + x1)/(-t0 + t1)
   ((v1 - v0) / t1, "(-v0 + v1)/t1"),                                  -- (-v0 + v1)/t1
@@ -556,8 +556,8 @@ argument, each is in parentheses. -/
 `render_solution`'s tests from `test_display.py`, then what Lean adds: the `where` line, an
 error's line, a known with no number, and `#eval` on the roots. `D` and `broken` are Core's.
 
-`SOL_A` isn't solved here: it is N04Handwritten's `#eval solA`, from a system the same as Core's
-`partA`, and N04Handwritten's `#guard_msgs` checks its text. Solving it again here would take
+`SOL_A` isn't solved here: it is N04/Handwritten's `#eval solA`, from a system the same as Core's
+`partA`, and N04/Handwritten's `#guard_msgs` checks its text. Solving it again here would take
 0.8 s, nearly all of what these tests cost.
 
 ```

@@ -11,7 +11,7 @@ so a = -9.8 m/s².
 The Lean version of `examples/up_15e/ch02/examples/n06/main_inc_watch.py` in `../equarium.py`,
 without units: the problem built up a step at a time on the physics layer, from the particle `c`,
 its states and its edge, to its position and velocity at each of the three times, and the book's
-answers. It is a transcript, as `N04Incremental.lean` is: each step's results are written under
+answers. It is a transcript, as `N04/Incremental.lean` is: each step's results are written under
 it, as `-->` lines, and the block checks them itself, so a stale result or a ✗ in the book fails
 the build.
 
@@ -27,11 +27,11 @@ What differs from `main_inc_watch.py`: no units, so the knowns fit on one line, 
 comments, as `main.py` has them; the three zero knowns are three `known`s in one step, where the
 Python gives them in one dict; (4) prints `(c0.vel.y + c1.vel.y)/2`, where SymPy distributes the
 `1/2`; `^` for `**`; each solution's conditions, `where c1.t ≠ 0`; and, as in
-`N04Incremental.lean`, `Particle.new "c" 2 .y` for `Particle("c", 2, Y)`, `let mut` once and then
+`N04/Incremental.lean`, `Particle.new "c" 2 .y` for `Particle("c", 2, Y)`, `let mut` once and then
 `:=` for rebinding a name, and the checks the block's, `check book` among them.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Examples.N06Incremental
+namespace EquariumExamples.UP15e.Ch02.Examples.N06.Incremental
 
 open Equarium Physics
 
@@ -132,4 +132,4 @@ open Equarium Physics
   --> ✓ c1.pos.y: book -44, found -44.1
   --> ✓ c1.vel.y: book -29, found -29.4
 
-end EquariumExamples.UP15e.Ch02.Examples.N06Incremental
+end EquariumExamples.UP15e.Ch02.Examples.N06.Incremental

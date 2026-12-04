@@ -17,11 +17,11 @@ substitutes before the one solve, with three wants. `book` lists the book's answ
 What differs from `main_handwritten.py`: (3) and (6) print `(m_0_v + m_1_v)/2`, where SymPy
 distributes the `1/2`; `[m_0_v ≐ m_v, m_1_v ≐ m_v]` for its `eq_flat(m_0_v, m_v, m_1_v, m_v)`, a
 list of equations, as Lean writes them; `^` for `**`; the solution's conditions, its `where` line;
-the dict of five zero knowns is five `known`s; and, as in `N04Handwritten.lean`, `sym "m_0_x"` for
+the dict of five zero knowns is five `known`s; and, as in `N04/Handwritten.lean`, `sym "m_0_x"` for
 `sp.Symbol("m_0_x")` and `lhs ≐ rhs` for `sp.Eq(lhs, rhs)`.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Examples.N05Handwritten
+namespace EquariumExamples.UP15e.Ch02.Examples.N05.Handwritten
 
 open Equarium
 
@@ -155,4 +155,4 @@ info: ✓ t_01: book 10, found 10.0
 #guard_msgs (info, whitespace := exact) in
 #eval check book
 
-end EquariumExamples.UP15e.Ch02.Examples.N05Handwritten
+end EquariumExamples.UP15e.Ch02.Examples.N05.Handwritten

@@ -25,11 +25,11 @@ and (5), `-p_1_x/(p_0_t - p_1_t)` and `-p_1_v/(p_0_t - p_1_t)`, and `clocks`' (1
 in normal form; `^` for `**`; the solution's `where` line; the dicts of two zero knowns are chains
 of `known`s, so the history has 23 steps where the Python's has 21; `[m_0_v ≐ m_v, …]` for
 `eq_flat(…)`; `meet.withOrigins` for `meet.show(origins=True)` and `meet.history` for
-`meet.show_history()`; and, as in `N05Handwritten.lean`, `sym "m_0_x"` for `sp.Symbol("m_0_x")`
+`meet.show_history()`; and, as in `N05/Handwritten.lean`, `sym "m_0_x"` for `sp.Symbol("m_0_x")`
 and `lhs ≐ rhs` for `sp.Eq(lhs, rhs)`.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Examples.N05HandwrittenStepByStep
+namespace EquariumExamples.UP15e.Ch02.Examples.N05.HandwrittenStepByStep
 
 open Equarium
 
@@ -314,4 +314,4 @@ info: ✓ t_01: book 10, found 10.0
 #guard_msgs (info, whitespace := exact) in
 #eval check book
 
-end EquariumExamples.UP15e.Ch02.Examples.N05HandwrittenStepByStep
+end EquariumExamples.UP15e.Ch02.Examples.N05.HandwrittenStepByStep

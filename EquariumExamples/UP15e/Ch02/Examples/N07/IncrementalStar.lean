@@ -19,7 +19,7 @@ roots, the two moments the ball is there, going up and coming down.
 A particle's edges join consecutive states, so `b.edge 0 2` fails the build, and the edges are
 `Edge.new b0 b2`, as the Python's `Edge(b0, b2)`. `edgeKinematics` writes the 2.2 and 2.4 that
 `b.kinematics` writes for consecutive edges, and `leg` adds 2.10, as the script's own functions
-do. It is a transcript, as `N07Incremental.lean` is: each step's results are written under it, as
+do. It is a transcript, as `N07/Incremental.lean` is: each step's results are written under it, as
 `-->` lines, and the block checks them itself, so a stale result or a ✗ in the book fails the
 build.
 
@@ -35,17 +35,17 @@ What differs from `main_inc_watch_star.py`: no units, so `b0.vel.y = 15` for `15
 `b1.t = 1` for `1.0*second`, and the knowns wrap where their shorter text does, so a new known joins
 the second line, which is marked, where the Python's starts a line of its own; the units are
 comments; a dict of knowns is a chain of `known`s; SymLean's forms of the same formulas, as in
-`N07Incremental.lean`: 2.10 `(b0.vel.y + b1.vel.y)/2` for `b0.vel.y/2 + b1.vel.y/2`, (a)'s positions
-`b0.vel.y*b1.t + b01.a.y*b1.t^2/2` for `b1.t*(2*b0.vel.y + b01.a.y*b1.t)/2`, and (c)'s
+`N07/Incremental.lean`: 2.10 `(b0.vel.y + b1.vel.y)/2` for `b0.vel.y/2 + b1.vel.y/2`, (a)'s
+positions `b0.vel.y*b1.t + b01.a.y*b1.t^2/2` for `b1.t*(2*b0.vel.y + b01.a.y*b1.t)/2`, and (c)'s
 `(-b0.vel.y^2/2 + b4.vel.y^2/2)/b04.a.y` for `(-b0.vel.y**2 + b4.vel.y**2)/(2*b04.a.y)`; (b)'s roots
 in the other order, `sqrt(…)` first; `^` for `**`; each root's conditions, its `where` lines;
 `Edge.new b0 b1` for `Edge(b0, b1)`; the two functions `let`s of the block, with parameters, which
-show nothing, as the Python's `def`s; and, as in `N07Incremental.lean`, `Particle.new "b" 5 .y` for
+show nothing, as the Python's `def`s; and, as in `N07/Incremental.lean`, `Particle.new "b" 5 .y` for
 `Particle("b", 5, Y)`, `let mut` once and then `:=` for rebinding a name, and the checks the
 block's, `check book` among them.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Examples.N07IncrementalStar
+namespace EquariumExamples.UP15e.Ch02.Examples.N07.IncrementalStar
 
 open Equarium Physics
 
@@ -239,4 +239,4 @@ open Equarium Physics
   --> ✓ b3.vel.y: book -11.3, 11.3, found 11.2694276695846, -11.2694276695846
   --> ✓ b4.pos.y: book 11.5, found 11.4795918367347
 
-end EquariumExamples.UP15e.Ch02.Examples.N07IncrementalStar
+end EquariumExamples.UP15e.Ch02.Examples.N07.IncrementalStar

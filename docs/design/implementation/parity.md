@@ -205,34 +205,35 @@ for.
 ## The examples
 
 Every script under `examples/up_15e/`, 39 of them, with its style and what it needs of the
-library beyond what Lean has. Each Lean file is under `EquariumExamples/UP15e/Ch02/Examples/`,
-but Table 2.5's, under `EquariumExamples/UP15e/Ch02/Tables/`.
+library beyond what Lean has. Each Lean file is in a folder for its example, as each script is,
+`Main.lean` for `main.py`: under `EquariumExamples/UP15e/Ch02/Examples/`, but Table 2.5's, under
+`EquariumExamples/UP15e/Ch02/Tables/`.
 `examples/answers.py` is a module, under "The library".
 
 ### Chapter 2
 
 | Script | Style | Needs | Lean | Status |
 |---|---|---|---|---|
-| 2.4 `main_handwritten.py` | written out | | `N04Handwritten.lean` | done, 000, 004; renamed 011 |
-| 2.4 `main_incremental_watch.py` | physics, transcript | | `N04Incremental.lean` | done, 008, without units |
-| 2.4 `main.py` | physics, parts | units; `BookNotation` | `N04.lean` | 013; its book notation 016 |
+| 2.4 `main_handwritten.py` | written out | | `N04/Handwritten.lean` | done, 000, 004; renamed 011 |
+| 2.4 `main_incremental_watch.py` | physics, transcript | | `N04/Incremental.lean` | done, 008, without units |
+| 2.4 `main.py` | physics, parts | units; `BookNotation` | `N04/Main.lean` | 013; its book notation 016 |
 | 2.4 `sketch.py` | sketch | `sketch` | | 017 |
-| 2.5 `main.py` | physics, all at once | | `N05.lean` | done, 011; its book notation 016 |
-| 2.5 `main_handwritten.py` | written out | | `N05Handwritten.lean` | done, 011 |
-| 2.5 `main_step_by_step.py` | physics, by hand | `eliminate`, `show_history` | `N05StepByStep.lean` | done, 012 |
-| 2.5 `main_handwritten_step_by_step.py` | written out, by hand | `eliminate`, origins, `show_history` | `N05HandwrittenStepByStep.lean` | done, 012 |
-| 2.5 `main_inc_watch.py` | physics, transcript | | `N05Incremental.lean` | done, 010, without units |
-| 2.6 `main.py` | physics, parts | | `N06.lean` | done, 011 |
-| 2.6 `main_inc_watch.py` | physics, transcript | | `N06Incremental.lean` | done, 009, without units |
-| 2.7 `main.py` | physics, parts | | `N07.lean` | done, 011 |
-| 2.7 `main_inc_watch.py` | physics, transcript | | `N07Incremental.lean` | done, 009, without units |
-| 2.7 `main_inc_watch_star.py` | physics, transcript, star | an edge between any two states | `N07IncrementalStar.lean` | done, 011, without units |
+| 2.5 `main.py` | physics, all at once | | `N05/Main.lean` | done, 011; its book notation 016 |
+| 2.5 `main_handwritten.py` | written out | | `N05/Handwritten.lean` | done, 011 |
+| 2.5 `main_step_by_step.py` | physics, by hand | `eliminate`, `show_history` | `N05/StepByStep.lean` | done, 012 |
+| 2.5 `main_handwritten_step_by_step.py` | written out, by hand | `eliminate`, origins, `show_history` | `N05/HandwrittenStepByStep.lean` | done, 012 |
+| 2.5 `main_inc_watch.py` | physics, transcript | | `N05/Incremental.lean` | done, 010, without units |
+| 2.6 `main.py` | physics, parts | | `N06/Main.lean` | done, 011 |
+| 2.6 `main_inc_watch.py` | physics, transcript | | `N06/Incremental.lean` | done, 009, without units |
+| 2.7 `main.py` | physics, parts | | `N07/Main.lean` | done, 011 |
+| 2.7 `main_inc_watch.py` | physics, transcript | | `N07/Incremental.lean` | done, 009, without units |
+| 2.7 `main_inc_watch_star.py` | physics, transcript, star | an edge between any two states | `N07/IncrementalStar.lean` | done, 011, without units |
 | 2.7 `main_inc_watch_star_000.py` | physics, transcript, star | | | covered by `main_inc_watch_star.py`, its untracked draft |
 | 2.7 `main_inc_watch_segments.py` | physics, transcript, segments | a faster solve | | speed: its first solve takes 111 s, one SymLean `canonicalForm` |
-| 2.7 `main_inc_watch_chrono_star.py` | physics, transcript, time order, star | an edge between any two states; `where` over the knowns | `N07IncrementalChronoStar.lean` | done, 011, without units |
-| 2.7 `main_inc_watch_chrono_segments.py` | physics, transcript, time order, segments | a solution's number as a known; `where` over the knowns | `N07IncrementalChronoSegments.lean` | done, 011, without units |
-| 2.8 `main.py` | physics, on 2.7's system | `where` | `N08.lean` | done, 011 |
-| Table 2.5 `main.py` | written out, by hand | `eliminate`, `isolate`, `equation`, both sides | `Tables/N05.lean` | done, 012 |
+| 2.7 `main_inc_watch_chrono_star.py` | physics, transcript, time order, star | an edge between any two states; `where` over the knowns | `N07/IncrementalChronoStar.lean` | done, 011, without units |
+| 2.7 `main_inc_watch_chrono_segments.py` | physics, transcript, time order, segments | a solution's number as a known; `where` over the knowns | `N07/IncrementalChronoSegments.lean` | done, 011, without units |
+| 2.8 `main.py` | physics, on 2.7's system | `where` | `N08/Main.lean` | done, 011 |
+| Table 2.5 `main.py` | written out, by hand | `eliminate`, `isolate`, `equation`, both sides | `Tables/N05/Main.lean` | done, 012 |
 | Exercise 2.1 `main.py` | physics | units | | 013 |
 | Exercise 2.3 `main.py` | physics, two trips | units, `in_units(minute)` | | 013 |
 | Exercise 2.3 `main_two_steps.py` | physics, two steps | units, a solution's number as a known | | 013 |

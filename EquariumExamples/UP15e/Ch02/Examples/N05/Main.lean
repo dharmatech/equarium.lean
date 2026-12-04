@@ -18,13 +18,13 @@ checks them when `lake build` runs: a ✗ fails the build. Each `#guard_msgs` ch
 What differs from `main.py`: its last part, the systems and the solution in the book's notation,
 `BookNotation`, which comes with series 016; (4) and (8) print `(m0.vel.x + m1.vel.x)/2`, where
 SymPy distributes the `1/2`; `^` for `**`; the solution's conditions, its `where` line; the dict
-of five zero knowns is five `known`s; and, as in `N05Incremental.lean`, the forms Lean's names
+of five zero knowns is five `known`s; and, as in `N05/Incremental.lean`, the forms Lean's names
 take: `Particle.new "m" 2 .x`, `m.state 0` for a state outside a block,
 `Event.new "meet" [m1, p1]`, `sym "m_v"`, `m0.vel.x ≐ m_v`, and
 `want [meet.t, p1.vel.x, meet.pos.x]`.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Examples.N05
+namespace EquariumExamples.UP15e.Ch02.Examples.N05.Main
 
 open Equarium Physics
 
@@ -150,4 +150,4 @@ info: ✓ meet.t: book 10, found 10.0
 #guard_msgs (info, whitespace := exact) in
 #eval check book
 
-end EquariumExamples.UP15e.Ch02.Examples.N05
+end EquariumExamples.UP15e.Ch02.Examples.N05.Main

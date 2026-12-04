@@ -19,7 +19,7 @@ have two roots, and `keep` keeps the one in time order: `b1` going up, `b4` afte
 
 Each segment's 2.2 and 2.4 come from `edgeKinematics`, as the script's own function writes them,
 since `b.kinematics` writes every edge's at once. The system steps end in `;`, so only the
-solves show. It is a transcript, as `N07Incremental.lean` is: each step's results are written
+solves show. It is a transcript, as `N07/Incremental.lean` is: each step's results are written
 under it, as `-->` lines, and the block checks them itself, so a stale result or a ✗ in the book
 fails the build.
 
@@ -34,12 +34,12 @@ SymPy keeps its `Float`; SymLean's form of the top's height,
 conditions, its `where` line; `keep (·.number b1.vel.y > 0)` for `where(b1.vel.y > 0)`, and
 `keep fun r => r.number b4.t > r.number b3.t` for `where(b4.t > b3.t)`, the test seeing the known
 `b3.t`'s number, as `where` substitutes the knowns' values; the two functions `let`s of the block,
-with parameters, which show nothing, as the Python's `def`s; and, as in `N07Incremental.lean`,
+with parameters, which show nothing, as the Python's `def`s; and, as in `N07/Incremental.lean`,
 `Particle.new "b" 6 .y` for `Particle("b", 6, Y)`, `let mut` once and then `:=` for rebinding a
 name, and the checks the block's, `check book` among them.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Examples.N07IncrementalChronoSegments
+namespace EquariumExamples.UP15e.Ch02.Examples.N07.IncrementalChronoSegments
 
 open Equarium Physics
 
@@ -138,4 +138,4 @@ open Equarium Physics
   --> ✓ b4.vel.y: book -11.3, found -11.2694276695846
   --> ✓ b3.pos.y: book 11.5, found 11.4795918367347
 
-end EquariumExamples.UP15e.Ch02.Examples.N07IncrementalChronoSegments
+end EquariumExamples.UP15e.Ch02.Examples.N07.IncrementalChronoSegments

@@ -19,7 +19,7 @@ roots. The time order, a test of each root's numbers, keeps the one that fits.
 The edges are `Edge.new b0 b2`, as the Python's `Edge(b0, b2)`, since a particle's edges join
 consecutive states, and `edgeKinematics` writes the 2.2 and 2.4 that `b.kinematics` writes for
 consecutive edges, as the script's own functions do. The system steps end in `;`, so their 20
-equations don't show at every step. It is a transcript, as `N07Incremental.lean` is: each step's
+equations don't show at every step. It is a transcript, as `N07/Incremental.lean` is: each step's
 results are written under it, as `-->` lines, and the block checks them itself, so a stale result
 or a ✗ in the book fails the build.
 
@@ -32,7 +32,7 @@ step's results, as `python -m equarium.transcript --watch` does for the Python f
 What differs from `main_inc_watch_chrono_star.py`: no units, so `b0.vel.y = 15` for
 `15.0*meter/second` and `b2.t = 1` for `1.0*second`, and the knowns wrap where their text does;
 the units are comments; a dict of knowns is a chain of `known`s; SymLean's forms of the same
-formulas, as in `N07Incremental.lean`: 2.10 `(b0.vel.y + b1.vel.y)/2`, the positions at 1.00 s
+formulas, as in `N07/Incremental.lean`: 2.10 `(b0.vel.y + b1.vel.y)/2`, the positions at 1.00 s
 and 4.00 s `b0.vel.y*b2.t + b02.a.y*b2.t^2/2`, and the top's
 `(-b0.vel.y^2/2 + b3.vel.y^2/2)/b03.a.y`; the four roots in another order, `sqrt(…)` first for
 each of `b1` and `b4`, with `b1` changing first; `^` for `**`; each root's conditions, its `where`
@@ -41,12 +41,12 @@ where the Python's is a SymPy relation, shown, and `keep in_order` for `where(in
 test seeing the knowns' numbers, `b2.t` and `b5.t`, as `where` substitutes the knowns' values;
 `Edge.new b0 b1` for `Edge(b0, b1)`, the five edges a tuple where the Python makes them from a
 generator; the two functions `let`s of the block, with parameters, which show nothing, as the
-Python's `def`s; and, as in `N07Incremental.lean`, `Particle.new "b" 6 .y` for
+Python's `def`s; and, as in `N07/Incremental.lean`, `Particle.new "b" 6 .y` for
 `Particle("b", 6, Y)`, `let mut` once and then `:=` for rebinding a name, and the checks the
 block's, `check book` among them.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Examples.N07IncrementalChronoStar
+namespace EquariumExamples.UP15e.Ch02.Examples.N07.IncrementalChronoStar
 
 open Equarium Physics
 
@@ -205,4 +205,4 @@ open Equarium Physics
   --> ✓ b4.vel.y: book -11.3, found -11.2694276695846
   --> ✓ b3.pos.y: book 11.5, found 11.4795918367347
 
-end EquariumExamples.UP15e.Ch02.Examples.N07IncrementalChronoStar
+end EquariumExamples.UP15e.Ch02.Examples.N07.IncrementalChronoStar

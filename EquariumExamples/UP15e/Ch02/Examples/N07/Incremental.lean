@@ -13,7 +13,7 @@ The Lean version of `examples/up_15e/ch02/examples/n07/main_inc_watch.py` in `..
 without units: the problem built up a step at a time on the physics layer, from the particle `b`,
 its states and its edge, to parts (a) to (c) and the book's answers. (b) has two roots, and the
 book gives both; (d) is a known, not a want, so it has no answer. It is a transcript, as
-`N04Incremental.lean` is: each step's results are written under it, as `-->` lines, and the block
+`N04/Incremental.lean` is: each step's results are written under it, as `-->` lines, and the block
 checks them itself, so a stale result or a ✗ in the book fails the build.
 
 Each system is marked against what was last shown of its name, `* ` a line new or different:
@@ -32,12 +32,12 @@ one dict; SymLean's forms of the same formulas where SymPy's differ: (4)
 `b0.vel.y*b1.t + b01.a.y*b1.t^2/2` for `b1.t*(2*b0.vel.y + b01.a.y*b1.t)/2`, and (c)'s
 `(-b0.vel.y^2/2 + b1.vel.y^2/2)/b01.a.y` for `(-b0.vel.y**2 + b1.vel.y**2)/(2*b01.a.y)`; (b)'s
 roots in the other order, `sqrt(…)` first, then `-sqrt(…)`; `^` for `**`; each root's
-conditions, its `where` lines; and, as in `N04Incremental.lean`, `Particle.new "b" 2 .y` for
+conditions, its `where` lines; and, as in `N04/Incremental.lean`, `Particle.new "b" 2 .y` for
 `Particle("b", 2, Y)`, `let mut` once and then `:=` for rebinding a name, and the checks the
 block's, `check book` among them.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Examples.N07Incremental
+namespace EquariumExamples.UP15e.Ch02.Examples.N07.Incremental
 
 open Equarium Physics
 
@@ -161,4 +161,4 @@ open Equarium Physics
   --> ✓ b1.vel.y: book -11.3, 11.3, found 11.2694276695846, -11.2694276695846
   --> ✓ b1.pos.y: book 11.5, found 11.4795918367347
 
-end EquariumExamples.UP15e.Ch02.Examples.N07Incremental
+end EquariumExamples.UP15e.Ch02.Examples.N07.Incremental

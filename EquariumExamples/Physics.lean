@@ -462,7 +462,7 @@ info: event meet: m1, p1, m1
 
 As `main_incremental_watch.py` starts, with the layer's names: the particle, its states,
 destructured, and its edge. The whole of 2.4, as a transcript, is
-`EquariumExamples/UP15e/Ch02/Examples/N04Incremental.lean`. -/
+`EquariumExamples/UP15e/Ch02/Examples/N04/Incremental.lean`. -/
 
 /--
 info: particle m (x): m0, m1

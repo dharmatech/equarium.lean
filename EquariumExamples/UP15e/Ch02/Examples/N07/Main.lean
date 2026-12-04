@@ -12,20 +12,20 @@ The Lean version of `examples/up_15e/ch02/examples/n07/main.py` in `../equarium.
 `b`, its states and its edge; its two zeros as knowns, which `eliminateZeros` substitutes before
 any values; then one solve for each part, each a known on the base system, `ball`. (b) has two
 roots, and the book gives both; (d) is a known, not a want, so it has no answer. `ball` and `b1`
-are what `N08.lean` builds 2.8 on, as `n08/main.py` imports them. `book` lists the book's answers,
-as its `BOOK` does, and `check` checks them when `lake build` runs: a ✗ fails the build. Each
-`#guard_msgs` checks what the `#eval` under it shows, what `main.py` prints.
+are what `N08/Main.lean` builds 2.8 on, as `n08/main.py` imports them. `book` lists the book's
+answers, as its `BOOK` does, and `check` checks them when `lake build` runs: a ✗ fails the
+build. Each `#guard_msgs` checks what the `#eval` under it shows, what `main.py` prints.
 
 What differs from `main.py`: `b0.vel.y = 15` for `15.0`, since a known's number is exact and
 `15.0` is `15`; the two zero knowns, a dict there, are two `known`s; SymLean's forms of the same
-formulas, as in `N07Incremental.lean`: (4) `(b0.vel.y + b1.vel.y)/2`, (a)'s position
+formulas, as in `N07/Incremental.lean`: (4) `(b0.vel.y + b1.vel.y)/2`, (a)'s position
 `b0.vel.y*b1.t + b01.a.y*b1.t^2/2`, and (c)'s `(-b0.vel.y^2/2 + b1.vel.y^2/2)/b01.a.y`; (b)'s
 roots in the other order, `sqrt(…)` first; `^` for `**`; each root's conditions, its `where`
 lines; and `Particle.new "b" 2 .y` for `Particle("b", 2, Y)` and `b.state 0` for a state outside
 a block.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Examples.N07
+namespace EquariumExamples.UP15e.Ch02.Examples.N07.Main
 
 open Equarium Physics
 
@@ -145,4 +145,4 @@ info: ✓ b1.pos.y: book 10.1, found 10.1
 #guard_msgs (info, whitespace := exact) in
 #eval check book
 
-end EquariumExamples.UP15e.Ch02.Examples.N07
+end EquariumExamples.UP15e.Ch02.Examples.N07.Main

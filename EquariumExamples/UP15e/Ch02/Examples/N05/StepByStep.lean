@@ -20,13 +20,13 @@ What differs from `main_step_by_step.py`: (4) prints `(m0.vel.x + m1.vel.x)/2` i
 `links` and `zeros`, and (8) `(p0.vel.x + p1.vel.x)/2` in `start` and `links`, where SymPy
 distributes the `1/2`; `^` for `**`; the solution's conditions, its `where` line; the dict of five
 zero knowns is five `known`s, so the history has 20 steps where the Python's has 16; and, as in
-`N05.lean`, the forms Lean's names take, with `[m_v ≐ m0.vel.x, m_v ≐ m1.vel.x]` for its
+`N05/Main.lean`, the forms Lean's names take, with `[m_v ≐ m0.vel.x, m_v ≐ m1.vel.x]` for its
 `eq_flat`, `zeros.eliminate [m0.vel.x, …]` for `zeros.eliminate(m0.vel.x, …)`,
 `linked.solve [meet.t, p1.vel.x, meet.pos.x]` for `linked.want(…).solve()`, and
 `#eval linked.history` for `linked.show_history()`.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Examples.N05StepByStep
+namespace EquariumExamples.UP15e.Ch02.Examples.N05.StepByStep
 
 open Equarium Physics
 
@@ -229,4 +229,4 @@ info: ✓ meet.t: book 10, found 10.0
 #guard_msgs (info, whitespace := exact) in
 #eval check book
 
-end EquariumExamples.UP15e.Ch02.Examples.N05StepByStep
+end EquariumExamples.UP15e.Ch02.Examples.N05.StepByStep

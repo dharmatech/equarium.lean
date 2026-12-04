@@ -12,7 +12,7 @@ with its equations written out. `book` lists the book's answers, as its `BOOK` d
 the `#eval` under it shows.
 -/
 
-namespace EquariumExamples.UP15e.Ch02.Examples.N04Handwritten
+namespace EquariumExamples.UP15e.Ch02.Examples.N04.Handwritten
 
 open Equarium
 
@@ -89,4 +89,4 @@ info: ✓ x1: book 43, found 43.0
 #guard_msgs (info, whitespace := exact) in
 #eval check book
 
-end EquariumExamples.UP15e.Ch02.Examples.N04Handwritten
+end EquariumExamples.UP15e.Ch02.Examples.N04.Handwritten

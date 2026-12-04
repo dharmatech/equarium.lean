@@ -96,7 +96,7 @@ A number matches within half a unit in the book's last digit, and a formula,
 solver's.
 
 The full example is in
-[N04Handwritten.lean](EquariumExamples/UP15e/Ch02/Examples/N04Handwritten.lean), and the checks
+[N04/Handwritten.lean](EquariumExamples/UP15e/Ch02/Examples/N04/Handwritten.lean), and the checks
 of `Answer` in [EquariumExamples/Answers.lean](EquariumExamples/Answers.lean).
 
 ### Several equations, and the analysis
@@ -234,7 +234,7 @@ A block without results stays as it is until its own code action writes it, and 
 
 ### Example 2.4, step by step
 
-[N04Incremental.lean](EquariumExamples/UP15e/Ch02/Examples/N04Incremental.lean) is equarium.py's
+[N04/Incremental.lean](EquariumExamples/UP15e/Ch02/Examples/N04/Incremental.lean) is equarium.py's
 `main_incremental_watch.py` in Lean, without units: Example 2.4 built up a step at a time on the
 physics layer, as a transcript, each step's results written under it and checked by the block.
 It starts from the particle, its states and its edge, and adds the kinematics equations from the
@@ -280,10 +280,10 @@ checked by `check book`. With the setting above, each save writes every step's r
 
 ### Examples 2.5 to 2.7
 
-[N05Incremental.lean](EquariumExamples/UP15e/Ch02/Examples/N05Incremental.lean), the motorist
+[N05/Incremental.lean](EquariumExamples/UP15e/Ch02/Examples/N05/Incremental.lean), the motorist
 and the police officer,
-[N06Incremental.lean](EquariumExamples/UP15e/Ch02/Examples/N06Incremental.lean), the falling
-coin, and [N07Incremental.lean](EquariumExamples/UP15e/Ch02/Examples/N07Incremental.lean), the
+[N06/Incremental.lean](EquariumExamples/UP15e/Ch02/Examples/N06/Incremental.lean), the falling
+coin, and [N07/Incremental.lean](EquariumExamples/UP15e/Ch02/Examples/N07/Incremental.lean), the
 ball thrown up, are their `main_inc_watch.py` in Lean, transcripts as 2.4's is.
 
 2.5 has two particles, `m` and `p`, and the event where they meet. Its links, each state's time,
@@ -300,19 +300,19 @@ above the railing, both roots are the book's, -11.3 and 11.3 m/s.
 
 ### Chapter 2's other scripts
 
-[N05.lean](EquariumExamples/UP15e/Ch02/Examples/N05.lean),
-[N06.lean](EquariumExamples/UP15e/Ch02/Examples/N06.lean),
-[N07.lean](EquariumExamples/UP15e/Ch02/Examples/N07.lean) and
-[N08.lean](EquariumExamples/UP15e/Ch02/Examples/N08.lean) are Examples 2.5 to 2.8 as their
+[N05/Main.lean](EquariumExamples/UP15e/Ch02/Examples/N05/Main.lean),
+[N06/Main.lean](EquariumExamples/UP15e/Ch02/Examples/N06/Main.lean),
+[N07/Main.lean](EquariumExamples/UP15e/Ch02/Examples/N07/Main.lean) and
+[N08/Main.lean](EquariumExamples/UP15e/Ch02/Examples/N08/Main.lean) are Examples 2.5 to 2.8 as their
 `main.py` solve them, and
-[N05Handwritten.lean](EquariumExamples/UP15e/Ch02/Examples/N05Handwritten.lean) is 2.5 with its
-equations written out, as 2.4's `N04Handwritten.lean` is: `def`s, each value the script prints
+[N05/Handwritten.lean](EquariumExamples/UP15e/Ch02/Examples/N05/Handwritten.lean) is 2.5 with its
+equations written out, as 2.4's `N04/Handwritten.lean` is: `def`s, each value the script prints
 checked by `#guard_msgs`, and its book's answers by `check book`.
 
-[N05StepByStep.lean](EquariumExamples/UP15e/Ch02/Examples/N05StepByStep.lean) and
-[N05HandwrittenStepByStep.lean](EquariumExamples/UP15e/Ch02/Examples/N05HandwrittenStepByStep.lean)
+[N05/StepByStep.lean](EquariumExamples/UP15e/Ch02/Examples/N05/StepByStep.lean) and
+[N05/HandwrittenStepByStep.lean](EquariumExamples/UP15e/Ch02/Examples/N05/HandwrittenStepByStep.lean)
 are 2.5 with its links eliminated by hand, a stage at a time, and
-[Tables/N05.lean](EquariumExamples/UP15e/Ch02/Tables/N05.lean) is Table 2.5, the
+[Tables/N05/Main.lean](EquariumExamples/UP15e/Ch02/Tables/N05/Main.lean) is Table 2.5, the
 constant-acceleration equations derived from 2.2, 2.7 and 2.10, each step a rewrite. A rewrite is
 a step of the system, so the system holds each equation's origin and the history holds each
 rewrite:
@@ -323,7 +323,7 @@ def meet := place.add [t_01 ≐ m_1_t, t_01 ≐ p_1_t] |>.eliminate [m_1_t, p_1_
 #eval meet.history                -- 23. eliminate p_1_t using (12): into (4), (5)
 ```
 
-2.8 is 2.7's ball 5.00 m below the railing, `ball` imported from `N07.lean`, and the book's
+2.8 is 2.7's ball 5.00 m below the railing, `ball` imported from `N07/Main.lean`, and the book's
 choice of its two roots, after release, is `keep`:
 
 ```lean
@@ -333,11 +333,11 @@ def sol := ball.known b1.pos.y (-5.0) |>.want [b1.t] |>.solve   -- b1.t = -0.30 
 
 Three more transcripts are 2.7 with a state for each moment the book asks about, as equarium.py's
 variants of `main_inc_watch.py` build it:
-[N07IncrementalStar.lean](EquariumExamples/UP15e/Ch02/Examples/N07IncrementalStar.lean), each
+[N07/IncrementalStar.lean](EquariumExamples/UP15e/Ch02/Examples/N07/IncrementalStar.lean), each
 moment joined straight to the throw;
-[N07IncrementalChronoStar.lean](EquariumExamples/UP15e/Ch02/Examples/N07IncrementalChronoStar.lean),
+[N07/IncrementalChronoStar.lean](EquariumExamples/UP15e/Ch02/Examples/N07/IncrementalChronoStar.lean),
 the moments in time order, one solve of four roots, and the time order keeping one; and
-[N07IncrementalChronoSegments.lean](EquariumExamples/UP15e/Ch02/Examples/N07IncrementalChronoSegments.lean),
+[N07/IncrementalChronoSegments.lean](EquariumExamples/UP15e/Ch02/Examples/N07/IncrementalChronoSegments.lean),
 a segment at a time, each solve's numbers the next one's knowns. An edge between any two states
 is `Edge.new b0 b2`; `keep`'s test sees the knowns' numbers too, so a time order can name a known
 time; and a solution's number goes to `known` as it is:
