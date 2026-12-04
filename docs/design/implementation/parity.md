@@ -1,7 +1,7 @@
 # Parity with equarium.py
 
 **Status:** Written (2026-12-03), in series [011](011-parity-and-chapter-2/README.md). Each
-series after it ticks its rows.
+series after it ticks its rows: 012 ticked its 16 (2026-12-03).
 
 What "parity with equarium.py" means, as a checklist: every feature of equarium.py's library,
 module by module, and every example script under its `examples/up_15e/`, each with its Lean
@@ -16,9 +16,9 @@ results written again, and the untracked `main_inc_watch_star_000.py`.
 
 - **done:** in Lean, with where, and the series that brought it. A transcript done "without
   units" has its units as comments; 013 decides whether they come into it.
-- **012 to 017:** planned, in the series the user agreed on 2026-12-03: 012 rewrites as steps,
-  and history; 013 units; 014 2-D; 015 Newton's laws and mass; 016 the book's notation and role
-  colors; 017 sketches, whether they count toward parity to be decided then.
+- **013 to 017:** planned, in the series the user agreed on 2026-12-03: 013 units; 014 2-D; 015
+  Newton's laws and mass; 016 the book's notation and role colors; 017 sketches, whether they
+  count toward parity to be decided then.
 - **speed:** waits on the solver's speed, a series of its own, numbered when it's picked.
 - **covered by X:** a near-duplicate of X, so not ported on its own.
 - **not ported:** Python's own, or Lean has it another way; the row says why.
@@ -28,13 +28,15 @@ its own, the near-duplicates covered and the rows not ported as they are below.
 
 ## Summary
 
-| | Rows | Done | 012 | 013 | 014 | 015 | 016 | 017 | Speed | Covered | Not ported |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Features | 89 | 53 | 13 | 4 | 8 | 2 | 2 | 1 | | 2 | 4 |
-| Scripts | 39 | 13 | 3 | 10 | 7 | 3 | | 1 | 1 | 1 | |
+| | Rows | Done | 013 | 014 | 015 | 016 | 017 | Speed | Covered | Not ported |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Features | 89 | 66 | 4 | 8 | 2 | 2 | 1 | | 2 | 4 |
+| Scripts | 39 | 16 | 10 | 7 | 3 | | 1 | 1 | 1 | |
 
 Of the done, 011 brought three features, an edge between any two states, `keep` seeing the
-knowns and a solution's number as a known, and eight scripts.
+knowns and a solution's number as a known, and eight scripts. 012 brought 13 features, the
+rewrites as steps of a system and its history, and three scripts, 2.5's two step-by-step scripts
+and Table 2.5.
 
 ## The library
 
@@ -54,18 +56,18 @@ knowns and a solution's number as a known, and eight scripts.
 | a zero fixed by `eliminate_zeros`, which can't change or be forgotten | `System.fixed` | done, 001 |
 | `forget(*syms)` | `forget [x]` | done, 001 |
 | `want(*syms)`, `want()` clearing them | `want [x]` | done, 001 |
-| `equation(label)` | | 012 |
+| `equation(label)` | `s.equation "2.2"`, an `Except Error Eqn` | done, `Equarium/System.lean`, 012 |
 | `eliminate_zeros()` | `eliminateZeros` | done, 001 |
-| `eliminate(*syms, using=)` | | 012 |
-| `isolate(sym, label)`, a step | | 012; `isolate` on one equation is done, `Equarium/Isolate.lean`, 000 |
+| `eliminate(*syms, using=)` | `eliminate [a, b]`, `eliminateUsing x "2.7"` | done, `Equarium/Rewrite.lean`, 012 |
+| `isolate(sym, label)`, a step | `isolate x "2.7"` | done, 012; `isolate` on one equation, `Equarium/Isolate.lean`, 000 |
 | `analyze()` | `analyze` | done, `Equarium/Analysis.lean`, 001 |
 | `solve(*wants)` | `solve [x]` | done, `Equarium/Solve.lean`, 000; its wants 009 |
 | `solve(strategy=)` | | 014, with `eliminating` |
 | `show()`, and IPython's and transcript mode's display | `#eval`, `Repr`, `ToString` | done, `Equarium/Display.lean`, 002 |
-| `show(origins=True)` | | 012 |
-| `show_history()` | | 012 |
-| `step` and `previous`, each system's step and the system before it | | 012 |
-| two systems equal when their equations, knowns and wants are | | 012, with the history equality leaves out |
+| `show(origins=True)` | `s.withOrigins` | done, 012 |
+| `show_history()` | `s.history` | done, 012 |
+| `step` and `previous`, each system's step and the system before it | `s.step`, `s.previous` | done, 012 |
+| two systems equal when their equations, knowns and wants are | `BEq System`, `==`, with the error, which equarium.py's systems don't have | done, 012 |
 
 ### `analysis.py`
 
@@ -100,9 +102,9 @@ knowns and a solution's number as a known, and eight scripts.
 | equarium.py | Lean | Status |
 |---|---|---|
 | `Equation`: a label and an `Eq` | `Eqn` | done, 001 |
-| an equation's origin, `Given` or `Derived` | | 012 |
+| an equation's origin, `Given` or `Derived` | `Origin.given`, `.derived` | done, `Equarium/Equations.lean`, 012 |
 | `eq_flat(*items)`, the items paired into equations | `[a ≐ b, c ≐ d]` | covered by a list of `≐` |
-| `add_both_sides`, `multiply_both_sides` | | 012 |
+| `add_both_sides`, `multiply_both_sides` | `eq.addBothSides a`, `eq.multiplyBothSides f` | done, 012 |
 
 ### `errors.py`
 
@@ -110,7 +112,7 @@ knowns and a solution's number as a known, and eight scripts.
 |---|---|---|
 | `EquariumError`, with the reason, the symbol and the labels | `Error` | done, `Equarium/Error.lean`, 001 |
 | `UsageError`, `Contradiction` | `Error.Kind.usage`, `.contradiction` | done, 001 |
-| `EliminationError`, `IsolationError` | | 012 |
+| `EliminationError`, `IsolationError` | `Error.Kind.elimination`, `.isolation` | done, 012 |
 
 ### `rewrite.py`
 
@@ -125,7 +127,7 @@ The operations behind `System`'s, which its rows above count; these two are its 
 
 | equarium.py | Lean | Status |
 |---|---|---|
-| `AddStep`, `KnownStep`, `ForgetStep`, `WantStep`, `EliminateZerosStep`, `EliminateStep`, `IsolateStep` | | 012 |
+| `AddStep`, `KnownStep`, `ForgetStep`, `WantStep`, `EliminateZerosStep`, `EliminateStep`, `IsolateStep` | `Step` | done, `Equarium/Steps.lean`, 012 |
 
 ### `display.py`
 
@@ -136,8 +138,8 @@ The operations behind `System`'s, which its rows above count; these two are its 
 | `Printer`, SymPy's `str` | `Printer.expr`, `.float`, `.rat` | done, `Equarium/Printer.lean`, 002 |
 | `render_solution(solution)` | a solution's display, with a `where` line per root | done, 002 |
 | `render(…, symbol=hook)`; `plain`, and `terminal`, knowns green and wants red | | 016 |
-| `render(…, origins=True)`, `render_origin` | | 012 |
-| `render_step`, `render_history` | | 012 |
+| `render(…, origins=True)`, `render_origin` | `System.render (origins := true)`, `Eqn.renderOrigin` | done, `Equarium/Display.lean`, 012 |
+| `render_step`, `render_history` | `Step.render`, `History.render` | done, 012 |
 
 ### `transcript.py`: transcript mode
 
@@ -203,7 +205,8 @@ for.
 ## The examples
 
 Every script under `examples/up_15e/`, 39 of them, with its style and what it needs of the
-library beyond what Lean has. Each Lean file is under `EquariumExamples/UP15e/Ch02/Examples/`.
+library beyond what Lean has. Each Lean file is under `EquariumExamples/UP15e/Ch02/Examples/`,
+but Table 2.5's, under `EquariumExamples/UP15e/Ch02/Tables/`.
 `examples/answers.py` is a module, under "The library".
 
 ### Chapter 2
@@ -216,8 +219,8 @@ library beyond what Lean has. Each Lean file is under `EquariumExamples/UP15e/Ch
 | 2.4 `sketch.py` | sketch | `sketch` | | 017 |
 | 2.5 `main.py` | physics, all at once | | `N05.lean` | done, 011; its book notation 016 |
 | 2.5 `main_handwritten.py` | written out | | `N05Handwritten.lean` | done, 011 |
-| 2.5 `main_step_by_step.py` | physics, by hand | `eliminate`, `show_history` | | 012 |
-| 2.5 `main_handwritten_step_by_step.py` | written out, by hand | `eliminate`, origins, `show_history` | | 012 |
+| 2.5 `main_step_by_step.py` | physics, by hand | `eliminate`, `show_history` | `N05StepByStep.lean` | done, 012 |
+| 2.5 `main_handwritten_step_by_step.py` | written out, by hand | `eliminate`, origins, `show_history` | `N05HandwrittenStepByStep.lean` | done, 012 |
 | 2.5 `main_inc_watch.py` | physics, transcript | | `N05Incremental.lean` | done, 010, without units |
 | 2.6 `main.py` | physics, parts | | `N06.lean` | done, 011 |
 | 2.6 `main_inc_watch.py` | physics, transcript | | `N06Incremental.lean` | done, 009, without units |
@@ -229,7 +232,7 @@ library beyond what Lean has. Each Lean file is under `EquariumExamples/UP15e/Ch
 | 2.7 `main_inc_watch_chrono_star.py` | physics, transcript, time order, star | an edge between any two states; `where` over the knowns | `N07IncrementalChronoStar.lean` | done, 011, without units |
 | 2.7 `main_inc_watch_chrono_segments.py` | physics, transcript, time order, segments | a solution's number as a known; `where` over the knowns | `N07IncrementalChronoSegments.lean` | done, 011, without units |
 | 2.8 `main.py` | physics, on 2.7's system | `where` | `N08.lean` | done, 011 |
-| Table 2.5 `main.py` | written out, by hand | `eliminate`, `isolate`, `equation`, both sides | | 012 |
+| Table 2.5 `main.py` | written out, by hand | `eliminate`, `isolate`, `equation`, both sides | `Tables/N05.lean` | done, 012 |
 | Exercise 2.1 `main.py` | physics | units | | 013 |
 | Exercise 2.3 `main.py` | physics, two trips | units, `in_units(minute)` | | 013 |
 | Exercise 2.3 `main_two_steps.py` | physics, two steps | units, a solution's number as a known | | 013 |

@@ -17,6 +17,9 @@ a tree. Two `Eqn`s are equal when their labels and sides are, not their origins,
 * `Op`: what made a derived equation.
 * `Eqn`, `Origin`: an equation in a system, with its label and where it came from.
 * `Eqn.unknowns`, `Eqn.mentions`: an equation's symbols.
+* `Eqn.eq`: an equation's sides, without its label and origin.
+* `Equality.tidy`: each side in normal form, for SymPy's `simplify`.
+* `Equality.addBothSides`, `Equality.multiplyBothSides`: the both-sides helpers.
 -/
 
 namespace Equarium
@@ -81,5 +84,23 @@ def Eqn.unknowns (eq : Eqn) (knowns : List Sym) : List Sym :=
 /-- Whether the symbol `x` occurs in the equation. -/
 def Eqn.mentions (eq : Eqn) (x : Sym) : Bool :=
   eq.lhs.vars.contains x || eq.rhs.vars.contains x
+
+/-- An equation's sides, without its label and origin: equarium.py's `Equation.eq`. -/
+def Eqn.eq (e : Eqn) : Equality := ⟨e.lhs, e.rhs⟩
+
+/-- Each side in SymLean's normal form, `E.tidy`, for SymPy's `simplify` of an equation. Each side
+stays where it is, where SymPy's moves terms between them. -/
+def Equality.tidy (eq : Equality) : Equality := ⟨eq.lhs.tidy, eq.rhs.tidy⟩
+
+/-- `a` added to both sides, each new side in normal form, as SymPy evaluates the new sides:
+equarium.py's `add_both_sides`. -/
+def Equality.addBothSides (eq : Equality) (a : E) : Equality :=
+  (⟨eq.lhs + a, eq.rhs + a⟩ : Equality).tidy
+
+/-- Both sides times `f`, each new side in normal form, as SymPy evaluates the new sides:
+equarium.py's `multiply_both_sides`. Times 0 it is `0 = 0`, an `Equality` still, which `add`
+drops; equarium.py raises. -/
+def Equality.multiplyBothSides (eq : Equality) (f : E) : Equality :=
+  (⟨eq.lhs * f, eq.rhs * f⟩ : Equality).tidy
 
 end Equarium

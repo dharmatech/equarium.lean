@@ -56,6 +56,14 @@ plain hook:
 10. want x1, v1
 ```
 
+A rewrite whose root needs conditions has a `where` line with them under its text, which
+equarium.py's history doesn't have:
+
+```
+4. eliminate dt using (2.7): into (2.2)
+   where dt ≠ 0, a_x ≠ 0
+```
+
 `ToString` gives the text and `Repr` the same text, so `#eval`, `s!"{s}"` and `IO.println`
 agree. Equarium lays the text out itself, rather than with `Format`'s combinators, which would
 reflow it.
@@ -113,6 +121,13 @@ def changes (rewritten dropped : List String) : String :=
   ", ".intercalate <|
     (if rewritten.isEmpty then [] else ["into " ++ labels rewritten]) ++
       (if dropped.isEmpty then [] else ["dropped " ++ labels dropped])
+
+/-- A `where` line with the conditions, the `≠ 0` ones, then the `≥ 0` ones, wrapped as a
+system's lists are, each line after `indent`; none, no line. -/
+def whereLines (nonzero nonneg : List E) (indent : String := "") : List String :=
+  let conditions := nonzero.map (·.pp ++ " ≠ 0") ++ nonneg.map (·.pp ++ " ≥ 0")
+  -- `wrapped` would write `where none`.
+  if conditions.isEmpty then [] else wrapped (indent ++ "where ") conditions
 
 end Display
 
@@ -207,8 +222,8 @@ instance : ToString Eqn := ⟨Eqn.render⟩
 instance : Repr Eqn := ⟨fun eq prec => Repr.addAppParen (.text eq.render) prec⟩
 
 /-- A step's lines: its text, as equarium.py's `render_step` with the plain hook. A number
-shows as a known's does in a system. One line each until 002, whose conditions add a `where`
-line. -/
+shows as a known's does in a system. A rewrite whose root needs conditions has a `where` line
+with them, which equarium.py doesn't have. -/
 def Step.lines : Step → List String
   | .add eqs => ["add " ++ labels (eqs.map (·.label))]
   | .known x (some q) => [s!"known {x.name} = {Printer.rat q}"]
@@ -220,6 +235,12 @@ def Step.lines : Step → List String
     let done := changes rewritten dropped
     [s!"eliminate zeros {listing (zeros.map (·.name))}: " ++
       if done.isEmpty then "no change" else done]
+  | .eliminate x source _ rewritten dropped nonzero nonneg =>
+    let done := s!"eliminate {x.name} using ({source})"
+    let changed := changes rewritten dropped
+    (if changed.isEmpty then done else s!"{done}: {changed}") :: whereLines nonzero nonneg
+  | .isolate x label nonzero nonneg =>
+    s!"isolate {x.name} in ({label})" :: whereLines nonzero nonneg
 
 /-- A step's text, its lines joined with `\n`. -/
 def Step.render (st : Step) : String := "\n".intercalate st.lines
@@ -258,9 +279,7 @@ def Root.lines (r : Root) (indent : String := "") : List String :=
   let wants := r.formulas.flatMap fun (w, f) =>
     s!"{indent}{w} = {f.pp}" ::
       ((r.numbers.lookup w).map fun n => s!"{indent}{w} = {Printer.float n}").toList
-  let conditions := r.nonzero.map (·.pp ++ " ≠ 0") ++ r.nonneg.map (·.pp ++ " ≥ 0")
-  -- `wrapped` would write `where none`.
-  wants ++ if conditions.isEmpty then [] else wrapped (indent ++ "where ") conditions
+  wants ++ whereLines r.nonzero r.nonneg indent
 
 /-- A root's lines, `Root.lines`, joined with `\n`, without `root k:`. -/
 def Root.render (r : Root) : String := "\n".intercalate r.lines

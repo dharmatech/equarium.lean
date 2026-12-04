@@ -10,10 +10,6 @@ rendered from it, `Step.render` (`Equarium/Display.lean`), never stored.
 ## Main definitions
 
 * `Step`: what a step of a system did.
-
-## Not yet here
-
-`eliminate` and `isolate`, and their steps.
 -/
 
 namespace Equarium
@@ -33,6 +29,15 @@ inductive Step where
   that still changed an equation; the labels rewritten and still there, in equation order; and
   the labels dropped, in equation order. The step fixes every zero, listed or not. -/
   | eliminateZeros (zeros : List Sym) (rewritten dropped : List String)
+  /-- `eliminate` or `eliminateUsing`: the symbol; the label of the equation its root came from,
+  given or chosen, `source` for equarium.py's `using`, a keyword in Lean; the root; the labels
+  rewritten and still there, and the labels dropped, each in equation order; and the conditions
+  the root needs, as `isolate` gives them: what must be nonzero, and what must be nonnegative. -/
+  | eliminate (symbol : Sym) (source : String) (replacement : E) (rewritten dropped : List String)
+      (nonzero nonneg : List E)
+  /-- `isolate`: the symbol, the label of the equation rewritten, and the conditions its root
+  needs, as `isolate` gives them. -/
+  | isolate (symbol : Sym) (label : String) (nonzero nonneg : List E)
   deriving BEq
 
 end Equarium

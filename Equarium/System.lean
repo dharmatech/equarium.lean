@@ -32,14 +32,14 @@ A misuse or a contradiction is an `Error`. The system keeps the first, and the s
 change nothing, as an exception stops a chain in Python. The step that failed isn't in the
 history: the system keeps the history it had. See `Equarium/Error.lean`.
 
+`s.equation "2.2"` is the equation with that label, as equarium.py's `equation`, an
+`Except Error Eqn`. `#eval` shows it, `(2.2)  v_av = (-x0 + x1)/t1`, and a missing label is an
+error at the `#eval`, `UsageError: no equation (9)`, which fails the build, as equarium.py raises.
+
 `Equality`, `≐` and `Eqn` are in `Equarium/Equations.lean`, `Step` in `Equarium/Steps.lean`, and
-`eliminateZeros` in `Equarium/Rewrite.lean`. `analyze` (`Equarium/Analysis.lean`) and `solve`
-(`Equarium/Solve.lean`) work on a system, and `Equarium/Display.lean` shows one, its origins and
-its history.
-
-## Not yet here
-
-`eliminate` and `isolate` as steps of a system.
+the rewrites, `eliminateZeros`, `eliminate` and `isolate`, in `Equarium/Rewrite.lean`. `analyze`
+(`Equarium/Analysis.lean`) and `solve` (`Equarium/Solve.lean`) work on a system, and
+`Equarium/Display.lean` shows one, its origins and its history.
 -/
 
 namespace Equarium
@@ -95,6 +95,15 @@ solution's number, `ball.known b1.t (sol_1.number b1.t)`, and the next solve com
 float exactly. A NaN, the number of a want a solution has none for, is 0. Scoped, so it's there
 where `Equarium` is open. -/
 scoped instance : Coe Float ℚ := ⟨Printer.exact⟩
+
+/-- An `Except Error` value in `IO`: its value, or its error thrown, as
+`UsageError: no equation (9)`. So `#eval s.equation "2.2"` shows the equation, and a missing
+label is an error at the `#eval`, which fails the build, as equarium.py raises. Scoped, as the
+float coercion is. -/
+scoped instance : MonadLift (Except Error) IO where
+  monadLift
+    | .ok a => pure a
+    | .error e => throw (IO.userError (toString e))
 
 namespace System
 
@@ -185,6 +194,14 @@ def want (s : System) (xs : List E) : System := s.attempt fun s => do
     if s.knowns.any (·.1 == n) then throw (.usage s!"{n} is known, so it can't be a want" n)
     if (syms.take i).contains n then throw (.usage s!"{n} is wanted twice" n)
   return (.want syms, { s with wants := syms })
+
+/-- The equation with that label, as equarium.py's `equation`, else `UsageError: no equation (9)`.
+A system with an error gives its error. -/
+def equation (s : System) (label : String) : Except Error Eqn := do
+  if let some e := s.error then throw e
+  let some eq := s.equations.find? (·.label == label)
+    | throw (.usage s!"no equation ({label})" (labels := [label]))
+  return eq
 
 /-- The knowns' numbers, as floating point. -/
 def env (s : System) (x : Sym) : Option Float :=

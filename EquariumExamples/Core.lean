@@ -1,13 +1,14 @@
 import Equarium
 
 /-!
-# The core: symbols, labels, zeros, knowns, wants, errors, the analysis, and the history
+# The core: symbols, labels, zeros, knowns, wants, errors, the analysis, the history, and the rewrites
 
 equarium.py's `tests/test_system.py`, on Example 2.4 with its equations written out, as its
 `tests/example_2_4.py` has them. Then 2.4 as `main_incremental_watch.py` builds it, whose analysis
 is checked against what equarium.py shows for it, and its book's answers. Then the steps and the
-history, with `test_system.py`'s equality and `previous`. The `#guard`s run when `lake build`
-does, and each `#guard_msgs` checks what the `#eval` under it shows.
+history, with `test_system.py`'s equality and `previous`; and the rewrites, `eliminate` and
+`isolate`, with `tests/test_rewrite.py`'s cases. The `#guard`s run when `lake build` does, and
+each `#guard_msgs` checks what the `#eval` under it shows.
 -/
 
 namespace EquariumExamples.Core
@@ -48,6 +49,10 @@ def labels (s : System) : List String := s.equations.map (·.label)
 
 /-- The kind of the system's error, if it has one. -/
 def kindOf (s : System) : Option Error.Kind := s.error.map (·.kind)
+
+/-- The cases whose text isn't the expected one: what was printed, and what was expected. -/
+def misses {α : Type} (print : α → String) (cases : List (α × String)) : List (String × String) :=
+  cases.filterMap fun (c, want) => let got := print c; if got == want then none else some (got, want)
 
 /-! ## Symbols
 
@@ -419,5 +424,214 @@ def rewrittenTwice :=
     z == .plain "x0" && z' == .plain "t0" && p.origin matches .given &&
       some p == (System.empty.add [x1 ≐ x0 + v0 * (t1 - t0)]).equations.head?
   | _ => false
+
+/-! ## Rewrites
+
+As equarium.py's `tests/test_rewrite.py`: `eliminate`, with the equation given or picked, and
+`isolate`, each a step that rewrites the equations and records their origins; their errors; an
+equation by its label; and the both-sides helpers. Without an equation given, `eliminate` picks
+the root with the fewest nodes, `E.size`, where equarium.py counts operations, `count_ops`; each
+pick here is the Python's. The texts are equarium.py's with the plain hook (2026-12-03), but for
+SymLean's forms, as noted, and a rewrite's conditions, which equarium.py doesn't have. -/
+
+namespace Rewrites
+
+def x := sym "x"
+def y := sym "y"
+def z := sym "z"
+def x_1 := sym "x_1"
+def x_2 := sym "x_2"
+def v_1x := sym "v_1x"
+def v_2x := sym "v_2x"
+def v_av_x := sym "v_av_x"
+def dt := sym "dt"
+def a_x := sym "a_x"
+
+/-- (2.2), (2.7) and (2.10), with `dt` a symbol of its own, as `tests/kinematics_005.py` has
+them. -/
+def kinematics : System :=
+  System.empty
+  |>.addAs "2.2" (v_av_x ≐ (x_2 - x_1) / dt)
+  |>.addAs "2.7" (a_x ≐ (v_2x - v_1x) / dt)
+  |>.addAs "2.10" (v_av_x ≐ (v_1x + v_2x) / 2)
+
+/-- `dt` eliminated with (2.7): `kinematics_005.py`'s `derived`. -/
+def derived := kinematics.eliminateUsing dt "2.7"
+
+/-! With the equation given, as `test_005_what_it_changed`: (2.7) goes, (2.2) is rewritten, and
+(2.10) is as it was. SymPy's (2.2) is `v_av_x = a_x*(x_1 - x_2)/(v_1x - v_2x)`, and its (2.10)
+`v_av_x = v_1x/2 + v_2x/2`. -/
+
+/--
+info:  (2.2)  v_av_x = (a_x*x_1 - a_x*x_2)/(v_1x - v_2x)
+(2.10)  v_av_x = (v_1x + v_2x)/2
+knowns: none
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval derived
+
+#guard derived.previous == some kinematics
+-- (2.2)'s parents are itself and (2.7), as they were; (2.10) is still given.
+#guard match derived.equations with
+  | [{ origin := .derived .eliminate n [p, q], .. }, { origin := .given, .. }] =>
+    n == .plain "dt" && some p == (kinematics.equation "2.2").toOption &&
+      some q == (kinematics.equation "2.7").toOption
+  | _ => false
+-- The step holds the root, as `isolate` gives it, `(-v_1x + v_2x)/a_x`, and its conditions.
+#guard derived.step ==
+  some (.eliminate (.plain "dt") "2.7" ((v_2x - v_1x) / a_x).tidy ["2.2"] [] [dt, a_x] [])
+
+/-! Two symbols in one call, a step each, each picked as the Python picks it. Each step's
+conditions are on a `where` line under it, which equarium.py's history doesn't have. -/
+
+/--
+info: 1. add (2.2)
+2. add (2.7)
+3. add (2.10)
+4. eliminate v_av_x using (2.2): into (2.10)
+   where dt ≠ 0
+5. eliminate dt using (2.7): into (2.10)
+   where dt ≠ 0, a_x ≠ 0
+-/
+#guard_msgs (whitespace := exact) in
+#eval (kinematics.eliminate [v_av_x, dt]).history
+
+/-! The pick, without an equation given: the root with the fewest nodes, a tie going to the
+earlier equation. -/
+
+/-- The source of the system's last step, if it was an `eliminate`. -/
+def sourceOf (s : System) : Option String :=
+  match s.step with
+  | some (.eliminate _ source ..) => some source
+  | _ => none
+
+-- `y` is smaller than `y + z`, so (2); (1) becomes `y = y + z`.
+#guard sourceOf (System.empty.add [x ≐ y + z, x ≐ y] |>.eliminate [x]) == some "2"
+#guard (System.empty.add [x ≐ y + z, x ≐ y] |>.eliminate [x]).equations.map toString ==
+  ["(1)  y = y + z"]
+-- A tie, `y` and `z`, one node each: the earlier, (1).
+#guard sourceOf (System.empty.add [x ≐ y, x ≐ z] |>.eliminate [x]) == some "1"
+
+/-- `x ^ 2` gives two roots, so `x + 2`'s one is taken, as `test_two_roots`. -/
+def quadratic := System.empty.addAs "q" (y ≐ x ^ 2) |>.addAs "l" (y ≐ x + 2)
+
+#guard sourceOf (quadratic.eliminate [x]) == some "l"
+-- SymPy's (q) is `y = (y - 2)**2`.
+#guard (quadratic.eliminate [x]).equations.map toString == ["(q)  y = y^2 - 4*y + 4"]
+
+/-! An equation that then always holds is dropped, and one that never does is a contradiction,
+with the symbol and the label, as `test_contradiction`. -/
+
+/-- (2) becomes `y = y`, so it's dropped; (3) becomes `z = y`. -/
+def dropped := System.empty.add [x ≐ y, x ≐ y, z ≐ x] |>.eliminate [x]
+
+#guard dropped.equations.map toString == ["(3)  z = y"]
+#guard dropped.step == some (.eliminate (.plain "x") "1" y ["3"] ["2"] [] [])
+-- SymPy's reason is `(1) is false: y = y + 5`: its `Eq` gives `false`.
+#guard (System.empty.add [x ≐ y + 5, x ≐ y] |>.eliminate [x]).error ==
+  some (.contradiction "(1) became y = y + 5" (Sym.plain "x") ["1"])
+
+/-! `isolate`, as `test_isolate`: (2.7) as `v1 = a*t1 + v0`, in its place. -/
+
+def isolated := base.isolate v1 "2.7"
+
+#guard isolated.equations.map toString ==
+  ["(2.2)  v_av = (-x0 + x1)/t1", "(2.7)  v1 = a*t1 + v0", "(2.10)  v_av = (v0 + v1)/2"]
+#guard isolated.previous == some base
+#guard isolated.step == some (.isolate (.plain "v1") "2.7" [t1] [])
+#guard match isolated.equations with
+  | [_, { origin := .derived .isolate n [p], .. }, _] =>
+    n == .plain "v1" && some p == base.equations[1]?
+  | _ => false
+
+/-! Each misuse, with its error's text: equarium.py's class and reason. An equation gives no root
+when `isolate` gives none: a degree of 0, as `x = x + z`, or above 2, or the symbol inside an
+atom, where SymPy's `solve` gives `sin x`'s two. -/
+
+/-- `x ^ 2` gives two roots, and `x = x + z` none. -/
+def noOneRoot := System.empty.add [y ≐ x ^ 2, z ≐ y, x ≐ x + z]
+
+def errorCases : List (System × String) := [
+  (kinematics.eliminate [], "UsageError: eliminate needs at least one symbol"),
+  (kinematics.eliminate [2 * dt], "UsageError: eliminate takes symbols, not 2*dt"),
+  (base.eliminate [x0], "EliminationError: x0 is known, so it can't be eliminated"),
+  (partA.eliminate [x1], "EliminationError: x1 is a want, so it can't be eliminated"),
+  (kinematics.eliminateUsing dt "9.9", "UsageError: no equation (9.9)"),
+  (kinematics.eliminateUsing x_1 "2.10", "EliminationError: (2.10) has no x_1"),
+  (quadratic.eliminateUsing x "q",
+    "EliminationError: (q) gives 2 roots for x, and eliminating needs exactly one"),
+  (kinematics.eliminate [x], "EliminationError: no equation has x"),
+  (noOneRoot.eliminate [x],
+    "EliminationError: no equation gives exactly one root for x: " ++
+      "(1) gives 2 roots, (3) gives 0 roots"),
+  -- SymPy's is `(1) gives 2 roots`.
+  (System.empty.add [y ≐ .sin x] |>.eliminate [x],
+    "EliminationError: no equation gives exactly one root for x: (1) gives 0 roots"),
+  (quadratic.isolate x "q",
+    "IsolationError: (q) gives 2 roots for x, and isolating needs exactly one"),
+  (quadratic.isolate z "q", "IsolationError: (q) has no z"),
+  (kinematics.isolate dt "9.9", "UsageError: no equation (9.9)"),
+  (kinematics.isolate (2 * dt) "2.7", "UsageError: isolate takes a symbol, not 2*dt")]
+
+/-- info: [] -/
+#guard_msgs in
+#eval misses (fun s => (s.error.map toString).getD "no error") errorCases
+
+-- The symbol and the labels each concerns, as equarium.py's.
+#guard (kinematics.eliminateUsing x_1 "2.10").error ==
+  some (.elimination "(2.10) has no x_1" (Sym.plain "x_1") ["2.10"])
+#guard (noOneRoot.eliminate [x]).error.map (·.labels) == some ["1", "3"]
+#guard (kinematics.eliminateUsing dt "9.9").error.map (·.labels) == some ["9.9"]
+
+/-! An error at any symbol leaves the system the call was made on, with the error, as the
+exception does in equarium.py. After an error, nothing happens. -/
+
+/-- `v_av_x` is eliminated, then `x` fails. -/
+def secondFails := kinematics.eliminate [v_av_x, x]
+
+#guard secondFails.error.map toString == some "EliminationError: no equation has x"
+#guard { secondFails with error := none } == kinematics
+#guard secondFails.history.render == kinematics.history.render
+#guard broken.eliminate [v_av] == broken
+#guard broken.isolate v1 "2.7" == broken
+
+/-! An equation by its label: `#eval` shows it, and a missing label is an error at the `#eval`,
+which fails the build, as equarium.py raises. Here `#guard_msgs` expects the error. -/
+
+/-- info: (2.2)  v_av_x = (-x_1 + x_2)/dt -/
+#guard_msgs in
+#eval kinematics.equation "2.2"
+
+/-- error: UsageError: no equation (9) -/
+#guard_msgs in
+#eval kinematics.equation "9"
+
+-- A system with an error gives its error.
+#guard match broken.equation "2.2" with
+  | .error e => some e == broken.error
+  | .ok _ => false
+-- `e.eq` is its sides, as `Equation.eq`.
+#guard (base.equation "2.10").toOption.map (toString ·.eq) == some "v_av = (v0 + v1)/2"
+
+/-! The both-sides helpers put each new side in normal form, as SymPy evaluates the new sides;
+`tidy` puts each side in normal form, for SymPy's `simplify`, and keeps each side where it is.
+Then Table 2.5's 2.14 step. -/
+
+#guard toString ((x ≐ y).addBothSides 2) == "x + 2 = y + 2"
+#guard toString ((x ≐ y).multiplyBothSides 3) == "3*x = 3*y"
+-- Times 0 is `0 = 0`, an equation still, which `add` drops; equarium.py raises a `UsageError`.
+#guard toString ((x ≐ y).multiplyBothSides 0) == "0 = 0"
+#guard (System.empty.add [(x ≐ y).multiplyBothSides 0]).equations.isEmpty
+-- (2.2) without `v_av_x`, times `dt`. SymPy's is `dt*(v_1x/2 + v_2x/2) = -x_1 + x_2`.
+#guard toString ((v_1x / 2 + v_2x / 2 ≐ (x_2 - x_1) / dt).multiplyBothSides dt) ==
+  "dt*v_1x/2 + dt*v_2x/2 = -x_1 + x_2"
+-- SymPy's `simplify` moves the terms: `x_1 - x_2 = -dt*(v_1x + v_2x)/2`.
+#guard toString ((dt * (v_1x / 2 + v_2x / 2) ≐ x_2 - x_1).tidy) ==
+  "dt*v_1x/2 + dt*v_2x/2 = -x_1 + x_2"
+
+end Rewrites
 
 end EquariumExamples.Core

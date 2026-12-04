@@ -1,7 +1,7 @@
 # 012 rewrites as steps, and history, checkpoint 002: the rewrites, and the three scripts
 
-**Status:** Approved by the user as written (2026-12-03), with the recommendations listed under
-"Where this page is more exact than the spec". Not started.
+**Status:** Done (2026-12-03). Approved by the user as written (2026-12-03), with the
+recommendations listed under "Where this page is more exact than the spec".
 
 If you've been told to read this file, this is the whole assignment. Build it, check it, stop
 for the user's go-ahead to commit, and then stop: it is the series' last checkpoint.

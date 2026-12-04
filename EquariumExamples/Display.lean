@@ -8,7 +8,8 @@ SymPy's syntax and order, without SymPy's evaluation and with `^` for powers; a 
 in SymPy's float format; a known's number as an integer, a decimal or a fraction; a system, as
 equarium.py's `render` shows it with the plain hook and no origins; a solution, as its
 `render_solution` shows it, with the conditions on a `where` line; and a system's origins and its
-history, as `render(…, origins=True)` and `render_history` show them with the plain hook.
+history, as `render(…, origins=True)` and `render_history` show them with the plain hook, after
+`eliminateZeros`, `eliminate` and `isolate`.
 
 Each table is checked by one `#guard_msgs`, so it is evaluated once: `misses` lists each case
 whose text isn't the expected one, with what was printed, and the check expects none. Each case
@@ -32,10 +33,6 @@ def v := sym "v"
 def vx := sym "vx"
 def theta := sym "theta"
 def alpha := sym "alpha"
-
-/-- The cases whose text isn't the expected one: what was printed, and what was expected. -/
-def misses {α : Type} (print : α → String) (cases : List (α × String)) : List (String × String) :=
-  cases.filterMap fun (c, want) => let got := print c; if got == want then none else some (got, want)
 
 /-! ## Expressions
 
@@ -676,7 +673,12 @@ def stepCases : List (System × String) := [
   (System.empty.add [x1 ≐ x0] |>.eliminateZeros, "eliminate zeros: none"),
   (base.eliminateZeros, "eliminate zeros: none"),            -- t0 fixed, and nothing to change
   -- t0 fixed, but it changed the (1) added since
-  (base.add [x1 ≐ t0 + v0 * t1] |>.eliminateZeros, "eliminate zeros t0: into (1)")]
+  (base.add [x1 ≐ t0 + v0 * t1] |>.eliminateZeros, "eliminate zeros t0: into (1)"),
+  (Rewrites.derived, "eliminate dt using (2.7): into (2.2)\nwhere dt ≠ 0, a_x ≠ 0"),
+  (Rewrites.dropped, "eliminate x using (1): into (3), dropped (2)"),
+  (System.empty.add [x ≐ y, x ≐ y] |>.eliminate [x], "eliminate x using (1): dropped (2)"),
+  (System.empty.add [x ≐ y] |>.eliminate [x], "eliminate x using (1)"),  -- nothing else changed
+  (Rewrites.isolated, "isolate v1 in (2.7)\nwhere t1 ≠ 0")]
 
 /-- info: [] -/
 #guard_msgs in
@@ -784,5 +786,52 @@ info: 1. add (1), (2), (3), (4)
 
 #guard toString Core.partA.history == Core.partA.history.render
 #guard System.empty.history.render == ""
+
+/-! After `eliminate` and `isolate`, as `test_render_origins_after_eliminating` and
+`test_render_origins_after_isolating`, whose (2.10)s are `v_1x/2 + v_2x/2` and `v0/2 + v1/2`, and
+whose (2.2), after `eliminate`, is SymPy's `a_x*(x_1 - x_2)/(v_1x - v_2x)`. -/
+
+/--
+info:  (2.2)  v_av_x = (a_x*x_1 - a_x*x_2)/(v_1x - v_2x)
+        (2.2) ← (2.2) + (2.7), eliminate dt
+(2.10)  v_av_x = (v_1x + v_2x)/2
+knowns: none
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval Rewrites.derived.withOrigins
+
+/--
+info:  (2.2)  v_av = (-x0 + x1)/t1
+        (2.2) ← (2.2), t0 = 0
+ (2.7)  v1   = a*t1 + v0
+        (2.7) ← (2.7), isolate v1
+(2.10)  v_av = (v0 + v1)/2
+knowns: t0 = 0, x0 = 5, v0 = 15, a = 4
+wants: none
+connected: none
+ready: none
+-/
+#guard_msgs (whitespace := exact) in
+#eval Rewrites.isolated.withOrigins
+
+-- Without origins, the lines without `←`, as `test_render_without_origins_is_unchanged`.
+#guard [Rewrites.derived, Rewrites.isolated].all fun s =>
+  ((s.render (origins := true)).splitOn "\n").filter (!·.contains '←') == s.render.splitOn "\n"
+
+/-! A step's `where` line past step 9 is under its text, and a step with conditions in an
+argument has its `where` line indented by one, as `Format` nests what's in parentheses. -/
+
+#guard ((Core.partA.isolate v1 "2.7").history.render.splitOn "\n").drop 10 ==
+  ["11. isolate v1 in (2.7)", "    where t1 ≠ 0"]
+
+/--
+info: some (isolate v1 in (2.7)
+ where t1 ≠ 0)
+-/
+#guard_msgs (whitespace := exact) in
+#eval Rewrites.isolated.step
 
 end EquariumExamples.Display

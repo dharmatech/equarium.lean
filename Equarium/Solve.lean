@@ -77,7 +77,8 @@ private partial def eliminateAll (eqs : List Eqn) (unknowns wants : List Sym) (a
   let candidates := unknowns.flatMap fun u =>
     eqs.filterMap fun eq =>
       if eq.mentions u then
-        match isolate eq.lhs eq.rhs u with
+        -- `Equarium.isolate`, since `System.isolate`, a step, is `isolate` here.
+        match Equarium.isolate eq.lhs eq.rhs u with
         | .ok iso => some (u, eq, iso)
         | .error _ => none
       else none

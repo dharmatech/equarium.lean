@@ -55,7 +55,7 @@ where Lean allows, and says so where it differs.
 | 009 | [incremental 2.6 and 2.7](009-incremental-2-6-2-7/README.md) | README | 008 | Done (2026-12-03), `9958f38` |
 | 010 | [incremental 2.5](010-incremental-2-5/README.md) | README | 005, 009 | Done (2026-12-03), `961ff21` |
 | 011 | [parity catalog and chapter 2](011-parity-and-chapter-2/README.md) | README | 010 | Done (2026-12-03), `dd7eaf9` |
-| 012 | [rewrites as steps, and history](012-rewrites-and-history/README.md) | charter, spec, checkpoints | 011 | 1 of 2 checkpoints done (2026-12-03); [checkpoint 002](012-rewrites-and-history/checkpoints/002-the-rewrites-and-the-three-scripts.md) approved, not started |
+| 012 | [rewrites as steps, and history](012-rewrites-and-history/README.md) | charter, spec, checkpoints | 011 | Done (2026-12-03) |
 
 The forms are a first guess, and a series can change its own when it starts. The order can move
 where the "builds on" column allows: 003 can go anywhere before 006, and 005 is independent of
@@ -239,13 +239,19 @@ where the "builds on" column allows: 003 can go anywhere before 006, and 005 is 
   approved by the user as written: `eliminate`, `eliminateUsing` and `isolate` in
   `Equarium/Rewrite.lean`, each a step with its root's conditions; `equation` and a lift into
   `IO`; the both-sides helpers and `tidy`; the three scripts; and every text its tests expect,
-  each checked on a prototype that took the scripts to their ends.)*
+  each checked on a prototype that took the scripts to their ends.)* *(2026-12-03: checkpoint
+  002 is done, and with it the series: `eliminate`, `eliminateUsing` and `isolate` are steps of
+  a system, each holding its root's conditions, shown under its line in the history; `s.equation
+  "2.2"` shows an equation or fails the build; an equation takes the both-sides helpers and
+  `tidy`; and 2.5's two step-by-step scripts and Table 2.5 show as equarium.py's but where
+  SymLean's forms differ, each automatic pick the Python's. The catalog's 13 features and 3
+  scripts marked 012 are ticked. See [012's README](012-rewrites-and-history/README.md).)*
 
 ## Left for later
 
-Units; `eliminate` and `isolate` as steps of a system; the `eliminating` strategy; the physics
-layer's `XY` vectors, polar form, projectiles, an event's links on the axes chosen, and Newton's
-laws; the book notation and the sketches, all of which [the parity catalog](parity.md) plans in
-012 to 017; the solver's speed on 2.7's `main_inc_watch_segments.py`, whose first solve takes
-111 s in one SymLean `canonicalForm`; numbers from SymLean's certified digits; and proofs, each
-solution a theorem that Lean's kernel checks.
+Units; the `eliminating` strategy; the physics layer's `XY` vectors, polar form, projectiles, an
+event's links on the axes chosen, and Newton's laws; the book notation and the sketches, all of
+which [the parity catalog](parity.md) plans in 013 to 017; the solver's speed on 2.7's
+`main_inc_watch_segments.py`, whose first solve takes 111 s in one SymLean `canonicalForm`;
+numbers from SymLean's certified digits; and proofs, each solution a theorem that Lean's kernel
+checks.
