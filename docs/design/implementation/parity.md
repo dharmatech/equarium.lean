@@ -215,7 +215,7 @@ library beyond what Lean has. Each Lean file is in a folder for its example, as 
 | Script | Style | Needs | Lean | Status |
 |---|---|---|---|---|
 | 2.4 `main_handwritten.py` | written out | | `N04/Handwritten.lean` | done, 000, 004; renamed 011 |
-| 2.4 `main_incremental_watch.py` | physics, transcript | | `N04/Incremental.lean` | done, 008, without units |
+| 2.4 `main_incremental_watch.py` | physics, transcript | | `N04/Incremental.lean` | done, 008, without units; part (b), from `main.py`, added in the review |
 | 2.4 `main.py` | physics, parts | units; `BookNotation` | `N04/Main.lean` | 013; its book notation 016 |
 | 2.4 `sketch.py` | sketch | `sketch` | | 017 |
 | 2.5 `main.py` | physics, all at once | | `N05/Main.lean` | done, 011; its book notation 016 |

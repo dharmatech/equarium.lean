@@ -1,2 +1,3 @@
 # Lake's build and its copies of the dependencies
 .lake/
+archive/

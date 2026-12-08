@@ -275,8 +275,10 @@ open Equarium Physics
 ```
 
 From there it goes on as the Python does: the four knowns, `eliminateZeros`, part (a)'s time and
-its two wants, each solved, `m1.pos.x = 43.0` and `m1.vel.x = 23.0`, and the book's answers,
-checked by `check book`. With the setting above, each save writes every step's results.
+its two wants, each solved, `m1.pos.x = 43.0` and `m1.vel.x = 23.0`. Then part (b), which the
+Python script stops before, as `main.py` asks it: the speed known, `m1.vel.x = 25`, and
+`m1.pos.x = 55.0`. The book's three answers are checked by `check book`. With the setting above,
+each save writes every step's results.
 
 ### Examples 2.5 to 2.7
 
