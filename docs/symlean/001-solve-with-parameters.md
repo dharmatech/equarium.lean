@@ -1,7 +1,8 @@
 # Draft: SymLean issue 001, solving for one variable with letter coefficients
 
-Posted 2026-12-07 as https://github.com/lean-dojo/SymLean/issues/3, as written here: the title is
-below, and the body is everything under the line.
+Posted 2026-12-07 as https://github.com/lean-dojo/SymLean/issues/3, and edited the same day, before
+any reply, to link SymPy's `solve` and `solveset` docs. As written here: the title is below, and
+the body is everything under the line.
 
 **Title:** `solve` for one variable, with the other symbols as parameters
 
@@ -10,7 +11,9 @@ below, and the body is everything under the line.
 Hey y'all 🙋‍♂️
 
 A follow-up to #2. Nearly every physics problem in Equarium comes down to solving one equation for
-one unknown while the other symbols stay letters, the way SymPy's `solve(eq, t)` does. SymLean's
+one unknown while the other symbols stay letters, the way SymPy's
+[`solve(eq, t)`](https://docs.sympy.org/latest/modules/solvers/solvers.html#sympy.solvers.solvers.solve)
+does. SymLean's
 `solve` takes rational coefficients only, so for now Equarium has a small solver of its own. I'd
 love for it to live in SymLean instead, proof and all, if that's something you'd want.
 
@@ -33,8 +36,10 @@ SymPy 1.14 answers both, but says nothing about when its answers hold:
 [b/a]
 ```
 
-`b/a` needs `a ≠ 0`, and the quadratic's roots need `a ≠ 0` and a nonnegative discriminant. This
-seems like a place where SymLean could do better than SymPy.
+`b/a` needs `a ≠ 0`, and the quadratic's roots need `a ≠ 0` and a nonnegative discriminant.
+SymPy's newer [`solveset`](https://docs.sympy.org/latest/modules/solvers/solveset.html) doesn't
+state them either: over the reals, `a*t = b` gives `Intersection({b/a}, Reals)`. This seems like a
+place where SymLean could do better than SymPy.
 
 ### What I'd hope for
 
