@@ -321,3 +321,9 @@ the simplifier. You decided to leave the roots as they are rather than add a sim
 in a root, `AutomaticSign` without quotients, unsimplified roots such as `a/1`, and the display of
 `a*(b/c)`), each offered to Robert as its own small pull request after this one. No change to
 SymLean.
+
+**The fork and the pull request (2026-12-09),** each with your OK at the time: the fork
+`dharmatech/SymLean`, with its default branch only; the remote `fork` added to `~/src/SymLean`; the
+branch `solve-with-parameters-pr` pushed at ae276a1, 8 commits ahead of Robert's `main` (27d1ee4)
+and 0 behind; and https://github.com/lean-dojo/SymLean/pull/4, whose "Closes #3" links it to the
+issue. SymLean runs no checks on pull requests.

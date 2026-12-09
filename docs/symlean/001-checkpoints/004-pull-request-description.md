@@ -1,8 +1,9 @@
 # SymLean issue 3: the pull request's description (draft)
 
-**Status:** Draft for your reading. Written 2026-12-09 for checkpoint 004
-([its document](004-passes-and-pull-request.md)). The title is below, and the body is everything
-under the line, as it would be pasted into GitHub.
+**Status:** Opened 2026-12-09 as https://github.com/lean-dojo/SymLean/pull/4, from
+`dharmatech:solve-with-parameters-pr`, with the title and body below as written. Written for
+checkpoint 004 ([its document](004-passes-and-pull-request.md)). The title is below, and the body
+is everything under the line.
 
 **Title:** `#cas [solve t]` with parameters, and `isolate`, with only the conditions the
 equivalence needs
