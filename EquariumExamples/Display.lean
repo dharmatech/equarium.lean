@@ -570,7 +570,8 @@ where t1 ≠ 0
 
 `test_display.py` checks that each of several roots keeps its formula and number together, in
 either order, and SymPy gives `x = 2` and `x = -2`. Here the order is fixed, and the roots are as
-`isolate` gives them, with the discriminant as their condition. -/
+`isolate` gives them. Their condition, the discriminant `16 ≥ 0`, always holds, so SymLean's
+`isolate` drops it, and they have no `where` line. -/
 
 /-! Several roots are numbered, each with its lines indented by two spaces. -/
 
@@ -580,11 +581,9 @@ def squares := System.empty.add [x ^ 2 ≐ 4] |>.want [x] |>.solve
 info: root 1:
   x = sqrt(16)/2
   x = 2.0
-  where 16 ≥ 0
 root 2:
   x = -sqrt(16)/2
   x = -2.0
-  where 16 ≥ 0
 -/
 #guard_msgs (whitespace := exact) in
 #eval squares
@@ -594,7 +593,6 @@ root 2:
 /--
 info: x = sqrt(16)/2
 x = 2.0
-where 16 ≥ 0
 -/
 #guard_msgs (whitespace := exact) in
 #eval squares.keep (·.number x > 0)
@@ -627,18 +625,28 @@ z = D*y
   System.empty.add [x ≐ 2 * y, z ≐ D * y] |>.known y 3 |>.knownSymbol D |>.want [x, z] |>.solve
 
 /-! `#eval` on the roots: Lean's list, with each root's lines, without `root k:`. The list indents
-a root's later lines by one space, and its comma follows a root's `where` line. -/
+a root's later lines by one space, and its comma follows a root's last line, its `where` line when
+it has one: with `y` for the `4`, the discriminant `4*y ≥ 0` is a condition. -/
 
 /--
 info: [x = sqrt(16)/2
- x = 2.0
- where 16 ≥ 0,
+ x = 2.0,
  x = -sqrt(16)/2
- x = -2.0
- where 16 ≥ 0]
+ x = -2.0]
 -/
 #guard_msgs (whitespace := exact) in
 #eval squares.roots
+
+/--
+info: [x = sqrt(4*y)/2
+ x = 2.0
+ where 4*y ≥ 0,
+ x = -sqrt(4*y)/2
+ x = -2.0
+ where 4*y ≥ 0]
+-/
+#guard_msgs (whitespace := exact) in
+#eval (System.empty.add [x ^ 2 ≐ y] |>.known y 4 |>.want [x] |>.solve).roots
 
 /-! ## Origins and the history
 
@@ -674,7 +682,7 @@ def stepCases : List (System × String) := [
   (base.eliminateZeros, "eliminate zeros: none"),            -- t0 fixed, and nothing to change
   -- t0 fixed, but it changed the (1) added since
   (base.add [x1 ≐ t0 + v0 * t1] |>.eliminateZeros, "eliminate zeros t0: into (1)"),
-  (Rewrites.derived, "eliminate dt using (2.7): into (2.2)\nwhere dt ≠ 0, a_x ≠ 0"),
+  (Rewrites.derived, "eliminate dt using (2.7): into (2.2)\nwhere v_1x - v_2x ≠ 0"),
   (Rewrites.dropped, "eliminate x using (1): into (3), dropped (2)"),
   (System.empty.add [x ≐ y, x ≐ y] |>.eliminate [x], "eliminate x using (1): dropped (2)"),
   (System.empty.add [x ≐ y] |>.eliminate [x], "eliminate x using (1)"),  -- nothing else changed

@@ -482,7 +482,7 @@ ready: none
   | _ => false
 -- The step holds the root, as `isolate` gives it, `(-v_1x + v_2x)/a_x`, and its conditions.
 #guard derived.step ==
-  some (.eliminate (.plain "dt") "2.7" ((v_2x - v_1x) / a_x).tidy ["2.2"] [] [dt, a_x] [])
+  some (.eliminate (.plain "dt") "2.7" ((v_2x - v_1x) / a_x).tidy ["2.2"] [] [v_1x - v_2x] [])
 
 /-! Two symbols in one call, a step each, each picked as the Python picks it. Each step's
 conditions are on a `where` line under it, which equarium.py's history doesn't have. -/
@@ -494,7 +494,7 @@ info: 1. add (2.2)
 4. eliminate v_av_x using (2.2): into (2.10)
    where dt ≠ 0
 5. eliminate dt using (2.7): into (2.10)
-   where dt ≠ 0, a_x ≠ 0
+   where v_1x - v_2x ≠ 0
 -/
 #guard_msgs (whitespace := exact) in
 #eval (kinematics.eliminate [v_av_x, dt]).history

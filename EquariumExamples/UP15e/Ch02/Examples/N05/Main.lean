@@ -126,7 +126,7 @@ p1.vel.x = 2*m_v
 p1.vel.x = 30.0
 meet.pos.x = 2*m_v^2/p01.a.x
 meet.pos.x = 150.0
-where meet.t ≠ 0, m_v ≠ 0, p01.a.x ≠ 0
+where meet.t ≠ 0, meet.pos.x ≠ 0, m_v ≠ 0, p01.a.x ≠ 0
 -/
 #guard_msgs (whitespace := exact) in
 #eval sol

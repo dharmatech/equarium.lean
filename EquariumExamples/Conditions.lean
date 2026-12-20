@@ -57,22 +57,20 @@ where v0 - v1 ≠ 0, a ≠ 0
 
 /-! ## How fast is it going at 55 m?
 
-`t1` is eliminated by the quadratic without being wanted, so `t1 ≠ 0` becomes its formula's
-numerator, signed, and its denominator, `a`. `v0 - v1 ≠ 0` says what the first condition says,
-since `v1` is `sqrt(…)` on root 1 and `-sqrt(…)` on root 2: conditions are compared by their text,
-not their value. -/
+The one `≠ 0` condition is `v0 - v1 ≠ 0`: the velocity changes. `isolate` gives only the
+conditions its answer needs, and read without division by zero this one already rules out
+`t1 = 0` and `a = 0`, so neither is listed. The other condition is that the quantity under the
+square root is nonnegative. -/
 
 /--
 info: root 1:
   v1 = sqrt(-2*a*x0 + 2*a*x1 + v0^2)
   v1 = 25.0
-  where v0 - sqrt(-2*a*x0 + 2*a*x1 + v0^2) ≠ 0, a ≠ 0, v0 - v1 ≠ 0,
-        -2*a*x0 + 2*a*x1 + v0^2 ≥ 0
+  where v0 - v1 ≠ 0, -2*a*x0 + 2*a*x1 + v0^2 ≥ 0
 root 2:
   v1 = -sqrt(-2*a*x0 + 2*a*x1 + v0^2)
   v1 = -25.0
-  where v0 + sqrt(-2*a*x0 + 2*a*x1 + v0^2) ≠ 0, a ≠ 0, v0 - v1 ≠ 0,
-        -2*a*x0 + 2*a*x1 + v0^2 ≥ 0
+  where v0 - v1 ≠ 0, -2*a*x0 + 2*a*x1 + v0^2 ≥ 0
 -/
 #guard_msgs (whitespace := exact) in
 #eval base.known x1 55 |>.want [v1] |>.solve

@@ -8,8 +8,10 @@ what you know and what you want, and let the solver derive the rest, symbolicall
 numerically. Each root comes with the conditions it needs, such as `t1 ≠ 0` for a quotient by
 `t1`, or `a ≠ 0` and a nonnegative discriminant for the quadratic formula.
 
-It's early. The solver searches and proves nothing yet, and its numbers are floating point.
-Proving each solution with Lean's kernel, as SymLean proves its own answers, is the goal.
+It's early. Solving one equation for one symbol is SymLean's `isolate`, proved by its
+`isolate_sound`, but the solver of systems built on it searches and proves nothing yet, and its
+numbers are floating point. Proving each solution with Lean's kernel, as SymLean proves its own
+answers, is the goal.
 
 ## Usage
 
@@ -360,10 +362,9 @@ ball := ball.known b1.t (sol_1.number b1.t)                   -- the float's exa
 - `Equarium/Printer.lean`: the text of an expression and of a number, as SymPy prints them,
   with `^` for powers: `a*t1^2/2 + t1*v0 + x0`, `43.0`.
 - `Equarium/Isolate.lean`: `isolate` solves one equation for one symbol, the others as
-  parameters, of degree 1 or 2. It compiles `lhs - rhs` to one fraction over its atoms with
-  SymLean's `Canonical.compile`, which records the denominators that must be nonzero, and reads
-  the numerator as a polynomial in the symbol. SymLean's own `solve` takes rational coefficients
-  only, so this is the piece that SymLean 1.0 lacks.
+  parameters, of degree 1 or 2. It is SymLean's `isolate`, which proves its roots exact under
+  the conditions it gives, and gives only the conditions its answer needs; Equarium shows the
+  roots through `E.tidy`, and tells a refusal in its own words.
 - `Equarium/Error.lean`: `Error`, a misuse, a contradiction, a symbol that can't be eliminated,
   or an equation that doesn't give one root for a symbol, with the symbol and the labels it
   concerns.

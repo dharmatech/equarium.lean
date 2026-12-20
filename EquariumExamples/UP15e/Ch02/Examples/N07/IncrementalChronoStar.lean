@@ -113,8 +113,8 @@ open Equarium Physics
   -->   b3.t = 1.53061224489796
   -->   b4.t = (-b0.vel.y + sqrt(b0.vel.y^2 + 2*b04.a.y*b4.pos.y))/b04.a.y
   -->   b4.t = 0.380670645960751
-  -->   where b4.t ≠ 0, b3.t ≠ 0, b1.t ≠ 0, b03.a.y ≠ 0, b04.a.y ≠ 0,
-  -->         b01.a.y ≠ 0, b0.vel.y^2 + 2*b04.a.y*b4.pos.y ≥ 0,
+  -->   where b4.t ≠ 0, b3.t ≠ 0, b1.t ≠ 0, b0.vel.y - b3.vel.y ≠ 0,
+  -->         b04.a.y ≠ 0, b01.a.y ≠ 0, b0.vel.y^2 + 2*b04.a.y*b4.pos.y ≥ 0,
   -->         b0.vel.y^2 + 2*b01.a.y*b1.pos.y ≥ 0
   --> root 2:
   -->   b1.t = (-b0.vel.y - sqrt(b0.vel.y^2 + 2*b01.a.y*b1.pos.y))/b01.a.y
@@ -123,8 +123,8 @@ open Equarium Physics
   -->   b3.t = 1.53061224489796
   -->   b4.t = (-b0.vel.y + sqrt(b0.vel.y^2 + 2*b04.a.y*b4.pos.y))/b04.a.y
   -->   b4.t = 0.380670645960751
-  -->   where b4.t ≠ 0, b3.t ≠ 0, b1.t ≠ 0, b03.a.y ≠ 0, b04.a.y ≠ 0,
-  -->         b01.a.y ≠ 0, b0.vel.y^2 + 2*b04.a.y*b4.pos.y ≥ 0,
+  -->   where b4.t ≠ 0, b3.t ≠ 0, b1.t ≠ 0, b0.vel.y - b3.vel.y ≠ 0,
+  -->         b04.a.y ≠ 0, b01.a.y ≠ 0, b0.vel.y^2 + 2*b04.a.y*b4.pos.y ≥ 0,
   -->         b0.vel.y^2 + 2*b01.a.y*b1.pos.y ≥ 0
   --> root 3:
   -->   b1.t = (-b0.vel.y + sqrt(b0.vel.y^2 + 2*b01.a.y*b1.pos.y))/b01.a.y
@@ -133,8 +133,8 @@ open Equarium Physics
   -->   b3.t = 1.53061224489796
   -->   b4.t = (-b0.vel.y - sqrt(b0.vel.y^2 + 2*b04.a.y*b4.pos.y))/b04.a.y
   -->   b4.t = 2.68055384383517
-  -->   where b4.t ≠ 0, b3.t ≠ 0, b1.t ≠ 0, b03.a.y ≠ 0, b04.a.y ≠ 0,
-  -->         b01.a.y ≠ 0, b0.vel.y^2 + 2*b04.a.y*b4.pos.y ≥ 0,
+  -->   where b4.t ≠ 0, b3.t ≠ 0, b1.t ≠ 0, b0.vel.y - b3.vel.y ≠ 0,
+  -->         b04.a.y ≠ 0, b01.a.y ≠ 0, b0.vel.y^2 + 2*b04.a.y*b4.pos.y ≥ 0,
   -->         b0.vel.y^2 + 2*b01.a.y*b1.pos.y ≥ 0
   --> root 4:
   -->   b1.t = (-b0.vel.y - sqrt(b0.vel.y^2 + 2*b01.a.y*b1.pos.y))/b01.a.y
@@ -143,8 +143,8 @@ open Equarium Physics
   -->   b3.t = 1.53061224489796
   -->   b4.t = (-b0.vel.y - sqrt(b0.vel.y^2 + 2*b04.a.y*b4.pos.y))/b04.a.y
   -->   b4.t = 2.68055384383517
-  -->   where b4.t ≠ 0, b3.t ≠ 0, b1.t ≠ 0, b03.a.y ≠ 0, b04.a.y ≠ 0,
-  -->         b01.a.y ≠ 0, b0.vel.y^2 + 2*b04.a.y*b4.pos.y ≥ 0,
+  -->   where b4.t ≠ 0, b3.t ≠ 0, b1.t ≠ 0, b0.vel.y - b3.vel.y ≠ 0,
+  -->         b04.a.y ≠ 0, b01.a.y ≠ 0, b0.vel.y^2 + 2*b04.a.y*b4.pos.y ≥ 0,
   -->         b0.vel.y^2 + 2*b01.a.y*b1.pos.y ≥ 0
   let in_order (r : Root) : Bool :=
     r.number b1.t < r.number b2.t && r.number b2.t < r.number b3.t &&
@@ -175,8 +175,8 @@ open Equarium Physics
   --> b5.pos.y = -18.4
   --> b5.vel.y = b0.vel.y + b05.a.y*b5.t
   --> b5.vel.y = -24.2
-  --> where b3.t ≠ 0, b4.t ≠ 0, b5.t ≠ 0, b2.t ≠ 0, b1.t ≠ 0, b03.a.y ≠ 0,
-  -->       b0.vel.y - b3.vel.y ≠ 0, b04.a.y ≠ 0, b01.a.y ≠ 0,
+  --> where b3.t ≠ 0, b4.t ≠ 0, b5.t ≠ 0, b2.t ≠ 0, b1.t ≠ 0,
+  -->       b0.vel.y - b3.vel.y ≠ 0, b03.a.y ≠ 0, b04.a.y ≠ 0, b01.a.y ≠ 0,
   -->       b0.vel.y^2 + 2*b04.a.y*b4.pos.y ≥ 0,
   -->       b0.vel.y^2 + 2*b01.a.y*b1.pos.y ≥ 0
   -- (d) The acceleration is constant, so at the top it is still -9.80 m/s².

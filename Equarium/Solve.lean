@@ -12,8 +12,8 @@ one equation, substitutes its root into the other equations, and repeats until n
 then substitutes back. It prefers an unknown that isn't a want and the equation with the fewest
 roots, then the smallest; a quadratic gives two branches. Each root of the solution has a formula
 for every want in terms of the knowns, its number when every known in it has one, and the
-conditions met on the way: the expressions that must be nonzero (denominators, leading
-coefficients) and those that must be nonnegative (discriminants).
+conditions met on the way: the expressions that must be nonzero and those that must be
+nonnegative (discriminants), as each `isolate` gives them.
 
 The conditions are stated on the knowns and the wants. A want stays a symbol, since its formula
 is beside them, and any other unknown is replaced by its formula. Each `≠ 0` condition is split
@@ -28,7 +28,8 @@ error, as in equarium.py.
 `Root` and `Solution` are in `Equarium/Solution.lean`, and `Equarium/Display.lean` shows a
 solution.
 
-The search proves nothing yet, and the numbers are floating point, not certified.
+Each `isolate` is SymLean's, proved by its `isolate_sound`, but the elimination as a whole proves
+nothing yet, and the numbers are floating point, not certified.
 
 ## Not yet here
 

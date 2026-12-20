@@ -233,7 +233,7 @@ open Equarium Physics
   let sol_a := part_a.solve
   --> meet.t = 2*m_v/p01.a.x
   --> meet.t = 10.0
-  --> where meet.t ≠ 0, p01.a.x ≠ 0
+  --> where meet.t ≠ 0, m_v ≠ 0
   let part_b := setup.want [p1.vel.x]
   -->    (1)  m01.dt     = m1.t
   -->    (2)  m01.v_av.x = m1.pos.x/m01.dt
@@ -259,7 +259,7 @@ open Equarium Physics
   let sol_b := part_b.solve
   --> p1.vel.x = 2*m_v
   --> p1.vel.x = 30.0
-  --> where m_v ≠ 0, p01.a.x ≠ 0
+  --> where m_v ≠ 0, p01.a.x ≠ 0, p1.vel.x ≠ 0
   let part_c := setup.want [meet.pos.x]
   -->    (1)  m01.dt     = m1.t
   -->    (2)  m01.v_av.x = m1.pos.x/m01.dt
@@ -285,7 +285,7 @@ open Equarium Physics
   let sol_c := part_c.solve
   --> meet.pos.x = 2*m_v^2/p01.a.x
   --> meet.pos.x = 150.0
-  --> where m_v ≠ 0, p01.a.x ≠ 0, meet.pos.x ≠ 0
+  --> where meet.pos.x ≠ 0, m_v ≠ 0
   let book : List Answer := [
     .number sol_a meet.t ["10"],         -- s
     .number sol_b p1.vel.x ["30"],       -- m/s

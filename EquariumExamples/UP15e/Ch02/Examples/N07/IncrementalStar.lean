@@ -215,7 +215,7 @@ open Equarium Physics
   --> b4.t = 1.53061224489796
   --> b4.pos.y = (-b0.vel.y^2/2 + b4.vel.y^2/2)/b04.a.y
   --> b4.pos.y = 11.4795918367347
-  --> where b4.t ≠ 0, b04.a.y ≠ 0, b0.vel.y - b4.vel.y ≠ 0
+  --> where b4.t ≠ 0, b0.vel.y - b4.vel.y ≠ 0, b04.a.y ≠ 0
   -- (d) The acceleration is constant, so at the top it is still -9.80 m/s².
   -- It's a known, b04.a.y, not a want, so it has no Answer.
   let book : List Answer := [

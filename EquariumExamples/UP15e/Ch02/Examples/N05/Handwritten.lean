@@ -131,7 +131,7 @@ p_1_v = 2*m_v
 p_1_v = 30.0
 dist = 2*m_v^2/p_a
 dist = 150.0
-where t_01 ≠ 0, m_v ≠ 0, dist ≠ 0, p_a ≠ 0
+where t_01 ≠ 0, dist ≠ 0, m_v ≠ 0
 -/
 #guard_msgs (whitespace := exact) in
 #eval sol

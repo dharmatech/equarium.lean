@@ -88,7 +88,7 @@ open Equarium Physics
   --> b3.t = 1.53061224489796
   --> b3.pos.y = (b2.pos.y*b23.a.y - b2.vel.y^2/2 + b3.vel.y^2/2)/b23.a.y
   --> b3.pos.y = 11.4795918367347
-  --> where b2.t - b3.t ≠ 0, b23.a.y ≠ 0, b2.vel.y - b3.vel.y ≠ 0
+  --> where b2.vel.y - b3.vel.y ≠ 0, b23.a.y ≠ 0
   ball := ball.known b3.t (sol_3.number b3.t) |>.known b3.pos.y (sol_3.number b3.pos.y);
   -- b4: 5.00 m up, coming down, so after the top.
   let b34 := b.edge 3 4
@@ -99,7 +99,7 @@ open Equarium Physics
   --> b4.t = 2.68055384383517
   --> b4.vel.y = -sqrt(-2*b3.pos.y*b34.a.y + b3.vel.y^2 + 2*b34.a.y*b4.pos.y)
   --> b4.vel.y = -11.2694276695846
-  --> where b3.t - b4.t ≠ 0, b34.a.y ≠ 0, b3.vel.y - b4.vel.y ≠ 0,
+  --> where b3.vel.y - b4.vel.y ≠ 0,
   -->       -2*b3.pos.y*b34.a.y + b3.vel.y^2 + 2*b34.a.y*b4.pos.y ≥ 0
   ball := ball.known b4.t (sol_4.number b4.t) |>.known b4.vel.y (sol_4.number b4.vel.y);
   -- b5: at 4.00 s.
