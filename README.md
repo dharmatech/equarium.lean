@@ -420,20 +420,43 @@ Not here yet: strategies, units, the physics layer beyond one axis, and the proo
 
 ## Building
 
-Needs SymLean's `main` (https://github.com/lean-dojo/SymLean) at `~/src/SymLean-main`, which the
-lakefile requires by path. SymLean needn't be built first: `lake build` here builds the SymLean
-modules Equarium uses, about 20, into that folder's `.lake`. Then:
+SymLean (https://github.com/lean-dojo/SymLean) comes from GitHub, like Mathlib, at the commit
+`lake-manifest.json` records, so there's nothing to clone beside Equarium:
 
 ```sh
 lake exe cache get
 lake build
 ```
 
-`lake build` builds the libraries and the examples, and the examples' `#guard`s check their
-answers. It also compiles the C of every module Equarium loads, about 2600 with Mathlib's, into
+The first fetches SymLean, Mathlib and their dependencies into `.lake/packages`, and downloads
+Mathlib's build. `lake build` builds the SymLean modules Equarium uses, about 20, then the
+libraries and the examples, and the examples' `#guard`s check their answers. It also compiles the C of every module Equarium loads, about 2600 with Mathlib's, into
 one shared library that the examples load, so that Equarium's and SymLean's code runs natively,
 not in Lean's interpreter. That takes about two minutes on 16 cores the first time, and again
 after an update of SymLean, Mathlib or the toolchain; the objects are kept in `.lake/native`.
 
 To check one example as `lake build` does, run `lake lean FILE`, which loads the library.
 `lake env lean FILE` runs the same checks in the interpreter, several times slower.
+
+`lake update SymLean` moves SymLean to the latest commit on its `main`, and `lean-toolchain` with
+it when SymLean needs a newer Lean. Then `lake exe cache get` and `lake build` again.
+
+### Working on SymLean alongside
+
+To build Equarium against a checkout of SymLean of your own, say a branch for a pull request,
+write `.lake/package-overrides.json`:
+
+```json
+{"version": "1.3.0",
+ "packages":
+ [{"type": "path", "scope": "", "name": "SymLean", "manifestFile": "lake-manifest.json",
+   "inherited": false, "dir": "../SymLean-main", "copy": false, "configFile": "lakefile.lean"}]}
+```
+
+`dir` is the checkout's folder, relative to this one. Lake reads the file each time it loads the
+workspace, the editor's server included, and uses that checkout in place of the manifest's
+SymLean; `lake update` ignores it. `.lake/` isn't committed, so the file affects only your
+machine. Delete it to go back to the manifest's SymLean.
+
+Equarium's `main` relies only on SymLean commits that are on SymLean's `main`. While the file is
+there, a passing build says nothing about a fresh clone, so build once without it before pushing.

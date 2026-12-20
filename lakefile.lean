@@ -18,9 +18,11 @@ package equarium where
     ⟨`relaxedAutoImplicit, false⟩
   ]
 
--- SymLean's `main`, a local checkout at `~/src/SymLean-main`, which keeps its own build in its
--- `.lake`. Its toolchain is this package's, `lean-toolchain`.
-require SymLean from "../SymLean-main"
+-- SymLean's `main`, from GitHub, at the commit `lake-manifest.json` records. Its toolchain is
+-- this package's, `lean-toolchain`. `lake update SymLean` moves it to `main`'s latest commit, and
+-- the toolchain with it when SymLean needs a newer Lean. To build against a checkout of SymLean
+-- of your own, see "Working on SymLean alongside" in the README: `.lake/package-overrides.json`.
+require SymLean from git "https://github.com/lean-dojo/SymLean.git" @ "main"
 
 @[default_target]
 lean_lib Equarium
