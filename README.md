@@ -450,7 +450,7 @@ write `.lake/package-overrides.json`:
 {"version": "1.3.0",
  "packages":
  [{"type": "path", "scope": "", "name": "SymLean", "manifestFile": "lake-manifest.json",
-   "inherited": false, "dir": "../SymLean-main", "copy": false, "configFile": "lakefile.lean"}]}
+   "inherited": false, "dir": "../SymLean", "copy": false, "configFile": "lakefile.lean"}]}
 ```
 
 `dir` is the checkout's folder, relative to this one. Lake reads the file each time it loads the
