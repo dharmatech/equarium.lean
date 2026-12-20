@@ -18,9 +18,9 @@ package equarium where
     ⟨`relaxedAutoImplicit, false⟩
   ]
 
--- SymLean 1.0, the local clone, which keeps its own build in its `.lake`. Its toolchain is
--- this package's, `lean-toolchain`.
-require SymLean from "../../../src/SymLean"
+-- SymLean's `main`, a local checkout at `~/src/SymLean-main`, which keeps its own build in its
+-- `.lake`. Its toolchain is this package's, `lean-toolchain`.
+require SymLean from "../../../src/SymLean-main"
 
 @[default_target]
 lean_lib Equarium

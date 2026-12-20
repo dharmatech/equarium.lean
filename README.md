@@ -419,8 +419,9 @@ Not here yet: strategies, units, the physics layer beyond one axis, and the proo
 
 ## Building
 
-Needs SymLean 1.0 at `~/src/SymLean`, built (`lake exe cache get && lake build` there). The
-lakefile requires it by path, so it isn't built again here. Then:
+Needs SymLean's `main` (https://github.com/lean-dojo/SymLean) at `~/src/SymLean-main`, which the
+lakefile requires by path. SymLean needn't be built first: `lake build` here builds the SymLean
+modules Equarium uses, about 20, into that folder's `.lake`. Then:
 
 ```sh
 lake exe cache get
