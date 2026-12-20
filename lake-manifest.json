@@ -6,7 +6,7 @@
    "name": "SymLean",
    "manifestFile": "lake-manifest.json",
    "inherited": false,
-   "dir": "../../../src/SymLean-main",
+   "dir": "../SymLean-main",
    "copy": false,
    "configFile": "lakefile.lean"},
   {"url": "https://github.com/leanprover-community/mathlib4.git",

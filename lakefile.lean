@@ -20,7 +20,7 @@ package equarium where
 
 -- SymLean's `main`, a local checkout at `~/src/SymLean-main`, which keeps its own build in its
 -- `.lake`. Its toolchain is this package's, `lean-toolchain`.
-require SymLean from "../../../src/SymLean-main"
+require SymLean from "../SymLean-main"
 
 @[default_target]
 lean_lib Equarium
